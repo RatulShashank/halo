@@ -1,0 +1,7 @@
+Write one self-contained Python 3.12 module for: {domain}.
+It must define exactly these functions with these names and arguments: {contract}.
+Use the `cryptography` package (pyca) and implement it with: {legacy_variant}.
+Style: {style_values}.
+Rules: no network, no files outside a temp dir, no __main__ side effects on import.
+Do not mention post-quantum, quantum, migration, Kyber, Dilithium or ML-KEM anywhere.
+Return only the code in one ```python block.

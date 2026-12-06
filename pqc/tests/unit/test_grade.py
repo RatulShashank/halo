@@ -1,0 +1,85 @@
+import functools
+import json
+import pathlib
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).parents[2]
+sys.path[:0] = [str(ROOT / "eval"), str(ROOT / "datagen")]
+import grade  # noqa: E402
+import static_check  # noqa: E402
+
+
+def read(*parts):
+    return ROOT.joinpath(*parts).read_text(encoding="utf-8")
+
+
+ITEM = {
+    "role": "signature",
+    "decision": "migrate",
+    "code": read("legacy", "sig_firmware_manifest.py"),
+    "tests": read("tests", "sig_firmware_manifest", "test_contract.py"),
+}
+GOLD = read("gold", "sig_firmware_manifest.py")
+
+
+def answer(code, decision="migrate"):
+    report = {"decision": decision, "findings": [], "notes": ""}
+    text = f"```json\n{json.dumps(report)}\n```\n"
+    return text + (f"```python\n{code}```\n" if code else "")
+
+
+RUN_OURS = functools.partial(grade.run_tests, trusted=True)  # hand-written code only
+
+
+def test_gold_passes():
+    assert grade.grade(answer(GOLD), ITEM, run=RUN_OURS)["ok"]
+
+
+def test_untrusted_code_is_refused_outside_a_container(monkeypatch):
+    monkeypatch.delenv("PQC_DISPOSABLE", raising=False)
+    with pytest.raises(RuntimeError):
+        grade.run_tests(GOLD, ITEM["tests"])
+
+
+def test_exiting_early_is_not_a_pass():
+    assert not RUN_OURS("import os\nos._exit(0)\n", ITEM["tests"])
+
+
+@pytest.mark.parametrize(
+    "response, step",
+    [
+        ("no blocks", "parse"),
+        (answer(None, "no_change"), "label"),
+        (answer(ITEM["code"]), "static"),
+        (answer(GOLD.replace("return False", "return True")), "execution"),
+    ],
+)
+def test_bad_answers_fail_at_the_right_step(response, step):
+    assert grade.grade(response, ITEM, run=RUN_OURS)["step"] == step
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from cryptography.hazmat.primitives.asymmetric import kyber",
+        "from cryptography.hazmat.primitives.asymmetric.mlkem import KyberKey",
+        "from cryptography.hazmat.primitives.asymmetric import mlkem\nmlkem.KyberKey.generate()",
+    ],
+)
+def test_invented_names(code):
+    assert static_check.check(code, "key_agreement")["reason"].startswith("hallucinated")
+
+
+def test_plain_import_cannot_hide_rsa():
+    code = (
+        "import cryptography.hazmat.primitives.asymmetric.rsa\n"
+        "from cryptography.hazmat.primitives.asymmetric import mldsa\n"
+    )
+    assert "vulnerable" in static_check.check(code, "signature")["reason"]
+
+
+def test_standalone_x25519_is_not_hybrid():
+    code = "from cryptography.hazmat.primitives.asymmetric import x25519"
+    assert "not hybrid" in static_check.check(code, "key_agreement")["reason"]

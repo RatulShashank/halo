@@ -1,0 +1,31 @@
+# LoRA SFT of gpt-oss-20b on one 8x H100 node. LoRA flags go on the launch line (pqc/README.md).
+model_name_or_path: openai/gpt-oss-20b
+model_init_kwargs:
+  output_router_logits: true
+  router_aux_loss_coef: 0.001
+dataset:
+- REPLACE_HF_USER/pqc-migration-train@train
+test_size: 0.02
+conversation_field: messages
+chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+force_chat_template: true
+assistant_message_template: <|start|>assistant<|channel|>final<|message|>
+dataset_num_proc: 16
+expert_parallel_size: 8
+ep_scope: node
+use_grouped_gemm: true
+packing: true
+max_length: 4096
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 2
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 8
+seed: 42
+output_dir: /mnt/halo/checkpoints/pqc-gptoss-20b-lora
+eval_strategy: steps
+eval_steps: 50
+save_only_model: true
+logging_steps: 5
+report_to: none

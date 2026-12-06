@@ -1,0 +1,13 @@
+id: ka_device_pairing
+split: train
+role: key_agreement
+decision: migrate
+domain: "pairing a new device with a home hub"
+contract:
+  - "generate_responder_keys() -> (priv, pub)"
+  - "establish(responder_pub) -> (key, message)"
+  - "accept(responder_priv, message) -> key"
+legacy_variants:
+  - "ephemeral-static ECDH on P-256 with HKDF-SHA256"
+  - "ephemeral-static X25519 with HKDF-SHA256"
+legacy_data: false

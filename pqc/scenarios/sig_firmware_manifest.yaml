@@ -1,0 +1,14 @@
+id: sig_firmware_manifest
+split: train
+role: signature
+decision: migrate
+domain: "signing firmware update manifests"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "ECDSA on P-256 with SHA-256"
+  - "RSA-2048 PSS with SHA-256"
+  - "Ed25519"
+legacy_data: false

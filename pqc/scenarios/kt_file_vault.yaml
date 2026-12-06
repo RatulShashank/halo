@@ -1,0 +1,14 @@
+id: kt_file_vault
+split: train
+role: key_transport
+decision: migrate
+domain: "encrypted file vault for a desktop backup tool"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+legacy_variants:
+  - "RSA-2048 OAEP-SHA256 wrapping an AES-256-GCM key"
+  - "RSA-3072 PKCS1v15 wrapping an AES-128-GCM key"
+  - "ephemeral X25519 + HKDF + AES-GCM (ECIES-style)"
+legacy_data: false
