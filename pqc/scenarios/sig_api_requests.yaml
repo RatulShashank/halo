@@ -1,0 +1,14 @@
+id: sig_api_requests
+split: train
+role: signature
+decision: migrate
+domain: "signing API requests between services"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "ed25519 signatures"
+  - "p384 signatures"
+  - "pss signatures"
+legacy_data: false

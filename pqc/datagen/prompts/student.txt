@@ -3,3 +3,4 @@ Decide whether the module needs migration. Answer with one json code block
 {"decision": "migrate"|"no_change", "findings": [{"line": int, "primitive": str, "role": str,
   "quantum_vulnerable": bool, "replacement": str}], "notes": str}
 then, only if migrating, one python code block with the full migrated module.
+"role" is one of: key_transport, key_agreement, signature, symmetric, hash, kdf, random.

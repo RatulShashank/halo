@@ -1,0 +1,13 @@
+id: nc_webhook_hmac
+split: train
+role: no_change
+decision: no_change
+domain: "signing and verifying webhook deliveries"
+contract:
+  - "sign_webhook(secret: bytes, body: bytes) -> bytes"
+  - "verify_webhook(secret: bytes, body: bytes, signature: bytes) -> bool"
+legacy_variants:
+  - "HMAC-SHA256"
+  - "HMAC-SHA512"
+  - "HMAC-SHA3-256"
+legacy_data: false

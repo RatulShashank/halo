@@ -8,3 +8,7 @@
 | 2026-12-07 | Unit tests, local, hand-written code | $0 | 17 pass | proceed |
 | 2026-12-07 | Modal sandbox self-check (app ap-GY4z1Fw3Rogf4nSFT6E3ay), 5 CPU containers | billing shows $0.00 so far | 5/5 pass | use for model-written code |
 | 2026-12-07 | P0 gate: reference card on cryptography 50.0.1, keys load from .env | $0 | pass | next: P1 |
+| 2026-12-07 | P1 probe: gpt-oss-20b on OpenRouter, 30 items from the 10 P1 families, efforts low and medium, 1 seed, native template; code run in the Modal sandbox (results/probe_gpt-oss-20b.json) | $0.0087 + $0.0001 smoke | pass rate low 16.7%, medium 13.3%; migrate items 0/48 | GO (gate: <= 60%) |
+
+P1 deviations from the brief: the student prompt now lists the allowed `role` values; max_tokens 8192
+(reasoning shares the budget); the grader does not yet restrict finding roles per family.

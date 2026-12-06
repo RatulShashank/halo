@@ -1,0 +1,14 @@
+id: ka_chat_session
+split: train
+role: key_agreement
+decision: migrate
+domain: "setting up session keys for a chat app"
+contract:
+  - "generate_responder_keys() -> (priv, pub)"
+  - "establish(responder_pub) -> (key, message)"
+  - "accept(responder_priv, message) -> key"
+legacy_variants:
+  - "ephemeral-static X25519 with HKDF"
+  - "ephemeral-static ECDH P-256 with HKDF"
+  - "ephemeral-static ECDH P-384 with HKDF"
+legacy_data: false

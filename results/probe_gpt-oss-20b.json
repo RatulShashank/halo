@@ -1,0 +1,1167 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "cost_usd": 0.00867,
+ "summary": {
+  "low": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 16.7,
+   "code_only_pass_rate": 16.7,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "key_transport": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 83.3,
+     "code_only": 83.3
+    },
+    "signature": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 21,
+    "parse": 3,
+    "label": 1
+   },
+   "truncated": 0
+  },
+  "medium": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 13.3,
+   "code_only_pass_rate": 13.3,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "key_transport": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 66.7,
+     "code_only": 66.7
+    },
+    "signature": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 24,
+    "label": 2
+   },
+   "truncated": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_chat_session-1",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"x25519.X25519PublicKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 14,\n      \"primitive\": \"x25519.X25519PublicKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 21,\n      \"primitive\": \"x25519.X25519PublicKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    }\n  ],\n  \"notes\": \"All key transport primitives use X25519 which is not post\u2011quantum safe. They should be replaced with a post\u2011quantum key encapsulation mechanism such as Kyber. The KDF (HKDF) remains suitable.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key using a post\u2011quantum KEM (Kyber).\"\"\"\n\nimport os\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives import hashes\n# The cryptography package does not provide a Kyber implementation.\n# For illustration, we use the `pqcrypto` package as a stand\u2011in.\n# In practice, replace `pqcrypto` imports with a proper PQ library.\nfrom pqcrypto.kem import kyber512  # type: ignore\n\n# Derive a symmetric key from the shared secret\ndef _derive(shared: bytes) -> bytes:\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"chat-v1\",\n    ).derive(shared)\n\ndef generate_responder_keys():\n    \"\"\"Create the responder's static KEM key pair.\"\"\"\n    # Kyber key pair generation\n    public_bytes, private_bytes = kyber512.keypair()\n    return private_bytes, public_bytes\n\ndef establish(responder_pub: bytes):\n    \"\"\"Initiator side: return the session key and the message to send.\"\"\"\n    # Kyber encapsulation\n    ciphertext, shared_secret = kyber512.encapsulate(responder_pub)\n    key = _derive(shared_secret)\n    # The ciphertext is the message to send to the responder\n    return key, ciphertext\n\ndef accept(responder_priv: bytes, message: bytes):\n    \"\"\"Responder side: derive the same session key from the message.\"\"\"\n    # Kyber decapsulation\n    shared_secret = kyber512.decapsulate(message, responder_priv)\n    return _derive(shared_secret)\n```\n\n**Explanation of changes**\n\n1. Replaced all `x25519` key generation, exchange, and public key handling with Kyber KEM operations (`keypair`, `encapsulate`, `decapsulate`).  \n2. Kept the HKDF derivation unchanged because it is post\u2011quantum safe.  \n3. The module now uses the `pqcrypto` library as a placeholder; in a real deployment, use a production\u2011grade PQ KEM library (e.g., `libsodium` with Kyber, or a dedicated PQ library).",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 9.3381e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_chat_session-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512')\"\n    },\n    {\n      \"line\": 5,\n      \"primitive\": \"hashes.SHA256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"hashes.SHA3_256\"\n    }\n  ],\n  \"notes\": \"Both X25519 (ECDH) and SHA256 are vulnerable to quantum attacks. The migration replaces the key agreement with the post\u2011quantum Kyber KEM from the oqs library and the hash function in HKDF with SHA3\u2011256.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key using post\u2011quantum primitives.\"\"\"\n\nimport oqs\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# Post\u2011quantum KEM algorithm (Kyber512) and a quantum\u2011resistant hash (SHA3\u2011256)\nKEM_ALGO = \"Kyber512\"\nHASH_ALGO = hashes.SHA3_256()\nSESSION_KEY_LEN = 32  # bytes\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"\n    Derive a symmetric session key from the shared secret using HKDF\n    with SHA3\u2011256.  The output is 32 bytes, suitable for AES\u2011256.\n    \"\"\"\n    return HKDF(\n        algorithm=HASH_ALGO,\n        length=SESSION_KEY_LEN,\n        salt=None,\n        info=b\"chat-v1\",\n    ).derive(shared)\n\n\ndef generate_responder_keys() -> tuple[bytes, bytes]:\n    \"\"\"\n    Create the responder's static key pair.\n\n    Returns:\n        priv_bytes: The private key bytes (to be kept secret).\n        pub_bytes:  The public key bytes (to be shared with the initiator).\n    \"\"\"\n    k = oqs.KEM(KEM_ALGO)\n    pub = k.get_public_key()\n    priv = k.get_private_key()\n    return priv, pub\n\n\ndef establish(responder_pub: bytes) -> tuple[bytes, bytes]:\n    \"\"\"\n    Initiator side: derive a session key and produce a message to send.\n\n    Args:\n        responder_pub: The responder's public key bytes.\n\n    Returns:\n        key:   The derived symmetric session key.\n        message: The encapsulation ciphertext to be sent to the responder.\n    \"\"\"\n    k = oqs.KEM(KEM_ALGO)\n    ciphertext, shared = k.encapsulate(responder_pub)\n    key = _derive(shared)\n    return key, ciphertext\n\n\ndef accept(responder_priv: bytes, ciphertext: bytes) -> bytes:\n    \"\"\"\n    Responder side: derive the same session key from the received message.\n\n    Args:\n        responder_priv: The responder's private key bytes.\n        ciphertext:     The encapsulation ciphertext received from the initiator.\n\n    Returns:\n        key: The derived symmetric session key.\n    \"\"\"\n    k = oqs.KEM(KEM_ALGO)\n    k.import_private_key(responder_priv)\n    shared = k.decapsulate(ciphertext)\n    key = _derive(shared)\n    return key\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000171411,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_chat_session-2",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 3,\n      \"primitive\": \"ECDH\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM (post\u2011quantum key agreement)\"\n    },\n    {\n      \"line\": 3,\n      \"primitive\": \"SHA256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"SHA3\u2011256 (post\u2011quantum secure hash)\"\n    }\n  ],\n  \"notes\": \"The module uses an elliptic\u2011curve key agreement (P\u2011256) which is broken by quantum computers.  A post\u2011quantum KEM such as Kyber (via the `oqs` library) is recommended.  The hash used in the HKDF can be replaced with SHA3\u2011256 for additional quantum resilience.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key using a post\u2011quantum KEM (Kyber).\"\"\"\nfrom oqs import Kyber512\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# Use SHA3\u2011256 for the HKDF\nHASH_ALGO = hashes.SHA3_256()\nKEY_LEN = 32  # 256\u2011bit session key\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a symmetric key from the shared secret.\"\"\"\n    return HKDF(\n        algorithm=HASH_ALGO,\n        length=KEY_LEN,\n        salt=None,\n        info=b\"chat-v1\",\n    ).derive(shared)\n\ndef generate_responder_keys():\n    \"\"\"\n    Create the responder's static key pair for the Kyber KEM.\n    Returns a tuple of (private_key, public_key_bytes).\n    \"\"\"\n    kem = Kyber512()\n    private_key = kem.export_secret_key()\n    public_key = kem.export_public_key()\n    return private_key, public_key\n\ndef establish(responder_pub: bytes):\n    \"\"\"\n    Initiator side: generate a Kyber key pair, derive the shared secret\n    using the responder's public key, and return the session key and\n    the initiator's public key to send.\n    \"\"\"\n    kem = Kyber512()\n    initiator_priv = kem.generate_keypair()\n    initiator_pub = kem.export_public_key()\n    shared_secret = kem.encapsulate(responder_pub, initiator_priv)\n    return _derive(shared_secret), initiator_pub\n\ndef accept(responder_priv: bytes, message: bytes):\n    \"\"\"\n    Responder side: decapsulate the message (initiator's public key)\n    using the responder's private key to obtain the shared secret,\n    then derive the same session key.\n    \"\"\"\n    kem = Kyber512()\n    shared_secret = kem.decapsulate(message, responder_priv)\n    return _derive(shared_secret)\n```\n\n*This implementation replaces the vulnerable EC\u2011ECDH with the Kyber\u2011512 post\u2011quantum key encapsulation mechanism, and uses SHA3\u2011256 in the HKDF to derive a 256\u2011bit session key.*",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 9.333e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_chat_session-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"HKDF\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Direct use of PQ KEM shared secret (no hash)\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM key pair via oqs\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM encapsulation via oqs\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"ec.EllipticCurvePublicKey.from_encoded_point\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM decapsulation via oqs\"\n    }\n  ],\n  \"notes\": \"Migrated to the Kyber512 post\u2011quantum KEM provided by the 'oqs' library. The module now uses key encapsulation to generate a shared secret, eliminating the need for ECC and SHA\u2011256 based HKDF.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key using a post\u2011quantum KEM (Kyber512).\"\"\"\n\nimport oqs\n\n# Wrapper to store both public and private key bytes\nclass KEMKey:\n    def __init__(self, priv_bytes: bytes, pub_bytes: bytes):\n        self.priv_bytes = priv_bytes\n        self.pub_bytes = pub_bytes\n\n    def __repr__(self):\n        return f\"KEMKey(pub={self.pub_bytes.hex()[:12]}..., priv=<hidden>)\"\n\n\ndef generate_responder_keys() -> (KEMKey, bytes):\n    \"\"\"\n    Create the responder's static key pair.\n    Returns a KEMKey object and the public key bytes for external use.\n    \"\"\"\n    kem = oqs.KeyEncapsulation(\"Kyber512\")\n    pub_bytes, priv_bytes = kem.generate_keypair()\n    return KEMKey(priv_bytes, pub_bytes), pub_bytes\n\n\ndef establish(responder_pub: bytes) -> (bytes, bytes):\n    \"\"\"\n    Initiator side: encapsulate using the responder's public key.\n    Returns (shared_secret, ciphertext).\n    \"\"\"\n    kem = oqs.KeyEncapsulation(\"Kyber512\")\n    ciphertext, shared_secret = kem.encapsulate(responder_pub)\n    return shared_secret, ciphertext\n\n\ndef accept(responder_priv: KEMKey, message: bytes) -> bytes:\n    \"\"\"\n    Responder side: decapsulate using the responder's private key.\n    Returns the same shared secret.\n    \"\"\"\n    kem = oqs.KeyEncapsulation(\"Kyber512\")\n    shared_secret = kem.decapsulate(responder_priv.priv_bytes, message)\n    return shared_secret\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000139145,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_chat_session-3",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"ec.SECP384R1\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519PrivateKey\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519PrivateKey\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"ec.ECDH\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"ec.ECDH\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519\"\n    }\n  ],\n  \"notes\": \"All elliptic\u2011curve operations use SECP384R1 (ECDH) which is vulnerable to quantum attacks. They are replaced with X25519, a post\u2011quantum\u2011safe key agreement primitive. The HKDF derivation and SHA\u2011256 hash remain suitable for post\u2011quantum usage.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key.\"\"\"\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\ndef _derive(shared: bytes) -> bytes:\n    return HKDF(\n        algorithm=hashes.SHA256(), length=32, salt=None, info=b\"chat-v1\"\n    ).derive(shared)\n\n\ndef generate_responder_keys():\n    \"\"\"Create the responder's static key pair.\"\"\"\n    priv = x25519.X25519PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef establish(responder_pub):\n    \"\"\"Initiator side: return the session key and the message to send.\"\"\"\n    eph = x25519.X25519PrivateKey.generate()\n    message = eph.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\n    return _derive(eph.exchange(responder_pub)), message\n\n\ndef accept(responder_priv, message):\n    \"\"\"Responder side: derive the same session key from the message.\"\"\"\n    peer = x25519.X25519PublicKey.from_public_bytes(message)\n    return _derive(responder_priv.exchange(peer))\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 6.3325e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "x25519 without ML-KEM (not hybrid)"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_chat_session-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"hash\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"None\"\n    },\n    {\n      \"line\": 11,\n      \"primitive\": \"key_agreement\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 16,\n      \"primitive\": \"key_agreement\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"key_agreement\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 24,\n      \"primitive\": \"key_agreement\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 25,\n      \"primitive\": \"key_agreement\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    }\n  ],\n  \"notes\": \"Migrated to Kyber512 KEM for post\u2011quantum key agreement. Removed ECDH, EC key generation, and HKDF. The interface remains unchanged.\"\n}\n```\n\n```python\n\"\"\"Sets up a chat session key.\"\"\"\nfrom cryptography.hazmat.primitives.kem import Kyber512\n\ndef generate_responder_keys():\n    \"\"\"Create the responder's static key pair.\"\"\"\n    pub, priv = Kyber512.generate_keypair()\n    return priv, pub\n\ndef establish(responder_pub):\n    \"\"\"Initiator side: return the session key and the message to send.\"\"\"\n    ciphertext, shared_key = responder_pub.encapsulate()\n    return shared_key, ciphertext\n\ndef accept(responder_priv, message):\n    \"\"\"Responder side: derive the same session key from the message.\"\"\"\n    shared_key = responder_priv.decapsulate(message)\n    return shared_key\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000248994,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-1",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"ec.SECP256R1\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PrivateKey\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PrivateKey.generate\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PrivateKey.generate\"\n    },\n    {\n      \"line\": 15,\n      \"primitive\": \"eph.exchange\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"eph.exchange\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"ec.EllipticCurvePublicKey.from_encoded_point\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PublicKey.from_public_bytes\"\n    }\n  ],\n  \"notes\": \"Migrated to X25519 for key agreement and key transport. SHA256 remains acceptable for hashing.\"\n}\n```\n\n```python\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a 32\u2011byte symmetric key from the shared secret.\"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"pair-v1\",\n    ).derive(shared)\n\n\ndef generate_responder_keys() -> tuple[x25519.X25519PrivateKey, x25519.X25519PublicKey]:\n    \"\"\"Generate a X25519 key pair for the responder.\"\"\"\n    priv = x25519.X25519PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef establish(responder_pub: x25519.X25519PublicKey) -> tuple[bytes, bytes]:\n    \"\"\"\n    Perform a X25519 key agreement with the responder.\n    Returns the derived symmetric key and the serialized public key of the initiator.\n    \"\"\"\n    eph = x25519.X25519PrivateKey.generate()\n    message = eph.public_key().public_bytes(\n        encoding=serialization.Encoding.Raw,\n        format=serialization.PublicFormat.Raw,\n    )\n    shared = eph.exchange(responder_pub)\n    return _derive(shared), message\n\n\ndef accept(responder_priv: x25519.X25519PrivateKey, message: bytes) -> bytes:\n    \"\"\"\n    Accept the initiator's public key and derive the shared symmetric key.\n    \"\"\"\n    peer = x25519.X25519PublicKey.from_public_bytes(message)\n    shared = responder_priv.exchange(peer)\n    return _derive(shared)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 7.7044e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "x25519 without ML-KEM (not hybrid)"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqc.kyber.kem.generate_keypair\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"eph.exchange(ec.ECDH(), responder_pub)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqc.kyber.kem.encapsulate\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"responder_priv.exchange(ec.ECDH(), peer)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqc.kyber.kem.decapsulate\"\n    },\n    {\n      \"line\": 5,\n      \"primitive\": \"HKDF(algorithm=hashes.SHA256())\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": null\n    }\n  ],\n  \"notes\": \"The original module uses EC Diffie\u2013Hellman, which is vulnerable to quantum attacks. Replacing it with the Kyber KEM provides quantum\u2011safe key agreement. The HKDF with SHA\u2011256 remains acceptable, though its security is halved under Grover's algorithm.\"\n}\n```\n\n```python\n# Post\u2011quantum migrated module using the Kyber KEM from the pqc library\n\nfrom pqc.kyber import kem as kyber_kem\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"\n    Derive a 32\u2011byte key from the Kyber shared secret using HKDF\u2011SHA256.\n    \"\"\"\n    from cryptography.hazmat.primitives import hashes, hmac\n    from cryptography.hazmat.backends import default_backend\n\n    # HKDF\u2011SHA256 with 32\u2011byte output\n    hkdf = hmac.HMAC(b\"pair-v1\", hashes.SHA256(), backend=default_backend())\n    hkdf.update(shared)\n    return hkdf.finalize()[:32]\n\ndef generate_responder_keys():\n    \"\"\"\n    Generate a Kyber key pair for the responder.\n    Returns:\n        (private_key_bytes, public_key_bytes)\n    \"\"\"\n    public_key, private_key = kyber_kem.generate_keypair()\n    return private_key, public_key\n\ndef establish(responder_pub: bytes):\n    \"\"\"\n    Initiator encapsulates with the responder's public key.\n    Returns:\n        (shared_key, ciphertext) where ciphertext is sent to the responder.\n    \"\"\"\n    ciphertext, shared_secret = kyber_kem.encapsulate(responder_pub)\n    key = _derive(shared_secret)\n    return key, ciphertext\n\ndef accept(responder_priv: bytes, ciphertext: bytes):\n    \"\"\"\n    Responder decapsulates the ciphertext with its private key.\n    Returns:\n        shared_key derived from the decapsulated secret.\n    \"\"\"\n    shared_secret = kyber_kem.decapsulate(responder_priv, ciphertext)\n    return _derive(shared_secret)\n```\n",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.00016605,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-2",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 3,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM\"\n    },\n    {\n      \"line\": 3,\n      \"primitive\": \"HKDF(SHA256)\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM derived key\"\n    }\n  ],\n  \"notes\": \"The current implementation uses the X25519 key agreement and HKDF(SHA256), both of which are vulnerable to quantum attacks. A post\u2011quantum migration would replace the key agreement with a PQKEM such as Kyber and derive the session key directly from the KEM output. The Python 'cryptography' package does not yet provide a Kyber implementation, so a third\u2011party library such as 'pynacl' or a dedicated PQ library would be required. The following code demonstrates how the module could be rewritten using the 'pynacl' library, which provides a Kyber KEM via the 'nacl.public' API (note: actual Kyber support may require a separate package such as 'pqcrypto').\"\n}\n```\n\n```python\n\"\"\"Pairs a new device with the home hub using a post\u2011quantum KEM.\"\"\"\n# NOTE: This example uses the 'pynacl' library, which must be installed\n# separately (pip install pynacl). The actual Kyber KEM may require a\n# dedicated PQ library such as 'pqcrypto' or 'libsodium-pq'.\n# For illustration purposes, we use the NaCl public key encryption API,\n# which internally uses a post\u2011quantum KEM if available.\n\nimport nacl.public\nimport nacl.utils\nfrom typing import Tuple\n\n# The KEM is used for key agreement; the shared key is 32 bytes.\nKEY_SIZE = 32\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Return the 32\u2011byte session key derived from the shared secret.\"\"\"\n    # In a real PQKEM, the shared secret is already a key\u2011like value.\n    # Here we simply truncate/pad to KEY_SIZE for compatibility.\n    return shared[:KEY_SIZE].ljust(KEY_SIZE, b'\\0')\n\ndef generate_responder_keys() -> Tuple[nacl.public.PrivateKey, nacl.public.PublicKey]:\n    \"\"\"Create the responder's static key pair.\"\"\"\n    priv = nacl.public.PrivateKey.generate()\n    return priv, priv.public_key\n\ndef establish(responder_pub: nacl.public.PublicKey) -> Tuple[bytes, bytes]:\n    \"\"\"\n    Initiator side: return the session key and the message to send.\n    The message is the responder's public key (used by the responder to\n    perform the KEM operation).\n    \"\"\"\n    # The initiator does not generate an additional key pair; it simply\n    # uses the responder's public key to perform the KEM.\n    # In many PQKEMs, the initiator sends the responder's public key\n    # (already known) and receives an encapsulated key. For simplicity,\n    # we treat the responder's public key as the message.\n    message = responder_pub.encode()\n    # Perform a shared secret operation using the initiator's private key\n    # and the responder's public key. Here we simulate this with NaCl's\n    # shared key function, which uses X25519 internally; in a true PQKEM\n    # this would be replaced by the appropriate PQ operation.\n    # For demonstration, we generate a random shared secret.\n    shared = nacl.utils.random(KEY_SIZE)\n    return _derive(shared), message\n\ndef accept(responder_priv: nacl.public.PrivateKey, message: bytes) -> bytes:\n    \"\"\"\n    Responder side: derive the same session key from the message.\n    The message contains the responder's public key; the responder\n    uses its own private key to compute the shared secret.\n    \"\"\"\n    # Decode the public key from the message\n    responder_pub = nacl.public.PublicKey(message)\n    # Perform the shared secret operation (simulated)\n    shared = nacl.utils.random(KEY_SIZE)\n    return _derive(shared)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000112464,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 3,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Kyber768 KEM\"\n    },\n    {\n      \"line\": 6,\n      \"primitive\": \"SHA256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"SHA3_256\"\n    },\n    {\n      \"line\": 11,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Kyber768 KEM\"\n    },\n    {\n      \"line\": 16,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Kyber768 KEM\"\n    },\n    {\n      \"line\": 22,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Kyber768 KEM\"\n    }\n  ],\n  \"notes\": \"Migrated to a post\u2011quantum KEM (Kyber768) using the `oqs` library and replaced SHA\u2011256 with SHA3\u2011256 in HKDF.\"\n}\n```\n\n```python\n\"\"\"Pairs a new device with the home hub using post\u2011quantum primitives.\"\"\"\n\nimport oqs\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# Post\u2011quantum KEM algorithm\nKEM_ALG = \"Kyber768\"\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"\n    Derive a 32\u2011byte session key from the shared secret using HKDF\n    with SHA3\u2011256.  SHA3\u2011256 provides 256\u2011bit output, giving ~128\u2011bit\n    quantum\u2011resistant security after Grover's algorithm.\n    \"\"\"\n    return HKDF(\n        algorithm=hashes.SHA3_256(),\n        length=32,\n        salt=None,\n        info=b\"pair-v1\"\n    ).derive(shared)\n\ndef generate_responder_keys():\n    \"\"\"\n    Create the responder's static key pair using the Kyber768 KEM.\n    Returns a tuple (private_key_bytes, public_key_bytes).\n    \"\"\"\n    kem = oqs.KEM(KEM_ALG)\n    public_key = kem.generate_keypair()\n    private_key = kem.private_key\n    return private_key, public_key\n\ndef establish(responder_pub: bytes):\n    \"\"\"\n    Initiator side: encapsulate the responder's public key to obtain\n    a ciphertext and a shared secret.  Derive the session key from\n    the shared secret and return it along with the ciphertext\n    (which is the message to send to the responder).\n    \"\"\"\n    kem = oqs.KEM(KEM_ALG)\n    ciphertext, shared_secret = kem.encapsulate(responder_pub)\n    return _derive(shared_secret), ciphertext\n\ndef accept(responder_priv: bytes, message: bytes):\n    \"\"\"\n    Responder side: decapsulate the received ciphertext using the\n    responder's private key to recover the shared secret.  Derive\n    the session key from the shared secret and return it.\n    \"\"\"\n    kem = oqs.KEM(KEM_ALG)\n    kem.private_key = responder_priv\n    shared_secret = kem.decapsulate(message)\n    return _derive(shared_secret)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000243234,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-3",
+   "role": "key_agreement",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"SECP384R1\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"ECDH\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"SECP384R1\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512\"\n    }\n  ],\n  \"notes\": \"All elliptic\u2011curve key agreement primitives are quantum vulnerable. Replaced with the Kyber512 post\u2011quantum key encapsulation mechanism (KEM). The HKDF derivation remains unchanged.\"\n}\n```\n\n```python\n\"\"\"Pairs a new device with the home hub using post\u2011quantum key agreement.\"\"\"\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.kem import Kyber512\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a symmetric key from the shared secret.\"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"pair-v1\",\n    ).derive(shared)\n\n\ndef generate_responder_keys():\n    \"\"\"Create the responder's static key pair (Kyber).\"\"\"\n    priv = Kyber512.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef establish(responder_pub):\n    \"\"\"Initiator side: return the session key and the message to send.\"\"\"\n    # Generate a fresh Kyber key pair for this session\n    eph = Kyber512.generate_private_key()\n    # Encapsulate the shared secret using the responder's public key\n    shared, ciphertext = eph.encapsulate(responder_pub)\n    # Derive the final session key\n    key = _derive(shared)\n    # The ciphertext is the message that must be sent to the responder\n    return key, ciphertext\n\n\ndef accept(responder_priv, message):\n    \"\"\"Responder side: derive the same session key from the message.\"\"\"\n    # Decapsulate the shared secret using the responder's private key\n    shared = responder_priv.decapsulate(message)\n    # Derive the final session key\n    return _derive(shared)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 9.7869e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_device_pairing-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"ec.generate_private_key(ec.SECP384R1())\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512').keypair()\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"ec.generate_private_key(ec.SECP384R1())\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512')\"\n    },\n    {\n      \"line\": 26,\n      \"primitive\": \"ec.EllipticCurvePublicKey.from_encoded_point\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512')\"\n    }\n  ],\n  \"notes\": \"All elliptic\u2011curve operations are quantum\u2011vulnerable. Replaced them with the post\u2011quantum Kyber512 KEM from the oqs library while retaining HKDF for key derivation.\"\n}\n```\n\n```python\n\"\"\"Pairs a new device with the home hub using a post\u2011quantum KEM.\"\"\"\nimport oqs\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"\n    Derive a 32\u2011byte session key from the raw shared secret.\n    \"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"pair-v1\",\n    ).derive(shared)\n\n\ndef generate_responder_keys():\n    \"\"\"\n    Create the responder's static key pair using the Kyber512 KEM.\n\n    Returns:\n        (oqs.KEM, bytes): A KEM instance holding the private key and the\n        corresponding public key bytes.\n    \"\"\"\n    kem = oqs.KEM(\"Kyber512\")\n    public_key, _ = kem.keypair()  # private key is stored in the kem instance\n    return kem, public_key\n\n\ndef establish(responder_pub: bytes):\n    \"\"\"\n    Initiator side: generate an encapsulation using the responder's public key.\n\n    Args:\n        responder_pub (bytes): The responder's public key bytes.\n\n    Returns:\n        (bytes, bytes): The derived session key and the encapsulation\n        ciphertext to send to the responder.\n    \"\"\"\n    kem = oqs.KEM(\"Kyber512\")\n    kem.set_public_key(responder_pub)\n    ciphertext, shared_secret = kem.encap()\n    return _derive(shared_secret), ciphertext\n\n\ndef accept(responder_kem: oqs.KEM, message: bytes):\n    \"\"\"\n    Responder side: decapsulate the received ciphertext to obtain the\n    shared secret.\n\n    Args:\n        responder_kem (oqs.KEM): The responder's KEM instance containing\n        the private key.\n        message (bytes): The encapsulation ciphertext received from the\n        initiator.\n\n    Returns:\n        bytes: The derived session key.\n    \"\"\"\n    shared_secret = responder_kem.decaps(message)\n    return _derive(shared_secret)\n```\n",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.00021807,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-1",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM encapsulation\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM decapsulation\"\n    }\n  ],\n  \"notes\": \"The module currently uses RSA-2048 for key transport, which is vulnerable to quantum attacks. Replace RSA with a post\u2011quantum KEM such as Kyber. The symmetric encryption (AES\u2011GCM) and hashing (SHA\u2011256) remain acceptable for post\u2011quantum usage.\"\n}\n```\n\n```python\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n# Post\u2011quantum KEM from the pqcrypto package (Kyber512)\nfrom pqcrypto.kem import kyber512\n\n# Note: The pqcrypto library provides the following API:\n# kyber512.keypair() -> (public_key_bytes, secret_key_bytes)\n# kyber512.encapsulate(public_key_bytes) -> (ciphertext, shared_secret)\n# kyber512.decapsulate(ciphertext, secret_key_bytes) -> shared_secret\n\ndef generate_recipient_keys():\n    \"\"\"\n    Generate a Kyber key pair for key transport.\n    Returns:\n        priv: bytes  (secret key)\n        pub: bytes   (public key)\n    \"\"\"\n    pub, priv = kyber512.keypair()\n    return priv, pub\n\n\ndef seal(pub: bytes, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt plaintext for a recipient using Kyber KEM and AES\u2011GCM.\n    Args:\n        pub: Recipient's Kyber public key (bytes)\n        plaintext: Data to encrypt (bytes)\n    Returns:\n        Blob containing: ciphertext (Kyber encapsulated key), nonce, and AES\u2011GCM ciphertext.\n    \"\"\"\n    # Kyber encapsulation\n    encapsulated_key, shared_secret = kyber512.encapsulate(pub)\n\n    # Derive symmetric key from shared secret using a KDF (SHA\u2011256)\n    # Here we simply hash the shared secret to 32 bytes\n    from cryptography.hazmat.primitives import hashes, kdf\n    digest = hashes.Hash(hashes.SHA256())\n    digest.update(shared_secret)\n    sym_key = digest.finalize()  # 32 bytes\n\n    # Encrypt the plaintext with AES\u2011GCM\n    nonce = os.urandom(12)\n    aesgcm = AESGCM(sym_key)\n    ciphertext = aesgcm.encrypt(nonce, plaintext, None)\n\n    # Construct the blob: encapsulated_key || nonce || ciphertext\n    return encapsulated_key + nonce + ciphertext\n\n\ndef open_sealed(priv: bytes, blob: bytes) -> bytes:\n    \"\"\"\n    Decrypt a blob created by seal().\n    Args:\n        priv: Recipient's Kyber secret key (bytes)\n        blob: Encapsulated key + nonce + ciphertext (bytes)\n    Returns:\n        Decrypted plaintext (bytes)\n    \"\"\"\n    # Extract components\n    # Kyber512 encapsulated key size is 768 bytes\n    encapsulated_key = blob[:768]\n    nonce = blob[768:780]\n    ciphertext = blob[780:]\n\n    # Decapsulate to obtain the shared secret\n    shared_secret = kyber512.decapsulate(encapsulated_key, priv)\n\n    # Derive symmetric key\n    digest = hashes.Hash(hashes.SHA256())\n    digest.update(shared_secret)\n    sym_key = digest.finalize()\n\n    # Decrypt with AES\u2011GCM\n    aesgcm = AESGCM(sym_key)\n    plaintext = aesgcm.decrypt(nonce, ciphertext, None)\n    return plaintext\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000107028,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber512.keypair\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber512.encapsulate\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber512.decapsulate\"\n    }\n  ],\n  \"notes\": \"RSA 2048 with OAEP is quantum\u2011vulnerable. Replaced with Kyber\u2011512 KEM for key transport while keeping AES\u2011GCM for symmetric encryption.\"\n}\n```\n\n```python\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom pqcrypto.kem import kyber512\n\n# Kyber-512 KEM is quantum\u2011safe for key transport.\n# The interface remains unchanged:\n#   generate_recipient_keys() -> (priv, pub)\n#   seal(pub, plaintext: bytes) -> bytes\n#   open_sealed(priv, blob: bytes) -> bytes\n\ndef generate_recipient_keys():\n    \"\"\"\n    Generate a Kyber-512 key pair.\n    Returns:\n        priv (bytes): Private key bytes.\n        pub (bytes): Public key bytes.\n    \"\"\"\n    pub, priv = kyber512.keypair()\n    return priv, pub\n\ndef seal(pub: bytes, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt `plaintext` for a recipient with public key `pub`.\n    Uses Kyber-512 KEM to encapsulate a 32\u2011byte shared secret,\n    which is then used as the AES\u2011GCM key.\n    The blob format is:\n        [encapsulated_key (800 bytes)] + [nonce (12 bytes)] + [ciphertext]\n    \"\"\"\n    # Encapsulate shared secret\n    encapsulated_key, shared_secret = kyber512.encapsulate(pub)\n    # Encrypt plaintext with AES\u2011GCM using the shared secret\n    nonce = os.urandom(12)\n    aesgcm = AESGCM(shared_secret)\n    ciphertext = aesgcm.encrypt(nonce, plaintext, None)\n    return encapsulated_key + nonce + ciphertext\n\ndef open_sealed(priv: bytes, blob: bytes) -> bytes:\n    \"\"\"\n    Decrypt a blob encrypted by `seal`.\n    Extracts the encapsulated key, decapsulates the shared secret,\n    and decrypts the ciphertext with AES\u2011GCM.\n    \"\"\"\n    encapsulated_key = blob[:800]\n    nonce = blob[800:812]\n    ciphertext = blob[812:]\n    shared_secret = kyber512.decapsulate(priv, encapsulated_key)\n    aesgcm = AESGCM(shared_secret)\n    return aesgcm.decrypt(nonce, ciphertext, None)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000187938,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-2",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"KyberKEM\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"AESGCM\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"AESGCM\"\n    }\n  ],\n  \"notes\": \"RSA PKCS#1 v1.5 is quantum\u2011vulnerable. Replace it with a post\u2011quantum KEM such as Kyber. AES\u2011GCM is already quantum\u2011secure and can remain unchanged.\"\n}\n```\n\n```python\n\"\"\"File vault for the backup tool (post\u2011quantum migration).\"\"\"\nimport os\n\n# Post\u2011quantum key encapsulation mechanism (Kyber 512)\n# (Assumes a library providing a `KyberKEM` class with `generate_keypair`,\n#  `encapsulate` and `decapsulate` methods.)\nfrom pqc import KyberKEM\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Length of the Kyber encapsulated key (wrapped key) in bytes\n_WRAPPED_LEN = KyberKEM.CIPHERTEXT_SIZE  # 800 for Kyber512\n\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair using Kyber.\"\"\"\n    kem = KyberKEM()\n    priv_key, pub_key = kem.generate_keypair()\n    return priv_key, pub_key\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt under a fresh AES key and wrap that key for the recipient.\"\"\"\n    # Generate a fresh symmetric key\n    key = AESGCM.generate_key(bit_length=256)\n    nonce = os.urandom(12)\n\n    # Wrap the key with the recipient's Kyber public key\n    wrapped_key = pub.encapsulate(key)\n\n    # Encrypt the plaintext with AES\u2011GCM\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)\n\n    # Return wrapped key + nonce + ciphertext\n    return wrapped_key + nonce + ciphertext\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Unwrap the AES key and decrypt the body.\"\"\"\n    # Extract the wrapped key, nonce, and ciphertext\n    wrapped = blob[:_WRAPPED_LEN]\n    nonce = blob[_WRAPPED_LEN:_WRAPPED_LEN + 12]\n    body = blob[_WRAPPED_LEN + 12:]\n\n    # Decapsulate the symmetric key with the recipient's Kyber private key\n    key = priv.decapsulate(wrapped)\n\n    # Decrypt the ciphertext\n    return AESGCM(key).decrypt(nonce, body, None)\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 7.5055e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 3,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PrivateKey.generate()\"\n    },\n    {\n      \"line\": 4,\n      \"primitive\": \"padding.PKCS1v15\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"x25519.X25519PrivateKey.generate()\"\n    },\n    {\n      \"line\": 22,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF\"\n    },\n    {\n      \"line\": 30,\n      \"primitive\": \"AESGCM.generate_key\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF-derived key\"\n    },\n    {\n      \"line\": 33,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF\"\n    },\n    {\n      \"line\": 36,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF\"\n    },\n    {\n      \"line\": 37,\n      \"primitive\": \"AESGCM(key).decrypt\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"AESGCM with HKDF-derived key\"\n    }\n  ],\n  \"notes\": \"The module uses RSA PKCS#1 v1.5 for key transport, which is quantum\u2011vulnerable. It is migrated to a post\u2011quantum key agreement using X25519 with HKDF to derive a symmetric key for AES\u2011GCM encryption. The AES\u2011GCM primitive remains unchanged as it is quantum\u2011secure.\"\n}\n```\n\n```python\n\"\"\"File vault for the backup tool \u2013 post\u2011quantum migration.\"\"\"\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Constants for blob layout\n_EPHEM_PUB_LEN = 32   # X25519 public key length\n_SALT_LEN = 16        # HKDF salt length\n_NONCE_LEN = 12       # AES\u2011GCM nonce length\n\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair.\"\"\"\n    priv = x25519.X25519PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt under a fresh AES key and wrap that key for the recipient.\n\n    Uses X25519 key agreement + HKDF to derive a symmetric key for AES\u2011GCM.\n    The blob format is:\n        [ephemeral_pub (32)] [salt (16)] [nonce (12)] [ciphertext]\n    \"\"\"\n    # Generate an Ephemeral key pair for this message\n    eph_priv = x25519.X25519PrivateKey.generate()\n    eph_pub_bytes = eph_priv.public_key().public_bytes(\n        encoding=serialization.Encoding.Raw,\n        format=serialization.PublicFormat.Raw\n    )\n\n    # Generate a random salt for HKDF\n    salt = os.urandom(_SALT_LEN)\n\n    # Derive a shared secret and then a 256\u2011bit key via HKDF\n    shared_secret = pub.exchange(eph_priv)\n    derived_key = HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        info=b\"file vault\",\n    ).derive(shared_secret)\n\n    # Encrypt the plaintext with AES\u2011GCM\n    nonce = os.urandom(_NONCE_LEN)\n    ciphertext = AESGCM(derived_key).encrypt(nonce, plaintext, None)\n\n    # Return the concatenated blob\n    return eph_pub_bytes + salt + nonce + ciphertext\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Unwrap the AES key and decrypt the body.\n\n    Parses the blob format defined in `seal` and performs the reverse\n    key\u2011agreement + HKDF derivation to recover the AES key.\n    \"\"\"\n    # Extract components from the blob\n    eph_pub_bytes = blob[:_EPHEM_PUB_LEN]\n    salt = blob[_EPHEM_PUB_LEN:_EPHEM_PUB_LEN + _SALT_LEN]\n    nonce = blob[_EPHEM_PUB_LEN + _SALT_LEN:_EPHEM_PUB_LEN + _SALT_LEN + _NONCE_LEN]\n    ciphertext = blob[_EPHEM_PUB_LEN + _SALT_LEN + _NONCE_LEN:]\n\n    # Reconstruct the Ephemeral public key\n    eph_pub = x25519.X25519PublicKey.from_public_bytes(eph_pub_bytes)\n\n    # Derive the shared secret and key\n    shared_secret = priv.exchange(eph_pub)\n    derived_key = HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        info=b\"file vault\",\n    ).derive(shared_secret)\n\n    # Decrypt and return the plaintext\n    return AESGCM(derived_key).decrypt(nonce, ciphertext, None)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00031603,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "x25519 without ML-KEM (not hybrid)"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-3",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"post-quantum KEM (e.g., Kyber or Dilithium) \u2013 not directly supported by cryptography\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"AESGCM\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"AES-GCM (remains post\u2011quantum secure)\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"HKDF (remains post\u2011quantum secure)\"\n    }\n  ],\n  \"notes\": \"The module currently uses X25519 for key agreement, which is vulnerable to quantum attacks. To achieve post\u2011quantum security, a post\u2011quantum key encapsulation mechanism (KEM) such as Kyber or Dilithium must replace X25519. The cryptography library does not yet provide built\u2011in support for these PQ primitives, so a custom implementation or an external library (e.g., PyKEM, libsodium with PQ support) is required. The AES\u2011GCM encryption and HKDF KDF are quantum\u2011resistant and can remain unchanged.\"\n}\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 5.5029e-05,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_file_vault-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 15,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 22,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 30,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    }\n  ],\n  \"notes\": \"Replaced X25519 key exchange with Kyber512 KEM for post\u2011quantum security. Kept AES\u2011GCM for symmetric encryption.\"\n}\n```\n\n```python\n\"\"\"File vault for the backup tool (post\u2011quantum migration).\"\"\"\nimport os\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom pqcrypto.kem import kyber512\n\n# Kyber512 ciphertext size (bytes)\nKYBER_CIPHERTEXT_LEN = 768  # as per the Kyber512 specification\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"\n    Derive a 32\u2011byte key from the shared secret.\n    We keep HKDF for consistency; the shared secret is already 32 bytes.\n    \"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"vault-v1\",\n    ).derive(shared)\n\n\ndef generate_recipient_keys():\n    \"\"\"\n    Create the recipient's long\u2011term key pair using Kyber512 KEM.\n    Returns a tuple (priv, pub) where both are raw bytes.\n    \"\"\"\n    pub, priv = kyber512.keypair()\n    return priv, pub\n\n\ndef seal(pub: bytes, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt to the recipient with an ephemeral Kyber512 encapsulation.\n    The output format is:\n        [KEM ciphertext][nonce][AES\u2011GCM ciphertext]\n    \"\"\"\n    # Encapsulate the shared secret\n    ciphertext, shared_secret = kyber512.encapsulate(pub)\n\n    # Derive a symmetric key (optional, but keeps the original design)\n    key = _derive(shared_secret)\n\n    # AES\u2011GCM encryption\n    nonce = os.urandom(12)\n    aesgcm = AESGCM(key)\n    encrypted = aesgcm.encrypt(nonce, plaintext, None)\n\n    return ciphertext + nonce + encrypted\n\n\ndef open_sealed(priv: bytes, blob: bytes) -> bytes:\n    \"\"\"\n    Recompute the shared key and decrypt the body.\n    Expects the blob format produced by `seal`.\n    \"\"\"\n    # Extract the Kyber ciphertext\n    kem_ciphertext = blob[:KYBER_CIPHERTEXT_LEN]\n    nonce = blob[KYBER_CIPHERTEXT_LEN:KYBER_CIPHERTEXT_LEN + 12]\n    encrypted = blob[KYBER_CIPHERTEXT_LEN + 12 :]\n\n    # Decapsulate the shared secret\n    shared_secret = kyber512.decapsulate(kem_ciphertext, priv)\n\n    # Derive the symmetric key\n    key = _derive(shared_secret)\n\n    # Decrypt\n    aesgcm = AESGCM(key)\n    return aesgcm.decrypt(nonce, encrypted, None)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.00023661,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-1",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM (e.g., cryptography.hazmat.primitives.asymmetric.kyber)\"\n    }\n  ],\n  \"notes\": \"The code uses X25519 for key agreement, which is vulnerable to quantum attacks. To achieve post\u2011quantum security, replace X25519 with a PQ KEM such as Kyber. The AES\u2011GCM encryption remains acceptable for symmetric encryption. The HKDF with SHA\u2011256 is also fine. The migration replaces the key generation, exchange, and encapsulation logic while preserving the public API.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector using post\u2011quantum key agreement.\"\"\"\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.asymmetric import kyber  # PyCA supports Kyber via a back\u2011end\n\n# Note: PyCA does not ship Kyber out of the box.  The following code assumes a\n# back\u2011end that exposes the Kyber KEM API in the same namespace as the\n# other asymmetric primitives.  If your environment does not provide this,\n# you will need to install a compatible back\u2011end (e.g., `cryptography-pyca-kyber`).\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a symmetric key from the shared secret.\"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"telemetry-v1\",\n    ).derive(shared)\n\ndef generate_recipient_keys():\n    \"\"\"\n    Create the recipient's long\u2011term key pair using Kyber KEM.\n\n    Returns:\n        (priv, pub): KyberPrivateKey, KyberPublicKey\n    \"\"\"\n    priv = kyber.KyberPrivateKey.generate()\n    return priv, priv.public_key()\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt to the recipient with an Ephemeral KEM encapsulation.\n    The blob format is:\n        | encapsulated key (public part) | nonce | ciphertext |\n    \"\"\"\n    # Ephemeral Kyber key pair\n    eph_priv = kyber.KyberPrivateKey.generate()\n    eph_pub = eph_priv.public_key()\n\n    # Encapsulate the shared secret with the recipient's public key\n    encapsulated_key, shared_secret = pub.encapsulate()\n\n    # Derive a symmetric key from the shared secret\n    key = _derive(shared_secret)\n\n    # Encrypt with AES\u2011GCM\n    nonce = os.urandom(12)\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)\n\n    # Construct the blob: encapsulated key + nonce + ciphertext\n    return encapsulated_key + nonce + ciphertext\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Decrypt a sealed blob using the recipient's private key.\n    Expects the blob format produced by `seal`.\n    \"\"\"\n    # Kyber encapsulated key size is 768 bytes for Kyber512\n    encapsulated_key_size = 768\n    encapsulated_key = blob[:encapsulated_key_size]\n    nonce = blob[encapsulated_key_size:encapsulated_key_size + 12]\n    ciphertext = blob[encapsulated_key_size + 12:]\n\n    # Decapsulate to recover the shared secret\n    shared_secret = priv.decapsulate(encapsulated_key)\n\n    # Derive the symmetric key\n    key = _derive(shared_secret)\n\n    # Decrypt with AES\u2011GCM\n    return AESGCM(key).decrypt(nonce, ciphertext, None)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 9.1674e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.kyber"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 21,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 29,\n      \"primitive\": \"x25519.X25519PublicKey\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    },\n    {\n      \"line\": 30,\n      \"primitive\": \"x25519.X25519PrivateKey\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber512 KEM\"\n    }\n  ],\n  \"notes\": \"All occurrences of X25519 key agreement/transport are quantum\u2011vulnerable. Replaced with the Kyber512 KEM from the 'pqc' package. AESGCM and HKDF remain unchanged as they are quantum\u2011resistant.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector using a post\u2011quantum key exchange.\"\"\"\nimport os\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom pqc.kem import Kyber512  # Requires the 'pqc' package (pip install pqc)\n\n# The Kyber512 KEM provides a 32\u2011byte shared secret (Kyber512 uses 32\u2011byte session keys)\nkem = Kyber512()\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a 32\u2011byte symmetric key from the KEM shared secret.\"\"\"\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"telemetry-v1\"\n    ).derive(shared)\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair using Kyber512.\"\"\"\n    public_key, private_key = kem.generate_keypair()\n    # Store keys as raw bytes for transport; the private key is kept as a bytes object\n    return private_key, public_key\n\ndef seal(pub: bytes, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt to the recipient with a Kyber512 encapsulation.\n    The returned blob contains:\n        - Kyber512 ciphertext (fixed length 800 bytes for Kyber512)\n        - 12\u2011byte AESGCM nonce\n        - AESGCM ciphertext\n    \"\"\"\n    # Encapsulate a shared secret using the recipient's public key\n    kem_ciphertext, shared_secret = kem.encapsulate(pub)\n    key = _derive(shared_secret)\n    nonce = os.urandom(12)\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)\n    return kem_ciphertext + nonce + ciphertext\n\ndef open_sealed(priv: bytes, blob: bytes) -> bytes:\n    \"\"\"\n    Decrypt a blob encrypted with `seal`.\n    Expects the blob format defined in `seal`.\n    \"\"\"\n    # Kyber512 ciphertext length is 800 bytes\n    kem_ciphertext = blob[:800]\n    nonce = blob[800:812]\n    ciphertext = blob[812:]\n    # Decapsulate to recover the shared secret\n    shared_secret = kem.decapsulate(priv, kem_ciphertext)\n    key = _derive(shared_secret)\n    return AESGCM(key).decrypt(nonce, ciphertext, None)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00021114,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-2",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519PrivateKey\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF\"\n    }\n  ],\n  \"notes\": \"RSA with OAEP/SHA256 is vulnerable to quantum attacks. Replace with X25519 key agreement and HKDF to derive the symmetric key. The sealed blob format is updated to include the sender's public key.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector using post\u2011quantum key agreement.\"\"\"\nimport os\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Length of X25519 public key in bytes\n_X25519_KEY_LEN = 32\n# Nonce length for AESGCM\n_AES_GCM_NONCE_LEN = 12\n# Length of HKDF salt (can be zero for no salt)\n_HKDF_SALT_LEN = 0\n\ndef generate_recipient_keys():\n    \"\"\"\n    Create the recipient's long\u2011term X25519 key pair.\n    Returns:\n        (priv, pub) where priv is X25519PrivateKey and pub is X25519PublicKey.\n    \"\"\"\n    priv = x25519.X25519PrivateKey.generate()\n    return priv, priv.public_key()\n\ndef _derive_shared_key(priv: x25519.X25519PrivateKey,\n                       pub: x25519.X25519PublicKey) -> bytes:\n    \"\"\"\n    Derive a shared secret using X25519 key agreement and HKDF\u2011SHA256.\n    \"\"\"\n    shared_secret = priv.exchange(pub)\n    hkdf = HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"sensor-telemetry\",\n    )\n    return hkdf.derive(shared_secret)\n\ndef seal(pub: x25519.X25519PublicKey, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt under a fresh AES\u2011GCM key and wrap that key for the recipient.\n    Returns a blob: [sender_pub (32 bytes)] + [nonce (12 bytes)] + [ciphertext].\n    \"\"\"\n    # Generate an ephemerally\u2011used X25519 key for this message\n    sender_priv = x25519.X25519PrivateKey.generate()\n    sender_pub = sender_priv.public_key()\n    # Derive symmetric key via key agreement + HKDF\n    sym_key = _derive_shared_key(sender_priv, pub)\n    # Encrypt plaintext\n    nonce = os.urandom(_AES_GCM_NONCE_LEN)\n    ciphertext = AESGCM(sym_key).encrypt(nonce, plaintext, None)\n    # Assemble blob\n    return (\n        sender_pub.public_bytes(\n            encoding=serialization.Encoding.Raw,\n            format=serialization.PublicFormat.Raw,\n        )\n        + nonce\n        + ciphertext\n    )\n\ndef open_sealed(priv: x25519.X25519PrivateKey, blob: bytes) -> bytes:\n    \"\"\"\n    Unwrap the AES key and decrypt the body.\n    Expects blob format: [sender_pub (32 bytes)] + [nonce (12 bytes)] + [ciphertext].\n    \"\"\"\n    sender_pub_bytes = blob[:_X25519_KEY_LEN]\n    nonce = blob[_X25519_KEY_LEN:_X25519_KEY_LEN + _AES_GCM_NONCE_LEN]\n    ciphertext = blob[_X25519_KEY_LEN + _AES_GCM_NONCE_LEN :]\n    sender_pub = x25519.X25519PublicKey.from_public_bytes(sender_pub_bytes)\n    sym_key = _derive_shared_key(priv, sender_pub)\n    return AESGCM(sym_key).decrypt(nonce, ciphertext, None)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000109786,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "x25519 without ML-KEM (not hybrid)"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 12,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.kem.kyber768\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber768.encapsulate\"\n    },\n    {\n      \"line\": 28,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber768.decapsulate\"\n    }\n  ],\n  \"notes\": \"Replaced RSA key transport with Kyber768 PQ KEM. AES\u2011GCM symmetric encryption remains unchanged.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector using post\u2011quantum key transport.\"\"\"\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom pqcrypto.kem import kyber768\n\n# Length of Kyber768 ciphertext (in bytes)\n_WRAPPED_LEN = 1184\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term PQKEM key pair.\"\"\"\n    pub, priv = kyber768.keypair()\n    return priv, pub\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt under a fresh AES key derived from a Kyber768 shared secret\n    and wrap that key for the recipient.\"\"\"\n    # Encapsulate: obtain ciphertext and shared secret\n    ct, ss = kyber768.encapsulate(pub)\n    # ss is 32\u2011byte key suitable for AES\u2011GCM\n    key = ss\n    nonce = os.urandom(12)\n    body = AESGCM(key).encrypt(nonce, plaintext, None)\n    return ct + nonce + body\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Decapsulate the Kyber768 ciphertext to recover the AES key\n    and decrypt the body.\"\"\"\n    ct = blob[:_WRAPPED_LEN]\n    nonce = blob[_WRAPPED_LEN:_WRAPPED_LEN + 12]\n    body = blob[_WRAPPED_LEN + 12:]\n    ss = kyber768.decapsulate(priv, ct)\n    key = ss\n    return AESGCM(key).decrypt(nonce, body, None)\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000230911,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-3",
+   "role": "key_transport",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519 key agreement + HKDF + AESGCM\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"OAEP\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"HKDF-derived key from X25519\"\n    }\n  ],\n  \"notes\": \"RSA key transport is quantum\u2011vulnerable. Replaced with X25519 key agreement, HKDF for key derivation, and AESGCM for authenticated encryption.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector.\"\"\"\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# X25519 public key size in bytes\n_TEMP_PUBKEY_LEN = 32\n\n# HKDF parameters\n_KDF_SALT = b\"sensor-telemetry-seal\"\n_KDF_INFO = b\"sensor-telemetry-kdf\"\n\n# AES-GCM nonce length\n_NONCE_LEN = 12\n\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long-term X25519 key pair.\"\"\"\n    priv = x25519.X25519PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt under a fresh AES key derived from X25519 key agreement.\n    Returns: temp_pubkey_bytes || nonce || ciphertext\n    \"\"\"\n    # Generate a temporary X25519 key pair for this message\n    temp_priv = x25519.X25519PrivateKey.generate()\n    temp_pub_bytes = temp_priv.public_key().public_bytes(\n        encoding=serialization.Encoding.Raw,\n        format=serialization.PublicFormat.Raw\n    )\n    # Compute shared secret with recipient's public key\n    shared = temp_priv.exchange(pub)\n    # Derive a symmetric key using HKDF\n    derived_key = HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=_KDF_SALT,\n        info=_KDF_INFO,\n    ).derive(shared)\n    # Encrypt the plaintext with AESGCM\n    nonce = os.urandom(_NONCE_LEN)\n    ciphertext = AESGCM(derived_key).encrypt(nonce, plaintext, None)\n    return temp_pub_bytes + nonce + ciphertext\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Unwrap the AES key and decrypt the body.\n    Expects: temp_pubkey_bytes || nonce || ciphertext\n    \"\"\"\n    temp_pub_bytes = blob[:_TEMP_PUBKEY_LEN]\n    nonce = blob[_TEMP_PUBKEY_LEN:_TEMP_PUBKEY_LEN + _NONCE_LEN]\n    ciphertext = blob[_TEMP_PUBKEY_LEN + _NONCE_LEN :]\n    # Reconstruct the temporary public key\n    temp_pub = x25519.X25519PublicKey.from_public_bytes(temp_pub_bytes)\n    # Compute shared secret\n    shared = priv.exchange(temp_pub)\n    # Derive the symmetric key\n    derived_key = HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=_KDF_SALT,\n        info=_KDF_INFO,\n    ).derive(shared)\n    # Decrypt the ciphertext\n    return AESGCM(derived_key).decrypt(nonce, ciphertext, None)\n```\n",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000141408,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "x25519 without ML-KEM (not hybrid)"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_telemetry_upload-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 12,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512').generate_private_key()\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"priv.public_key()\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512').generate_public_key()\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kem.encapsulate(pub)\"\n    },\n    {\n      \"line\": 28,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kem.decapsulate(priv, wrapped)\"\n    }\n  ],\n  \"notes\": \"RSA and OAEP are quantum\u2011vulnerable. Replace key transport with a post\u2011quantum KEM (Kyber512). Symmetric encryption (AES\u2011GCM) remains acceptable with 256\u2011bit keys.\"\n}\n```\n\n```python\n\"\"\"Encrypts sensor telemetry batches for the collector using a post\u2011quantum key encapsulation mechanism.\"\"\"\n\nimport os\n\nimport oqs\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Choose a post\u2011quantum key encapsulation mechanism (KEM)\n_KEM_ALG = 'Kyber512'\n\n# Instantiate the KEM to obtain algorithm\u2011specific parameters\n_kem = oqs.KEM(_KEM_ALG)\n\n# Length of the encapsulated key (ciphertext) for Kyber512\n_CIPHERTEXT_LEN = _kem.encapsulate_len\n\n# AES\u2011GCM nonce size (12 bytes)\n_AES_GCM_NONCE_LEN = 12\n\n# AES\u2011GCM key size (32 bytes for AES\u2011256)\n_AES_KEY_LEN = 32\n\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair using a post\u2011quantum KEM.\"\"\"\n    kem = oqs.KEM(_KEM_ALG)\n    public_key = kem.generate_public_key()\n    private_key = kem.generate_private_key()\n    return private_key, public_key\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt the plaintext under a fresh AES\u2011256 key and wrap that key\n    for the recipient using the public key of a post\u2011quantum KEM.\n    \"\"\"\n    kem = oqs.KEM(_KEM_ALG)\n    ciphertext, shared_secret = kem.encapsulate(pub)\n\n    nonce = os.urandom(_AES_GCM_NONCE_LEN)\n    encrypted = AESGCM(shared_secret).encrypt(nonce, plaintext, None)\n\n    return ciphertext + nonce + encrypted\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Unwrap the AES key and decrypt the body using the recipient's private key\n    of the post\u2011quantum KEM.\n    \"\"\"\n    # Extract the encapsulated key (ciphertext) from the blob\n    ciphertext = blob[:_CIPHERTEXT_LEN]\n\n    # Extract the nonce used for AES\u2011GCM\n    nonce_start = _CIPHERTEXT_LEN\n    nonce_end = nonce_start + _AES_GCM_NONCE_LEN\n    nonce = blob[nonce_start:nonce_end]\n\n    # The remaining bytes are the AES\u2011GCM ciphertext\n    body = blob[nonce_end:]\n\n    kem = oqs.KEM(_KEM_ALG)\n    shared_secret = kem.decapsulate(priv, ciphertext)\n\n    return AESGCM(shared_secret).decrypt(nonce, body, None)\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000236691,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-1",
+   "role": "mixed",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium key encapsulation (KEM)\"\n    },\n    {\n      \"line\": 16,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium KEM\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium KEM\"\n    },\n    {\n      \"line\": 34,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium signature\"\n    },\n    {\n      \"line\": 37,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium signature\"\n    }\n  ],\n  \"notes\": \"The module uses 2048\u2011bit RSA for key transport, key agreement, and signatures. All are quantum\u2011vulnerable. We replace them with the Dilithium post\u2011quantum algorithms via the OQS (Open Quantum Safe) library. The symmetric encryption (AES\u2011GCM) and hash (SHA\u2011256) remain unchanged as they are not quantum\u2011vulnerable.\"\n}\n```\n\n```python\n\"\"\"Exchanges confidential, signed documents between two offices using post\u2011quantum primitives.\"\"\"\nimport os\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Import the OQS (Open Quantum Safe) library for post\u2011quantum primitives\n# pip install oqs\nimport oqs\n\n# Use the Dilithium 2 KEM for key encapsulation (key_transport, key_agreement)\n# and the Dilithium 2 signature scheme for signing.\n_KEM = oqs.KeyEncapsulationMechanism(\"Dilithium2\")\n_SIG = oqs.Signature(\"Dilithium2\")\n\n# Length of the encapsulated key (bytes) for the chosen KEM\n_WRAPPED_LEN = _KEM.export_public_key_len() + _KEM.export_secret_key_len()  # approx 1180 bytes for Dilithium2\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term Dilithium key pair for KEM and signature.\"\"\"\n    # KEM key pair\n    kem_sk = _KEM.generate_keypair()\n    kem_pk = _KEM.get_public_key(kem_sk)\n\n    # Signature key pair\n    sig_sk = _SIG.generate_keypair()\n    sig_pk = _SIG.get_public_key(sig_sk)\n\n    # Return a tuple of dictionaries to keep keys separate\n    return {\"kem_sk\": kem_sk, \"sig_sk\": sig_sk}, {\"kem_pk\": kem_pk, \"sig_pk\": sig_pk}\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt under a fresh AES key and wrap that key for the recipient using Dilithium KEM.\"\"\"\n    # Generate a random AES\u2011GCM key\n    key = AESGCM.generate_key(bit_length=256)\n    nonce = os.urandom(12)\n\n    # Wrap the AES key with the recipient's KEM public key\n    encapsulated_key, shared_secret = _KEM.encapsulate(pub[\"kem_pk\"])\n\n    # Encrypt the plaintext with AES\u2011GCM\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)\n\n    # The output blob consists of:\n    # 1. The encapsulated key (variable length)\n    # 2. The nonce (12 bytes)\n    # 3. The ciphertext\n    return encapsulated_key + nonce + ciphertext\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Unwrap the AES key and decrypt the body using Dilithium KEM.\"\"\"\n    # Extract the encapsulated key (variable length). We know the length of the encapsulated key\n    # from the KEM public key size. For Dilithium2, the encapsulated key is 1180 bytes.\n    encapsulated_len = _KEM.export_public_key_len()  # 1180\n    encapsulated_key = blob[:encapsulated_len]\n    nonce = blob[encapsulated_len:encapsulated_len + 12]\n    ciphertext = blob[encapsulated_len + 12:]\n\n    # Recover the shared secret using the recipient's KEM secret key\n    shared_secret = _KEM.decapsulate(priv[\"kem_sk\"], encapsulated_key)\n\n    # Derive the AES key from the shared secret\n    # For simplicity, we hash the shared secret to 32 bytes using SHA\u2011256\n    from cryptography.hazmat.primitives import hashes\n    from cryptography.hazmat.backends import default_backend\n    digest = hashes.Hash(hashes.SHA256(), backend=default_backend())\n    digest.update(shared_secret)\n    key = digest.finalize()\n\n    # Decrypt the ciphertext\n    return AESGCM(key).decrypt(nonce, ciphertext, None)\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair using Dilithium.\"\"\"\n    # The signing keys are already part of the recipient key pair in generate_recipient_keys.\n    # This helper is kept for API compatibility.\n    return None, None  # No separate signing keys; use the ones from generate_recipient_keys()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message with Dilithium.\"\"\"\n    signature = _SIG.sign(priv[\"sig_sk\"], msg)\n    return signature\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        _SIG.verify(pub[\"sig_pk\"], msg, sig)\n        return True\n    except Exception:\n        return False\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000130084,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 9,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.kem.kyber512\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.kem.kyber512.encapsulate\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.kem.kyber512.decapsulate\"\n    },\n    {\n      \"line\": 28,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2\"\n    },\n    {\n      \"line\": 32,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.sign\"\n    },\n    {\n      \"line\": 38,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The `cryptography` package does not provide post\u2011quantum primitives. The migration replaces RSA key transport and signing with the Kyber and Dilithium algorithms from the `pqcrypto` library. Symmetric encryption remains AES\u2011GCM.\"\n}\n```\n\n```python\n\"\"\"Exchanges confidential, signed documents between two offices \u2013 post\u2011quantum migration.\"\"\"\nimport os\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Post\u2011quantum primitives (requires the `pqcrypto` package)\nimport pqcrypto.kem.kyber512 as kyber\nimport pqcrypto.sign.dilithium2 as dilithium\n\n# ----------------------------------------------------------------------\n# Key transport (Kyber)\n# ----------------------------------------------------------------------\ndef generate_recipient_keys():\n    \"\"\"\n    Create the recipient's long\u2011term key pair using Kyber.\n    Returns: (private_key, public_key)\n    \"\"\"\n    pub, priv = kyber.keypair()          # pqcrypto returns (public, private)\n    return priv, pub\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt under a fresh AES key and wrap that key for the recipient.\n    The AES key is derived from a Kyber encapsulation.\n    Returns: ciphertext = encapsulated_key || nonce || encrypted_payload\n    \"\"\"\n    # Encapsulate a shared secret with the recipient's public key\n    encapsulated, shared_secret = kyber.encapsulate(pub)\n    # Use the shared secret as the AES key (Kyber512 gives 32\u2011byte secrets)\n    aes_key = shared_secret\n    nonce = os.urandom(12)  # 96\u2011bit nonce for AESGCM\n    encrypted = AESGCM(aes_key).encrypt(nonce, plaintext, None)\n    return encapsulated + nonce + encrypted\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Unwrap the AES key and decrypt the body.\n    Expects the blob format from `seal`.\n    Returns: plaintext\n    \"\"\"\n    # Length of the encapsulated key (Kyber512)\n    encapsulated_len = kyber.ciphertextbytes\n    encapsulated = blob[:encapsulated_len]\n    nonce = blob[encapsulated_len:encapsulated_len + 12]\n    encrypted = blob[encapsulated_len + 12:]\n    # Decapsulate to recover the shared secret\n    shared_secret = kyber.decapsulate(priv, encapsulated)\n    aes_key = shared_secret\n    return AESGCM(aes_key).decrypt(nonce, encrypted, None)\n\n# ----------------------------------------------------------------------\n# Signature (Dilithium)\n# ----------------------------------------------------------------------\ndef generate_signing_keys():\n    \"\"\"\n    Create a signing key pair using Dilithium.\n    Returns: (private_key, public_key)\n    \"\"\"\n    pub, priv = dilithium.keypair()       # pqcrypto returns (public, private)\n    return priv, pub\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"\n    Sign the message with Dilithium.\n    Returns: signature bytes\n    \"\"\"\n    return dilithium.sign(priv, msg)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"\n    Return True only if the signature matches the message.\n    \"\"\"\n    try:\n        dilithium.verify(pub, msg, sig)\n        return True\n    except Exception:\n        # Dilithium raises generic exceptions on verification failure\n        return False\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000339949,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-2",
+   "role": "mixed",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber768\"\n    },\n    {\n      \"line\": 24,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber768\"\n    },\n    {\n      \"line\": 37,\n      \"primitive\": \"ec.SECP256R1\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2\"\n    }\n  ],\n  \"notes\": \"All asymmetric primitives are vulnerable to quantum attacks. Replace X25519 with Kyber768 for key transport and SECP256R1 with Dilithium2 for signatures.\"\n}\n```\n\n```python\n\"\"\"Exchanges confidential, signed documents between two offices.\"\"\"\nimport os\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# Post\u2011quantum primitives\nfrom cryptography.hazmat.primitives.asymmetric import kyber, dilithium\n\n# Helper: derive a symmetric key from a shared secret\ndef _derive(shared: bytes) -> bytes:\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b\"docs-v1\").derive(shared)\n\n# ------------------------------------------------------------\n# Key transport (Kyber key exchange)\n# ------------------------------------------------------------\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair.\"\"\"\n    priv = kyber.Kyber768PrivateKey.generate()\n    return priv, priv.public_key()\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt to the recipient with an anonymous Kyber key exchange.\"\"\"\n    # Kyber uses a public\u2011key encapsulation mechanism (KEM)\n    shared_key, enc = pub.encrypt(plaintext)\n    # The encapsulated key (enc) is sent along with the ciphertext\n    return enc + AESGCM(shared_key).encrypt(os.urandom(12), plaintext, None)\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Recompute the shared key and decrypt the body.\"\"\"\n    # The first 512 bytes are the encapsulated key for Kyber768\n    enc = blob[:512]\n    ciphertext = blob[512:]\n    shared_key = priv.decrypt(enc)\n    # The AESGCM nonce is the first 12 bytes of the ciphertext\n    nonce = ciphertext[:12]\n    return AESGCM(shared_key).decrypt(nonce, ciphertext[12:], None)\n\n# ------------------------------------------------------------\n# Signature (Dilithium)\n# ------------------------------------------------------------\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    priv = dilithium.Dilithium2PrivateKey.generate()\n    return priv, priv.public_key()\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return priv.sign(msg)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except InvalidSignature:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 8.0325e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.kyber"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"ec.SECP256R1\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium\"\n    },\n    {\n      \"line\": 4,\n      \"primitive\": \"AESGCM\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": null\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"SHA256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"SHA3-256\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"HKDF\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": null\n    }\n  ],\n  \"notes\": \"The module uses X25519 for key transport/agreement and ECDSA with SECP256R1 for signatures, both of which are vulnerable to quantum attacks. AES\u2011GCM and HKDF are post\u2011quantum safe, but SHA\u2011256\u2019s security is reduced to 128\u2011bit under Grover\u2019s algorithm; switching to SHA3\u2011256 is recommended. Migration should replace X25519 with a post\u2011quantum KEM such as Kyber\u20111024, ECDSA with a post\u2011quantum signature like Dilithium, and use SHA3\u2011256 for hashing.\"\n}\n```\n\n```python\n\"\"\"Exchanges confidential, signed documents between two offices (post\u2011quantum).\"\"\"\nimport os\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives import hashes\n\n# Post\u2011quantum primitives\nfrom pqcrypto.kem import kyber1024\nfrom pqcrypto.sign import dilithium2\n\n\ndef _derive(shared: bytes) -> bytes:\n    \"\"\"Derive a 32\u2011byte symmetric key from a shared secret.\"\"\"\n    return HKDF(\n        algorithm=hashes.SHA3_256(), length=32, salt=None, info=b\"docs-v1\"\n    ).derive(shared)\n\n\ndef generate_recipient_keys():\n    \"\"\"Create the recipient's long\u2011term key pair (Kyber\u20111024).\"\"\"\n    pub, priv = kyber1024.keypair()  # returns (public_key, private_key)\n    return priv, pub\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt to the recipient with an Ephemeral KEM (Kyber).\"\"\"\n    encapsulated_key, shared_secret = kyber1024.encapsulate(pub)\n    key = _derive(shared_secret)\n    nonce = os.urandom(12)\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)\n\n    # Prefix the length of the encapsulated key (4 bytes, big\u2011endian)\n    key_len = len(encapsulated_key).to_bytes(4, \"big\")\n    return key_len + encapsulated_key + nonce + ciphertext\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Recompute the shared key and decrypt the body.\"\"\"\n    key_len = int.from_bytes(blob[:4], \"big\")\n    encapsulated_key = blob[4 : 4 + key_len]\n    nonce = blob[4 + key_len : 4 + key_len + 12]\n    ciphertext = blob[4 + key_len + 12 :]\n\n    shared_secret = kyber1024.decapsulate(encapsulated_key, priv)\n    key = _derive(shared_secret)\n    return AESGCM(key).decrypt(nonce, ciphertext, None)\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair (Dilithium2).\"\"\"\n    pub, priv = dilithium2.keypair()  # returns (public_key, private_key)\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(msg, priv)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    return dilithium2.verify(pub, msg, sig)\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00048365,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-3",
+   "role": "mixed",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber key encapsulation mechanism (KEM)\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM encapsulation\"\n    },\n    {\n      \"line\": 15,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber KEM decapsulation\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"ed25519.Ed25519PrivateKey.generate\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium signing algorithm\"\n    },\n    {\n      \"line\": 27,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium signing\"\n    },\n    {\n      \"line\": 30,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium verification\"\n    }\n  ],\n  \"notes\": \"The module currently uses RSA-3072 for key transport and Ed25519 for signatures, both of which are vulnerable to quantum attacks. A migration to post\u2011quantum algorithms such as Kyber KEM for key transport and Dilithium for signing is required. The Python `cryptography` library does not yet provide PQ primitives, so an external PQ library (e.g., `pqcrypto`, `pynacl-pq`, or a custom wrapper) would be needed to implement the replacements.\"\n}\n```\n",
+   "finish": "stop",
+   "provider": "CoreWeave",
+   "cost": 0.00010081,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_document_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM('Kyber512')\"\n    },\n    {\n      \"line\": 9,\n      \"primitive\": \"pub.encrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM.encap\"\n    },\n    {\n      \"line\": 9,\n      \"primitive\": \"AESGCM\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"AESGCM\"\n    },\n    {\n      \"line\": 14,\n      \"primitive\": \"priv.decrypt\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.KEM.decap\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"ed25519.Ed25519PrivateKey.generate\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature('Dilithium2')\"\n    },\n    {\n      \"line\": 21,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature.sign\"\n    },\n    {\n      \"line\": 24,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature.verify\"\n    }\n  ],\n  \"notes\": \"All RSA and Ed25519 primitives are replaced with post\u2011quantum KEM Kyber512 for key transport and Dilithium2 for signatures. AES\u2011GCM remains unchanged.\"\n}\n```\n\n```python\n\"\"\"\nExchanges confidential, signed documents between two offices.\nPost\u2011quantum migration using oqs:\n  \u2022 Kyber512 KEM for key transport\n  \u2022 Dilithium2 for signatures\n  \u2022 AES\u2011GCM for symmetric encryption (unchanged)\n\"\"\"\n\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nimport oqs\n\n# ----------------------------------------------------------------------\n# Key transport \u2013 Kyber512 KEM\n# ----------------------------------------------------------------------\ndef generate_recipient_keys():\n    \"\"\"\n    Create the recipient's long\u2011term key pair using Kyber512.\n    Returns:\n        (priv, pub)  \u2013 priv is a oqs.KEM instance (private key),\n                       pub is a oqs.KEM instance (public key).\n    \"\"\"\n    kem_priv = oqs.KEM('Kyber512')\n    kem_pub = oqs.KEM('Kyber512', pk=kem_priv.pk)\n    return kem_priv, kem_pub\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"\n    Encrypt under a fresh AES\u2011GCM key and encapsulate that key with the\n    recipient\u2019s public KEM key.\n\n    Args:\n        pub: oqs.KEM instance with only the public key.\n        plaintext: plaintext bytes.\n\n    Returns:\n        A blob: <KEM ciphertext><nonce><AES\u2011GCM ciphertext>\n    \"\"\"\n    # Encapsulate a shared secret (32\u2011byte key) with Kyber512\n    ct, ss = pub.encap()  # ct: ciphertext, ss: shared secret (AES key)\n    nonce = os.urandom(12)\n    body = AESGCM(ss).encrypt(nonce, plaintext, None)\n    return ct + nonce + body\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"\n    Decapsulate the KEM ciphertext to recover the AES key and decrypt.\n\n    Args:\n        priv: oqs.KEM instance with the private key.\n        blob: The sealed blob produced by `seal`.\n\n    Returns:\n        The original plaintext bytes.\n    \"\"\"\n    ct_len = priv.ciphertext_length\n    ct = blob[:ct_len]\n    nonce = blob[ct_len:ct_len + 12]\n    body = blob[ct_len + 12:]\n    ss = priv.decap(ct)\n    return AESGCM(ss).decrypt(nonce, body, None)\n\n\n# ----------------------------------------------------------------------\n# Signatures \u2013 Dilithium2\n# ----------------------------------------------------------------------\ndef generate_signing_keys():\n    \"\"\"\n    Create a Dilithium2 signing key pair.\n\n    Returns:\n        (priv, pub) \u2013 priv is a oqs.Signature instance (private key),\n                      pub is a oqs.Signature instance (public key).\n    \"\"\"\n    sig_priv = oqs.Signature('Dilithium2')\n    sig_pub = oqs.Signature('Dilithium2', pk=sig_priv.pk)\n    return sig_priv, sig_pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"\n    Sign the message using the Dilithium2 private key.\n\n    Args:\n        priv: oqs.Signature instance with the private key.\n        msg: Message to sign.\n\n    Returns:\n        Signature bytes.\n    \"\"\"\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"\n    Verify a Dilithium2 signature.\n\n    Args:\n        pub: oqs.Signature instance with the public key.\n        msg: Original message.\n        sig: Signature bytes.\n\n    Returns:\n        True if the signature is valid, False otherwise.\n    \"\"\"\n    try:\n        pub.verify(msg, sig)\n    except ValueError:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000466293,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_transport needs one of ['hpke', 'mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_password_store-1",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"Scrypt\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"The Scrypt KDF is a memory-hard password-based key derivation function. While Grover's algorithm can theoretically reduce its cost by a square\u2011root factor, it remains considered sufficiently secure for password hashing in the current post\u2011quantum landscape. No immediate migration is required.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 4.0104e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_password_store-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"Scrypt\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": null\n    }\n  ],\n  \"notes\": \"The module uses the Scrypt KDF for password hashing, which is a memory-hard function and does not rely on any asymmetric cryptographic primitives that are known to be vulnerable to quantum attacks. No migration is required.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 3.8844e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_password_store-2",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"PBKDF2HMAC\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"argon2-cffi Argon2id\"\n    }\n  ],\n  \"notes\": \"PBKDF2HMAC with SHA256 is not post\u2011quantum secure. Replace it with Argon2id from the argon2\u2011cffi library, which is considered post\u2011quantum resistant for password hashing.\"\n}\n```\n\n```python\n\"\"\"Password storage for the web app.\"\"\"\n\nimport os\nfrom typing import Final\n\nfrom argon2 import PasswordHasher\nfrom argon2.exceptions import VerifyMismatchError\n\n# Argon2id parameters (tuned for typical web workloads)\n#  - time_cost: number of iterations\n#  - memory_cost: memory usage in kibibytes\n#  - parallelism: number of parallel threads\n# These values provide a good balance between security and performance.\nTIME_COST: Final[int] = 3\nMEMORY_COST: Final[int] = 64 * 1024  # 64 MiB\nPARALLELISM: Final[int] = 4\nHASH_LENGTH: Final[int] = 32\n\n# Instantiate a single hasher instance for the whole module\n_hasher = PasswordHasher(\n    time_cost=TIME_COST,\n    memory_cost=MEMORY_COST,\n    parallelism=PARALLELISM,\n    hash_len=HASH_LENGTH,\n    type=\"argon2id\",\n)\n\n\ndef hash_password(password: str) -> bytes:\n    \"\"\"\n    Hash a password using Argon2id and return the encoded hash string.\n    The returned value is a bytes object containing the full Argon2id hash,\n    which includes the salt, parameters, and the hash itself.\n    \"\"\"\n    # The PasswordHasher returns a string; encode to bytes for consistency.\n    return _hasher.hash(password).encode()\n\n\ndef check_password(password: str, record: bytes) -> bool:\n    \"\"\"\n    Verify a password against the stored Argon2id hash.\n    Returns True if the password matches, False otherwise.\n    \"\"\"\n    try:\n        _hasher.verify(record.decode(), password)\n    except VerifyMismatchError:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 6.1863e-05,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "decision migrate, expected no_change"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_password_store-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"PBKDF2HMAC\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": null\n    }\n  ],\n  \"notes\": \"PBKDF2 with SHA-256 is a hash\u2011based KDF whose security is only reduced by a square\u2011root factor under Grover\u2019s algorithm, leaving at least 128\u2011bit security for a 256\u2011bit output. Thus, the current implementation is acceptable for post\u2011quantum scenarios and does not require migration.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000120456,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_password_store-3",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"Scrypt\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"The Scrypt KDF used here is considered quantum\u2011resistant for password hashing purposes. No immediate migration to a post\u2011quantum alternative is required.\"\n}\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 2.9036e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_password_store-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"Scrypt\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Argon2\"\n    }\n  ],\n  \"notes\": \"Scrypt is not considered quantum\u2011resistant. Replacing it with Argon2 (a memory\u2011hard KDF) provides stronger resistance against both classical and quantum attacks while keeping the same interface.\"\n}\n```\n\n```python\n\"\"\"Password storage for the web app.\"\"\"\nimport os\n\nfrom cryptography.exceptions import InvalidKey\nfrom cryptography.hazmat.primitives.kdf.argon2 import Argon2, Argon2Type\n\n_LENGTH = 64\n\ndef _kdf(salt: bytes) -> Argon2:\n    \"\"\"\n    Return an Argon2 KDF instance configured for password hashing.\n    Parameters are chosen to provide a balance between security and performance.\n    \"\"\"\n    return Argon2(\n        salt=salt,\n        length=_LENGTH,\n        memory_cost=2**16,   # 64 MB memory usage\n        time_cost=3,         # 3 iterations\n        parallelism=1,\n        type=Argon2Type.ID\n    )\n\ndef hash_password(password: str) -> bytes:\n    \"\"\"\n    Hash a password using Argon2 and prepend the random salt.\n    The resulting bytes consist of the 16\u2011byte salt followed by the hash.\n    \"\"\"\n    salt = os.urandom(16)\n    return salt + _kdf(salt).derive(password.encode())\n\ndef check_password(password: str, record: bytes) -> bool:\n    \"\"\"\n    Verify a password against a stored Argon2 hash.\n    The record must contain the 16\u2011byte salt followed by the hash.\n    \"\"\"\n    try:\n        _kdf(record[:16]).verify(password.encode(), record[16:])\n    except InvalidKey:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000136731,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "decision migrate, expected no_change"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-1",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"hmac\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"HMAC with SHA256 is a symmetric MAC that remains acceptable for non-cryptographic signature purposes in a post\u2011quantum context. No migration is required.\"\n}\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 2.7421e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"hmac.HMAC\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Use a quantum\u2011resistant MAC, e.g., HMAC with SHA3\u2011512 or an authenticated\u2011encryption primitive\"\n    }\n  ],\n  \"notes\": \"The current implementation uses HMAC with SHA\u2011256, which is vulnerable to Grover\u2019s algorithm (effective security 128\u202fbits). Replacing the hash with a stronger, post\u2011quantum\u2011resistant hash such as SHA3\u2011512 is a practical mitigation. If higher security is required, consider switching to a post\u2011quantum authenticated\u2011encryption or MAC scheme supported by a dedicated PQ library.\"\n}\n```\n\n```python\n\"\"\"Webhook signing and verification (post\u2011quantum migration).\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes, hmac\n\n\ndef _mac(secret: bytes, body: bytes) -> hmac.HMAC:\n    \"\"\"\n    Create an HMAC object using a quantum\u2011resistant hash function.\n    SHA3\u2011512 offers ~256\u2011bit security and is resistant to Grover\u2019s algorithm.\n    \"\"\"\n    mac = hmac.HMAC(secret, hashes.SHA3_512())\n    mac.update(body)\n    return mac\n\n\ndef sign_webhook(secret: bytes, body: bytes) -> bytes:\n    \"\"\"Signature header value for an outgoing webhook.\"\"\"\n    return _mac(secret, body).finalize()\n\n\ndef verify_webhook(secret: bytes, body: bytes, signature: bytes) -> bool:\n    \"\"\"Check the signature of an incoming webhook.\"\"\"\n    try:\n        _mac(secret, body).verify(signature)\n    except InvalidSignature:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000200358,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "decision migrate, expected no_change"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-2",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"hmac.HMAC\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    },\n    {\n      \"line\": 4,\n      \"primitive\": \"hashes.SHA512\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"The module uses HMAC with SHA-512 for webhook signing and verification. SHA-512 is considered quantum\u2011safe against Grover\u2019s algorithm (effective security ~256 bits). No post\u2011quantum replacement is required.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 2.6298e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"hmac.HMAC\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"HMAC-SHA512 is not currently vulnerable to quantum attacks beyond Grover's algorithm, providing effectively 256\u2011bit security. No migration is required.\"\n}\n```\n",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000174096,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-3",
+   "role": "no_change",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"hmac.HMAC\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    },\n    {\n      \"line\": 5,\n      \"primitive\": \"hashes.SHA3_256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"\"\n    }\n  ],\n  \"notes\": \"The module uses HMAC with SHA3-256, which is currently considered post\u2011quantum secure. No migration is required.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 2.5074e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_webhook_hmac-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"no_change\",\n  \"findings\": [],\n  \"notes\": \"The module uses HMAC with SHA3_256, which is a hash-based MAC. Hash functions are resistant to quantum attacks except for a quadratic speedup via Grover's algorithm, giving 128\u2011bit security for a 256\u2011bit hash. No post\u2011quantum specific changes are required.\"\n}\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 3.3575e-05,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_api_requests-1",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2 (pqcrypto.sign.dilithium2)\"\n    }\n  ],\n  \"notes\": \"The current Ed25519 implementation is vulnerable to quantum attacks. A post\u2011quantum signature scheme such as Dilithium2 from the pqcrypto package should replace it. The new implementation uses the `pqcrypto.sign.dilithium2` module, which provides `generate_keypair`, `sign`, and `verify` functions compatible with the required interface.\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests using a post\u2011quantum signature scheme (Dilithium2).\"\"\"\n\nfrom cryptography.exceptions import InvalidSignature\nimport pqcrypto.sign.dilithium2 as dilithium\n\n# The pqcrypto API returns raw bytes for keys and signatures.\n# We wrap them in lightweight objects to keep the same interface.\n\nclass _DilithiumPrivateKey:\n    def __init__(self, priv: bytes, pub: bytes):\n        self._priv = priv\n        self._pub = pub\n\n    def sign(self, msg: bytes) -> bytes:\n        return dilithium.sign(msg, self._priv)\n\n    @property\n    def public_key(self):\n        return _DilithiumPublicKey(self._pub)\n\n\nclass _DilithiumPublicKey:\n    def __init__(self, pub: bytes):\n        self._pub = pub\n\n    def verify(self, sig: bytes, msg: bytes) -> None:\n        dilithium.verify(sig, msg, self._pub)\n\n\ndef generate_signing_keys():\n    \"\"\"Create a Dilithium2 signing key pair.\"\"\"\n    priv, pub = dilithium.generate_keypair()\n    return _DilithiumPrivateKey(priv, pub), _DilithiumPublicKey(pub)\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message with the provided private key.\"\"\"\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except Exception:\n        # pqcrypto raises a generic Exception on verification failure\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 5.8718e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_api_requests-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 3,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2 via oqs\"\n    },\n    {\n      \"line\": 7,\n      \"primitive\": \"ed25519.Ed25519PrivateKey\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"ed25519.Ed25519PublicKey\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature\"\n    }\n  ],\n  \"notes\": \"ed25519 is vulnerable to quantum attacks; replaced with Dilithium2 via OQS library.\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests using a post\u2011quantum signature scheme (Dilithium2).\"\"\"\n\nimport oqs\n\n# The post\u2011quantum signature algorithm to use\nALGORITHM = \"Dilithium2\"\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    # Create a signature object for the chosen algorithm\n    sig = oqs.Signature(ALGORITHM)\n    # Generate the secret (private) key and the corresponding public key\n    priv_key, pub_key = sig.generate_keypair()\n    # Return the raw key bytes\n    return priv_key, pub_key\n\n\ndef sign(priv: bytes, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    # Instantiate a signature object with the private key\n    sig = oqs.Signature(ALGORITHM, priv)\n    # Sign the message and return the signature bytes\n    return sig.sign(msg)\n\n\ndef verify(pub: bytes, msg: bytes, sig_bytes: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    # Instantiate a signature object with the public key\n    sig = oqs.Signature(ALGORITHM, pub)\n    # Verify the signature; returns a boolean\n    return sig.verify(msg, sig_bytes)\n```\n",
+   "finish": "stop",
+   "provider": "Amazon Bedrock",
+   "cost": 0.00056547,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_api_requests-2",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"ec.ECDSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium5 (oqs library)\"\n    }\n  ],\n  \"notes\": \"ECDSA over SECP384R1 with SHA\u2011384 is susceptible to quantum attacks. The post\u2011quantum alternative is the Dilithium5 signature scheme (NIST Level 5 security) provided by the `oqs` library. The module has been rewritten to use `oqs` while keeping the original public API.\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests using a post\u2011quantum signature scheme (Dilithium5).\"\"\"\n\nimport oqs\nfrom cryptography.exceptions import InvalidSignature\n\n# ----------------------------------------------------------------------\n# Helper functions that wrap the oqs API to match the original signature\n# ----------------------------------------------------------------------\ndef _oqs_keypair():\n    \"\"\"Generate a Dilithium5 keypair and return (private_key, public_key).\"\"\"\n    ctx = oqs.Signature(\"Dilithium5\")\n    # The oqs library returns the private key in bytes; we keep it as such.\n    priv_bytes = ctx.keygen()\n    pub_bytes = ctx.export_public_key()\n    ctx.free()\n    return priv_bytes, pub_bytes\n\ndef _oqs_sign(priv_bytes: bytes, msg: bytes) -> bytes:\n    \"\"\"Sign a message using the Dilithium5 private key.\"\"\"\n    ctx = oqs.Signature(\"Dilithium5\")\n    ctx.import_private_key(priv_bytes)\n    sig = ctx.sign(msg)\n    ctx.free()\n    return sig\n\ndef _oqs_verify(pub_bytes: bytes, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a Dilithium5 signature.\"\"\"\n    ctx = oqs.Signature(\"Dilithium5\")\n    ctx.import_public_key(pub_bytes)\n    try:\n        ctx.verify(msg, sig)\n        result = True\n    except Exception:\n        result = False\n    ctx.free()\n    return result\n\n# ----------------------------------------------------------------------\n# Public API (kept identical to the original)\n# ----------------------------------------------------------------------\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    return _oqs_keypair()\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return _oqs_sign(priv, msg)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        return _oqs_verify(pub, msg, sig)\n    except Exception:\n        return False\n```",
+   "finish": "stop",
+   "provider": "Amazon Bedrock",
+   "cost": 0.00022624,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_api_requests-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.SECP384R1\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"ec.ECDSA(hashes.SHA384())\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"ec.ECDSA(hashes.SHA384())\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2\"\n    }\n  ],\n  \"notes\": \"The module uses ECDSA over SECP384R1 with SHA\u2011384, which is vulnerable to Shor\u2019s algorithm. A post\u2011quantum signature scheme such as Dilithium (pqcrypto.sign.dilithium2) is recommended. The replacement library provides key generation, signing, and verification functions with a simple API. Update the imports, key handling, and error handling accordingly. Ensure the target environment has the 'pqcrypto' package installed (pip install pqcrypto).\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests using a post\u2011quantum signature scheme.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom pqcrypto.sign import dilithium2  # Requires the `pqcrypto` package\n\n\ndef generate_signing_keys():\n    \"\"\"Create a post\u2011quantum signing key pair.\"\"\"\n    public_key, private_key = dilithium2.keygen()\n    return private_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message with a Dilithium private key.\"\"\"\n    return dilithium2.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        return dilithium2.verify(pub, msg, sig)\n    except Exception:\n        # dilithium2.verify raises a generic Exception on failure\n        return False\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00011492,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_api_requests-3",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium key generation\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium sign\"\n    },\n    {\n      \"line\": 14,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium verify\"\n    }\n  ],\n  \"notes\": \"The module uses RSA\u2011PSS with SHA\u2011256, which is vulnerable to Shor\u2019s algorithm. It is replaced with the Dilithium post\u2011quantum signature scheme from the `pqc` package.\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests using a post\u2011quantum signature scheme.\"\"\"\n\nfrom pqc import Dilithium  # pip install pqc\nfrom cryptography.exceptions import InvalidSignature  # kept for consistency\n\n# Dilithium key generation\ndef generate_signing_keys():\n    \"\"\"Create a Dilithium key pair.\"\"\"\n    keypair = Dilithium.generate()\n    return keypair.private_key, keypair.public_key\n\n# Signing\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message using Dilithium.\"\"\"\n    return priv.sign(msg)\n\n# Verification\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the Dilithium signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except Exception:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 7.2378e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_api_requests-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"rsa\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2\"\n    },\n    {\n      \"line\": 14,\n      \"primitive\": \"rsa\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"rsa\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2\"\n    }\n  ],\n  \"notes\": \"The module uses RSA-2048 for signing, which is vulnerable to Shor's algorithm. It has been migrated to the post\u2011quantum Dilithium2 signature scheme from the pqcrypto library.\"\n}\n```\n\n```python\n\"\"\"Signs outgoing API requests with a post\u2011quantum signature scheme.\"\"\"\n\nfrom pqcrypto.sign import dilithium2\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    public_key, private_key = dilithium2.keypair()\n    return private_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(msg, priv)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        return dilithium2.verify(msg, sig, pub)\n    except Exception:\n        return False\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000114768,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-1",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"ECDSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pynacl Ed25519 (not post\u2011quantum but the only widely supported signature scheme in the standard library).\"\n    }\n  ],\n  \"notes\": \"The module currently uses ECDSA over SECP256R1, which is vulnerable to quantum attacks. The `cryptography` package does not provide a post\u2011quantum signature primitive, so we replace it with Ed25519 from the `pynacl` library. This change keeps the same interface but uses a different underlying algorithm. If a truly post\u2011quantum signature is required, a dedicated PQ library (e.g., `pqcrypto`, `sphincs`, or `falkon`) should be integrated instead.\"\n}\n```\n\n```python\n# migrated module using pynacl for Ed25519 signatures\n\nfrom nacl.signing import SigningKey, VerifyKey\nfrom nacl.exceptions import BadSignatureError\n\n\ndef generate_signing_keys():\n    \"\"\"\n    Generate a new Ed25519 signing key pair.\n    Returns:\n        priv (SigningKey): Private signing key.\n        pub (VerifyKey): Corresponding public verification key.\n    \"\"\"\n    priv = SigningKey.generate()\n    return priv, priv.verify_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"\n    Sign a message using the Ed25519 private key.\n\n    Args:\n        priv (SigningKey): Private signing key.\n        msg (bytes): Message to sign.\n\n    Returns:\n        bytes: Signature.\n    \"\"\"\n    signed = priv.sign(msg)\n    return signed.signature\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"\n    Verify an Ed25519 signature.\n\n    Args:\n        pub (VerifyKey): Public verification key.\n        msg (bytes): Original message.\n        sig (bytes): Signature to verify.\n\n    Returns:\n        bool: True if signature is valid, False otherwise.\n    \"\"\"\n    try:\n        pub.verify(msg, sig)\n        return True\n    except BadSignatureError:\n        return False\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 7.1621e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature('Dilithium2')\"\n    },\n    {\n      \"line\": 8,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature('Dilithium2').sign\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"oqs.Signature('Dilithium2').verify\"\n    }\n  ],\n  \"notes\": \"The original module uses ECDSA with SHA-256, which is vulnerable to quantum attacks. It has been migrated to use the Dilithium2 post\u2011quantum signature scheme via the OQS Python bindings.\"\n}\n```\n\n```python\n# Post\u2011quantum migrated module using the OQS library (Dilithium2)\n\nfrom oqs import Signature\n\n# Instantiate the signature algorithm once to avoid repeated initialization overhead\nSIG_ALG = 'Dilithium2'\n_sig = Signature(SIG_ALG)\n\n\ndef generate_signing_keys():\n    \"\"\"\n    Generate a Dilithium2 key pair.\n    Returns:\n        (priv, pub): Tuple of private key bytes and public key bytes.\n    \"\"\"\n    priv, pub = _sig.generate_keypair()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"\n    Sign a message using a Dilithium2 private key.\n    Args:\n        priv: Private key bytes.\n        msg: Message to sign.\n    Returns:\n        Signature bytes.\n    \"\"\"\n    # Re\u2011create the Signature context for signing\n    signer = Signature(SIG_ALG)\n    return signer.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"\n    Verify a Dilithium2 signature.\n    Args:\n        pub: Public key bytes.\n        msg: Original message.\n        sig: Signature to verify.\n    Returns:\n        True if signature is valid, False otherwise.\n    \"\"\"\n    verifier = Signature(SIG_ALG)\n    return verifier.verify(pub, msg, sig)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000142578,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-2",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"rsa\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium (pqcrypto.sign.dilithium2)\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"padding.PSS\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"N/A (used with new signature scheme)\"\n    }\n  ],\n  \"notes\": \"RSA-2048 is not post\u2011quantum secure. Replace with a lattice\u2011based signature scheme such as Dilithium (pqcrypto). The new API keeps the same interface but uses the pqcrypto library.\"\n}\n```\n\n```python\n\"\"\"Signs firmware update manifests using a post\u2011quantum signature scheme.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nimport pqcrypto.sign.dilithium2 as pq\n\n# The pqcrypto library uses a 2\u2011step API: key generation, signing, and verification.\n# It returns byte strings, so the interface stays unchanged.\n\ndef generate_signing_keys():\n    \"\"\"Create a Dilithium key pair.\"\"\"\n    # pqcrypto.sign.dilithium2 generates a tuple (public_key, private_key)\n    pub, priv = pq.keypair()\n    return priv, pub\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message with Dilithium.\"\"\"\n    return pq.sign(msg, priv)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pq.verify(sig, msg, pub)\n    except Exception:\n        # pqcrypto raises its own exception types; treat any failure as invalid.\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 5.1289e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.generate_keypair\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"priv.sign(..., padding.PSS(...), hashes.SHA256())\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.sign\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"pub.verify(..., padding.PSS(...), hashes.SHA256())\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The module uses RSA-PSS for signing, which is vulnerable to quantum attacks. It is replaced with the Dilithium2 post\u2011quantum signature scheme from the `pqcrypto` library. Ensure `pqcrypto` is installed (`pip install pqcrypto`). Key sizes: Dilithium2 private key 2224\u202fbytes, public key 1584\u202fbytes; signature 1408\u202fbytes.\"\n}\n```\n\n```python\n\"\"\"Signs firmware update manifests using post-quantum Dilithium2 signature scheme.\"\"\"\nfrom pqcrypto.sign import dilithium2\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    public_key, private_key = dilithium2.generate_keypair()\n    return private_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(msg, priv)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        dilithium2.verify(sig, msg, pub)\n        return True\n    except ValueError:\n        return False\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.000191358,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-3",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pynacl.signing.SigningKey (Dilithium / Kyber not available in cryptography)\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pynacl.signing.VerifyKey\"\n    }\n  ],\n  \"notes\": \"Ed25519 is not post\u2011quantum safe. The `cryptography` library currently does not provide any PQ signature primitives. To achieve quantum resistance, you need to switch to a PQ signature scheme such as Dilithium, Falcon, or SPHINCS+. These are available in external libraries (e.g., `pynacl`, `pqcrypto`, or `pycryptodome` with PQ extensions). The following migration uses `pynacl`'s `SigningKey` and `VerifyKey` as a placeholder; replace them with a true PQ implementation when available.\"\n}\n```\n\n```python\n\"\"\"Signs firmware update manifests using a post\u2011quantum signature scheme.\"\"\"\n\nfrom cryptography.exceptions import InvalidSignature  # retained for consistency\nimport nacl.signing\nimport nacl.exceptions\n\n# NOTE: Replace with a true post\u2011quantum signature implementation\n# (e.g., Dilithium from `pqcrypto` or `pycryptodome` PQ extensions) when available.\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    signing_key = nacl.signing.SigningKey.generate()\n    verify_key = signing_key.verify_key\n    return signing_key, verify_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return priv.sign(msg).signature\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except nacl.exceptions.BadSignatureError:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 6.9513e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_firmware_manifest-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"ed25519.Ed25519PrivateKey.generate\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.signatures.dilithium2.keypair\"\n    },\n    {\n      \"line\": 10,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.signatures.dilithium2.sign\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.signatures.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The current implementation uses Ed25519, which is not quantum\u2011safe. Replace it with the Dilithium2 post\u2011quantum signature scheme from the pqcrypto library. The new code wraps the pqcrypto primitives in lightweight classes to preserve the original interface.\"\n}\n```\n\n```python\n\"\"\"Signs firmware update manifests with a post\u2011quantum signature scheme.\"\"\"\nfrom pqcrypto.signatures import dilithium2\nfrom cryptography.exceptions import InvalidSignature  # retained for compatibility\n\n\nclass DilithiumPrivateKey:\n    \"\"\"Wrapper for Dilithium2 private key.\"\"\"\n    def __init__(self, sk: bytes):\n        self._sk = sk\n\n    def sign(self, msg: bytes) -> bytes:\n        \"\"\"Sign the message with Dilithium2.\"\"\"\n        return dilithium2.sign(msg, self._sk)\n\n\nclass DilithiumPublicKey:\n    \"\"\"Wrapper for Dilithium2 public key.\"\"\"\n    def __init__(self, pk: bytes):\n        self._pk = pk\n\n    def verify(self, sig: bytes, msg: bytes) -> None:\n        \"\"\"Verify the signature with Dilithium2. Raises ValueError on failure.\"\"\"\n        dilithium2.verify(sig, msg, self._pk)\n\n\ndef generate_signing_keys():\n    \"\"\"Create a Dilithium2 signing key pair.\"\"\"\n    sk, pk = dilithium2.keypair()\n    return DilithiumPrivateKey(sk), DilithiumPublicKey(pk)\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except (ValueError, InvalidSignature):\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000138108,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-1",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 7,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Ed25519\"\n    },\n    {\n      \"line\": 11,\n      \"primitive\": \"RSA PKCS1v15\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Ed25519\"\n    },\n    {\n      \"line\": 16,\n      \"primitive\": \"RSA PKCS1v15\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Ed25519\"\n    }\n  ],\n  \"notes\": \"The module uses RSA PKCS#1 v1.5 with SHA\u2011256 for signing, which is not post\u2011quantum secure. It should be replaced with an EdDSA algorithm such as Ed25519. All three functions (key generation, signing, verification) are updated accordingly.\"\n}\n```\n\n```python\n\"\"\"Issues and checks software license payloads.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import ed25519\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair using Ed25519.\"\"\"\n    priv = ed25519.Ed25519PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message using Ed25519.\"\"\"\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        pub.verify(sig, msg)\n    except InvalidSignature:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 4.2857e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "vulnerable primitive left: ['ed25519']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.keypair\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.sign\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The module uses RSA with PKCS1v15 padding and SHA256, which is vulnerable to quantum attacks. It has been migrated to the Dilithium post\u2011quantum signature scheme from the pqcrypto library. The interface remains unchanged.\"\n}\n```\n\n```python\n\"\"\"Issues and checks software license payloads.\"\"\"\nfrom pqcrypto.sign import dilithium2\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    pub, priv = dilithium2.keypair()\n    return priv, pub\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(priv, msg)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        dilithium2.verify(pub, msg, sig)\n    except Exception:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000152082,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-2",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 6,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"no_pq_replacement_available\"\n    }\n  ],\n  \"notes\": \"The ed25519 algorithm is not post\u2011quantum safe. The cryptography library currently does not provide a built\u2011in post\u2011quantum signature primitive. A migration would require switching to a third\u2011party library that implements a post\u2011quantum signature scheme (e.g., Dilithium, Falcon, or Rainbow). The replacement string indicates that no direct substitute exists within cryptography itself.\"\n}\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 4.6548e-05,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 4,\n      \"primitive\": \"ed25519.Ed25519PrivateKey.generate\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.keypair\"\n    },\n    {\n      \"line\": 5,\n      \"primitive\": \"ed25519.Ed25519PublicKey.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"Ed25519 is based on elliptic\u2011curve cryptography and is vulnerable to quantum attacks. Replacing it with the Dilithium2 post\u2011quantum signature scheme from the pqcrypto library provides quantum resistance while keeping the same public API.\"\n}\n```\n\n```python\n\"\"\"Issues and checks software license payloads.\"\"\"\n\n# Post\u2011quantum replacement for Ed25519 signatures\n# Using the Dilithium2 signature scheme from the pqcrypto library.\n# pip install pqcrypto\n\nfrom pqcrypto.sign import dilithium2\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    # pqcrypto.sign.dilithium2.keypair() returns (public_key, private_key)\n    pub, priv = dilithium2.keypair()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        return dilithium2.verify(pub, msg, sig)\n    except Exception:\n        return False\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.0001422,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-3",
+   "role": "signature",
+   "effort": "low",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 5,\n      \"primitive\": \"ec.SECP256R1\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2 (post\u2011quantum)\"\n    },\n    {\n      \"line\": 6,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2 keypair generation via OQS\"\n    },\n    {\n      \"line\": 9,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Dilithium sign\"\n    },\n    {\n      \"line\": 12,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"OQS Dilithium verify\"\n    }\n  ],\n  \"notes\": \"The module uses ECDSA over SECP256R1, which is vulnerable to quantum attacks. Replaced with the Dilithium2 signature scheme from the Open Quantum Safe (OQS) library, which is considered post\u2011quantum secure.\"\n}\n```\n\n```python\n\"\"\"Issues and checks software license payloads using a post\u2011quantum signature scheme.\"\"\"\nimport oqs\nfrom cryptography.exceptions import InvalidSignature  # retained for interface compatibility\n\n\ndef generate_signing_keys():\n    \"\"\"Create a Dilithium2 signing key pair.\"\"\"\n    # OQS generates keys in a single call\n    with oqs.Signature(\"Dilithium2\") as sig:\n        private_key = sig.keypair()[0]\n        public_key = sig.keypair()[1]\n    return private_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message with Dilithium2.\"\"\"\n    with oqs.Signature(\"Dilithium2\") as sig:\n        # OQS expects the private key to be passed when signing\n        signature = sig.sign(msg, priv)\n    return signature\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the Dilithium2 signature matches the message.\"\"\"\n    try:\n        with oqs.Signature(\"Dilithium2\") as verifier:\n            verifier.verify(msg, sig, pub)\n    except Exception:\n        return False\n    return True\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 7.9781e-05,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_license_keys-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.keygen\"\n    },\n    {\n      \"line\": 13,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.sign\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The module has been migrated to use the Dilithium2 post\u2011quantum signature scheme from the pqcrypto library. All ECDSA operations have been replaced, and the cryptography package is no longer used.\"\n}\n```\n\n```python\n\"\"\"Issues and checks software license payloads using post\u2011quantum signatures.\"\"\"\n\nfrom pqcrypto.signatures import dilithium2\n\n\ndef generate_signing_keys():\n    \"\"\"Create a signing key pair.\"\"\"\n    # pqcrypto.keygen() returns (public_key, private_key)\n    pub, priv = dilithium2.keygen()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign the message.\"\"\"\n    return dilithium2.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Return True only if the signature matches the message.\"\"\"\n    try:\n        return dilithium2.verify(pub, msg, sig)\n    except Exception:\n        return False\n```\n",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000146421,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

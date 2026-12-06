@@ -33,3 +33,9 @@ only inside a disposable container.
 | `notes/runlog.md` | Every job: cost, result, decision |
 
 The training config is `competition/pqc-sft.yaml`.
+
+## Eval (v0)
+
+```bash
+python pqc/eval/run_eval.py --model openai/gpt-oss-20b --effort low medium --execute modal --out results/probe.json
+```

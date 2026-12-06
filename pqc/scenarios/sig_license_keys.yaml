@@ -1,0 +1,14 @@
+id: sig_license_keys
+split: train
+role: signature
+decision: migrate
+domain: "issuing and checking software license keys"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "pkcs1 signatures"
+  - "ed25519 signatures"
+  - "p256 signatures"
+legacy_data: false

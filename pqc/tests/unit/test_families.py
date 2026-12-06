@@ -18,17 +18,26 @@ def read(*parts):
     return ROOT.joinpath(*parts).read_text(encoding="utf-8")
 
 
+def variants(name):
+    return [ROOT / "legacy" / f"{name}.py", *sorted((ROOT / "legacy").glob(f"{name}__*.py"))]
+
+
 @pytest.mark.parametrize("spec", SPECS, ids=lambda s: s["id"])
 def test_family(spec):
     name = spec["id"]
-    legacy = read("legacy", f"{name}.py")
     tests = read("tests", name, "test_contract.py")
-    assert grade.run_tests(legacy, tests, trusted=True), "tests fail on legacy"
-    if spec["decision"] == "no_change":
-        assert not static_check.vulnerable_modules(legacy)
-        return
-    assert static_check.vulnerable_modules(legacy)
-    gold = read("gold", f"{name}.py")
-    assert grade.run_tests(gold, tests, trusted=True), "tests fail on gold"
-    assert static_check.check(gold, spec["role"]) == {"ok": True, "reason": "pass"}
-    assert not static_check.check(legacy, spec["role"])["ok"]
+    roles = ["key_transport", "signature"] if spec["role"] == "mixed" else [spec["role"]]
+    assert len(variants(name)) == 3
+    for path in variants(name):
+        legacy = path.read_text(encoding="utf-8")
+        assert grade.run_tests(legacy, tests, trusted=True), f"tests fail on {path.name}"
+        if spec["decision"] == "no_change":
+            assert not static_check.vulnerable_modules(legacy), path.name
+            continue
+        assert static_check.vulnerable_modules(legacy), path.name
+        assert not any(static_check.check(legacy, role)["ok"] for role in roles), path.name
+    if spec["decision"] == "migrate":
+        gold = read("gold", f"{name}.py")
+        assert grade.run_tests(gold, tests, trusted=True), "tests fail on gold"
+        for role in roles:
+            assert static_check.check(gold, role) == {"ok": True, "reason": "pass"}

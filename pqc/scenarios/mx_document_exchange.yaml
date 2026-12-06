@@ -1,0 +1,17 @@
+id: mx_document_exchange
+split: train
+role: mixed
+decision: migrate
+domain: "exchanging confidential signed documents between offices"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "RSA-OAEP encryption with RSA-PSS signatures"
+  - "ECIES with ECDSA P-256"
+  - "RSA-OAEP with Ed25519"
+legacy_data: false

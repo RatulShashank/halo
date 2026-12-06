@@ -1,0 +1,14 @@
+id: kt_telemetry_upload
+split: train
+role: key_transport
+decision: migrate
+domain: "encrypting sensor telemetry batches for a collector"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+legacy_variants:
+  - "ephemeral X25519 + HKDF + AES-GCM (ECIES-style)"
+  - "RSA-2048 OAEP wrapping an AES-256-GCM key"
+  - "RSA-4096 OAEP wrapping an AES-256-GCM key"
+legacy_data: false
