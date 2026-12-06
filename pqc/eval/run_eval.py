@@ -39,6 +39,12 @@ def family_items():
                    "contract": spec["contract"], "code": path.read_text(encoding="utf-8"), "tests": tests}
 
 
+def system_prompt(context):
+    """The student prompt, plus any reference files given for an in-context baseline."""
+    extra = [pathlib.Path(p).read_text(encoding="utf-8").strip() for p in context]
+    return f"{chr(10)}{chr(10)}".join([SYSTEM, *extra])
+
+
 def user_prompt(item):
     contract = "; ".join(item["contract"])
     return f"Interface contract (keep these functions): {contract}\n```python\n{item['code']}```"
@@ -47,7 +53,7 @@ def user_prompt(item):
 def ask(args, key, item, effort, seed):
     body = {
         "model": args.model,
-        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt(item)}],
+        "messages": [{"role": "system", "content": system_prompt(args.context)}, {"role": "user", "content": user_prompt(item)}],
         "temperature": 0.7, "top_p": 0.95, "max_tokens": args.max_tokens, "seed": seed,
         "reasoning": {"effort": effort}, "usage": {"include": True},
     }
@@ -143,6 +149,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--data")
+    parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--effort", nargs="+", default=["medium"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--max-tokens", type=int, default=8192)
@@ -169,6 +176,7 @@ def main():
 
     def save(summary):
         report = {"model": args.model, "tier": f"A ({args.execute})", "max_tokens": args.max_tokens,
+                  "context": [pathlib.Path(p).name for p in args.context],
                   "cost_usd": round(sum(r["cost"] or 0 for r in rows), 5), "summary": summary, "rows": rows}
         out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         return report

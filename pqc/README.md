@@ -32,7 +32,7 @@ only inside a disposable container.
 | `eval/` | Grading shared by data verification and the eval |
 | `notes/runlog.md` | Every job: cost, result, decision |
 
-The training config is `competition/pqc-sft.yaml`.
+The training config is `competition/pqc-sft.yaml`. Results so far: [RESULTS.md](RESULTS.md). Contributor guide: [AGENTS.md](AGENTS.md).
 
 ## Eval (v0)
 

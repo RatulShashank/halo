@@ -1,0 +1,19 @@
+Migration map (choose by the role the cryptography plays, not by algorithm name):
+- key_transport (RSA-OAEP / PKCS1v15 encryption, ECIES-style ephemeral ECDH + KDF + AES): hybrid HPKE with
+  KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM.
+- key_agreement (ECDH / X25519 between two parties): X25519 + ML-KEM-768, both secrets combined through HKDF
+  over the transcript.
+- signature (RSA-PSS / PKCS1v15, ECDSA, Ed25519): ML-DSA-65 with a fixed application context.
+- AES-GCM, ChaCha20-Poly1305, HMAC, SHA-2/3, PBKDF2, scrypt, Fernet: no change.
+- A bigger RSA key or curve is not a fix.
+
+Pitfalls:
+1. ML-KEM uses implicit rejection: decapsulate returns a different secret instead of raising.
+2. ML-DSA signatures are randomized; never compare signature bytes.
+3. context must match on sign and verify.
+4. The hybrid HPKE public key cannot be serialised as one object.
+5. A KEM is not encryption: derive keys from the shared secret (HKDF) or use HPKE.
+6. Sizes grow, so fixed-length parsing code must change.
+7. After migration, old data is readable only with the old key.
+8. pyca has no SLH-DSA, no ML-KEM-512, no FN-DSA.
+9. Python's ssl module needs no change.

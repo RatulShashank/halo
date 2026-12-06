@@ -1,0 +1,32 @@
+API reference (cryptography 50.0.1):
+
+from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa, x25519
+from cryptography.hazmat.primitives import hpke, hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.exceptions import InvalidSignature, InvalidTag
+
+# ML-KEM (FIPS 203). Classes: MLKEM768PrivateKey / MLKEM768PublicKey, MLKEM1024* (no 512 in pyca)
+sk = mlkem.MLKEM768PrivateKey.generate()
+pk = sk.public_key()
+shared_secret, ciphertext = pk.encapsulate()        # 32 B secret, 1,088 B ciphertext
+secret = sk.decapsulate(ciphertext)                 # NEVER raises on a wrong key or tampered ct
+pk_bytes = pk.public_bytes_raw()                    # 1,184 B; load: MLKEM768PublicKey.from_public_bytes(b)
+seed = sk.private_bytes_raw()                       # 64 B seed; load: MLKEM768PrivateKey.from_seed_bytes(b)
+
+# ML-DSA (FIPS 204). Classes: MLDSA44*, MLDSA65*, MLDSA87*
+sk = mldsa.MLDSA65PrivateKey.generate()
+sig = sk.sign(data, context=b"app-v1")              # 3,309 B, randomized: two signatures differ
+sk.public_key().verify(sig, data, context=b"app-v1")  # returns None; raises InvalidSignature
+pk_bytes = sk.public_key().public_bytes_raw()       # 1,952 B; seed = private_bytes_raw() is 32 B
+
+# Hybrid HPKE (RFC 9180 suite with ML-KEM-768 + X25519)
+suite = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)
+priv = hpke.MLKEM768X25519PrivateKey(mlkem.MLKEM768PrivateKey.generate(), x25519.X25519PrivateKey.generate())
+pub = priv.public_key()
+blob = suite.encrypt(plaintext, pub, info=b"app-v1")      # overhead 1,136 B
+plaintext = suite.decrypt(blob, priv, info=b"app-v1")     # wrong key / tamper -> InvalidTag
+# The hybrid public key has no byte serialisation: send both parts, then rebuild with
+# hpke.MLKEM768X25519PublicKey(mlkem.MLKEM768PublicKey.from_public_bytes(a), x25519.X25519PublicKey.from_public_bytes(b))
+
+# Other enum values: KDF.HKDF_SHA384/HKDF_SHA512/SHAKE128/SHAKE256;
+# AEAD.AES_128_GCM/CHACHA20_POLY1305; KEM.MLKEM768 (pure), MLKEM1024, MLKEM1024_P384, X25519, P256

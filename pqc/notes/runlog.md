@@ -12,3 +12,4 @@
 
 P1 deviations from the brief: the student prompt now lists the allowed `role` values; max_tokens 8192
 (reasoning shares the budget); the grader does not yet restrict finding roles per family.
+| 2026-12-07 | In-context baselines: same probe with the API card, then card + rules, in the system prompt | $0.0088 + $0.0091 | pass rate low/medium: card 60.0/80.0%, card+rules 53.3/56.7% | revisit task difficulty and the size rule before P2 |
