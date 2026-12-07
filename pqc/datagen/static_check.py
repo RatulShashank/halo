@@ -56,7 +56,8 @@ def _scan(tree):
     return modules, None
 
 
-def check(code, role, input_code=None):
+def check(code, role, input_code=None, allow_classical=False):
+    """allow_classical: the module must also read data written with the old algorithms."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError) as e:
@@ -67,7 +68,7 @@ def check(code, role, input_code=None):
     if role == "no_change":
         same = input_code is not None and ast.dump(ast.parse(input_code)) == ast.dump(tree)
         return {"ok": same, "reason": "unchanged" if same else "modified a no_change module"}
-    if left := modules & VULNERABLE:
+    if not allow_classical and (left := modules & VULNERABLE):
         return {"ok": False, "reason": f"vulnerable primitive left: {sorted(left)}"}
     if "x25519" in modules and not {"mlkem", "hpke"} & modules:
         return {"ok": False, "reason": "x25519 without ML-KEM (not hybrid)"}

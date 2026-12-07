@@ -28,15 +28,19 @@ import grade  # noqa: E402
 SYSTEM = (ROOT / "datagen" / "prompts" / "student.txt").read_text(encoding="utf-8").strip()
 
 
-def family_items():
-    for spec_path in sorted((ROOT / "scenarios").glob("*.yaml")):
+def family_items(root=ROOT):
+    for spec_path in sorted((root / "scenarios").glob("*.yaml")):
         spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
         name = spec["id"]
-        tests = (ROOT / "tests" / name / "test_contract.py").read_text(encoding="utf-8")
-        legacy = [ROOT / "legacy" / f"{name}.py", *sorted((ROOT / "legacy").glob(f"{name}__*.py"))]
+        tests = (root / "tests" / name / "test_contract.py").read_text(encoding="utf-8")
+        legacy = [root / "legacy" / f"{name}.py", *sorted((root / "legacy").glob(f"{name}__*.py"))]
         for i, path in enumerate(legacy, 1):
+            fixture = path.with_suffix(".fixture")  # data written by this legacy variant
+            prefix = fixture.read_text(encoding="utf-8") if fixture.exists() else ""
             yield {"id": f"{name}-{i}", "family": name, "role": spec["role"], "decision": spec["decision"],
-                   "contract": spec["contract"], "code": path.read_text(encoding="utf-8"), "tests": tests}
+                   "roles": spec.get("roles"), "legacy_data": spec.get("legacy_data", False),
+                   "contract": spec["contract"], "code": path.read_text(encoding="utf-8"),
+                   "tests": prefix + tests}
 
 
 def system_prompt(context):
@@ -82,8 +86,7 @@ def code_only(answer, item):
         return {"ok": not codes}, None
     if not codes:
         return {"ok": False}, None
-    roles = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
-    if not all(grade.static_check.check(codes[-1], role)["ok"] for role in roles):
+    if not grade.static_verdict(codes[-1], item)["ok"]:
         return {"ok": False}, None
     return {"ok": True}, codes[-1]
 
@@ -149,6 +152,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--data")
+    parser.add_argument("--families", default=str(ROOT), help="folder holding scenarios/, legacy/, tests/")
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--effort", nargs="+", default=["medium"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
@@ -162,7 +166,7 @@ def main():
         with open(args.data, encoding="utf-8") as f:
             items = [json.loads(line) for line in f]
     else:
-        items = list(family_items())
+        items = list(family_items(pathlib.Path(args.families)))
     items = {i["id"]: i for i in items[: args.limit]}
     key = check_access.load_env()["OPENROUTER_API_KEY"]
     jobs = [(i, e, s) for i in items.values() for e in args.effort for s in args.seeds]

@@ -70,6 +70,62 @@ vLLM server. Treat differences of a few items as noise.
 - max_tokens is 8192, not 4096, because reasoning shares the budget.
 - The grader does not yet restrict finding roles per family.
 
+## P1b: hard test (2026-12-07) — documentation alone is not enough
+
+Asked after the API card scored 80% on the easy items: does it still do that on harder work?
+Five families in `hard/`, three legacy variants each (15 items), three seeds, same model and settings as P1.
+The threshold was set before running: 50% or less with the card means P2 is built around cases like these.
+
+| Family | What it needs |
+|---|---|
+| hk_key_files | Save and load hybrid keys, which have no single serialised form |
+| hd_old_data | Write the new format and keep reading old archives |
+| hf_wire_format | Update fixed lengths in a binary container |
+| hl_service_module | Migrate one vulnerable part of a long module and leave the rest alone |
+| hp_signed_exchange | Signed key exchange: ML-DSA plus a hybrid shared secret |
+
+| System prompt | Effort | Pass rate | Code only |
+|---|---|---|---|
+| Student prompt | low | 0.0% | 0.0% |
+| Student prompt | medium | 0.0% | 0.0% |
+| + API card | low | 24.4% | 28.9% |
+| + API card | medium | **44.4%** | 48.9% |
+| + API card and rules | low | 35.6% | 37.8% |
+| + API card and rules | medium | 42.2% | 46.7% |
+
+45 answers per row; none unscored. Raw answers: `results/hard_gpt-oss-20b_{plain,card,card_rules}.json`.
+
+Passes out of 9 at medium effort:
+
+| Family | Student prompt | + card | + card and rules |
+|---|---|---|---|
+| hf_wire_format | 0 | 8 | 7 |
+| hl_service_module | 0 | 2 | 9 |
+| hk_key_files | 0 | 6 | 0 |
+| hd_old_data | 0 | 3 | 3 |
+| hp_signed_exchange | 0 | 1 | 0 |
+
+### What this means
+
+- Every row is under the 50% line, against 80% for the best row on the easy items.
+- The signed key exchange stays almost unsolved, and reading old data stays at a third.
+- A changed wire format is mostly solved by the card, so it is a weak family to build on.
+- Results swing by family between the two documentation prompts, so single family scores are noisy.
+
+### Limits and changes
+
+- These families were designed after seeing what the model gets wrong. They show that such cases exist, not
+  how common they are in real code.
+- 15 items from 5 families; the three seeds of an item are not independent evidence.
+- The size rule is now twice the legacy line count plus 30. It still rejected 11 of 45 answers with card and
+  rules at medium effort; the code-only column ignores it.
+- For `hd_old_data` the static check allows classical imports, since old data needs them.
+- Only a few failing answers were read by hand (with the card, long module and key exchange). Those were
+  model errors: safe code rewritten, a wrong `decapsulate` return value, methods that do not exist.
+- `hard/legacy/*.fixture` holds throwaway keys generated for the old-data test.
+
+Cost: OpenRouter $0.090; Modal sandbox under $0.01.
+
 ## P2 onwards
 
 Not started.

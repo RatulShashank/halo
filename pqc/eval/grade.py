@@ -87,6 +87,16 @@ def run_tests(code, tests, timeout=30, trusted=False):
         return done.returncode == 0 and _all_passed(tmp / "report.xml")
 
 
+def static_verdict(code, item):
+    """The static check over every role the item needs."""
+    default = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
+    for role in item.get("roles") or default:
+        result = static_check.check(code, role, allow_classical=item.get("legacy_data", False))
+        if not result["ok"]:
+            return result
+    return {"ok": True, "reason": "pass"}
+
+
 def grade(answer, item, run=run_tests):
     """item: {role, decision, code, tests}. Returns {ok, step, reason}.
 
@@ -104,13 +114,11 @@ def grade(answer, item, run=run_tests):
         return fail("label", f"decision {report['decision']}, expected {item['decision']}")
     if item["decision"] == "no_change":
         return {"ok": True, "step": "done", "reason": "pass"}
-    roles = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
-    for role in roles:
-        result = static_check.check(code, role)
-        if not result["ok"]:
-            return fail("static", result["reason"])
-    if code.count("\n") > 2 * item["code"].count("\n"):
-        return fail("size", "migrated module is over twice the legacy length")
+    result = static_verdict(code, item)
+    if not result["ok"]:
+        return fail("static", result["reason"])
+    if code.count("\n") > 2 * item["code"].count("\n") + 30:
+        return fail("size", "migrated module is over twice the legacy length plus 30 lines")
     if run and not run(code, item["tests"]):
         return fail("execution", "hidden tests failed")
     return {"ok": True, "step": "done", "reason": "pass"}
