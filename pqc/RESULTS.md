@@ -154,6 +154,27 @@ near-duplicate measure (limit 0.6).
 
 Cost: none (no model calls).
 
+### Test strength (added after P2)
+
+Reference solutions were broken on purpose (accept every signature, sign a fixed text, skip encryption, return
+empty data on error, hand out one fixed key, or a hand-written wrong solution). One family, `hd_old_data`, let a
+broken solution pass: it had no test for tampered input. The test is added. The hard-test scores for that family
+were graded without it, so they may be slightly high.
+
+### P3 preparation: pipeline trial (2026-12-07)
+
+`datagen/pipeline.py` built and run on 6 training families (3 modules each, 2 teacher answers per module),
+with `openai/gpt-oss-120b` for both roles.
+
+| Step | Result |
+|---|---|
+| Generated modules kept | 14 of 18 (78%; the pilot gate is 60%) |
+| Teacher answers verified | 20 of 28 (71%; the pilot gate is 30%) |
+| Rejected answers | 2 label, 2 size, 2 tests, 1 invented name, 1 format |
+| Cost | OpenRouter $0.031 |
+
+Too small to pass the P3 gate, which needs 200 modules and 30 read by hand.
+
 ## P3 onwards
 
 Not started.

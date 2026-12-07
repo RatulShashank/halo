@@ -9,7 +9,8 @@ import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).parents[2]
-sys.path[:0] = [str(ROOT / "eval"), str(ROOT / "datagen")]
+sys.path[:0] = [str(ROOT), str(ROOT / "eval"), str(ROOT / "datagen")]
+import check_family  # noqa: E402
 import dedup  # noqa: E402
 import grade  # noqa: E402
 import run_eval  # noqa: E402
@@ -64,3 +65,15 @@ def test_eval_inputs_are_not_near_copies_of_training_inputs():
     close = [(round(dedup.jaccard(a, b), 2), e, t)
              for e, a in sets["eval"].items() for t, b in sets["train"].items() if dedup.jaccard(a, b) >= 0.6]
     assert not close, sorted(close, reverse=True)[:10]
+
+
+@pytest.mark.parametrize("item", [i for i in ITEMS.values() if i["decision"] == "migrate" and i["id"].endswith("-1")],
+                         ids=lambda i: i["family"])
+def test_broken_solutions_are_rejected(item):
+    assert not list(check_family.weak_tests(ROOT, item, gold_code(item)))
+
+
+def test_the_checker_reports_weak_tests():
+    weak = {**ITEMS["sig_license_keys-1"], "tests": "def test_nothing(): pass"}
+    found = list(check_family.weak_tests(ROOT, weak, gold_code(weak)))
+    assert len(found) == 2 and all(f.startswith("weak tests") for f in found)

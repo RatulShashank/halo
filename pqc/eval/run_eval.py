@@ -40,6 +40,7 @@ def family_items(root=ROOT, split=None, hard=False):
             fixture = path.with_suffix(".fixture")  # data written by this legacy variant
             prefix = fixture.read_text(encoding="utf-8") if fixture.exists() else ""
             yield {"id": f"{name}-{i}", "family": name, "role": spec["role"], "decision": spec["decision"],
+                   "domain": spec["domain"],
                    "roles": spec.get("roles"), "legacy_data": spec.get("legacy_data", False),
                    "contract": spec["contract"], "code": path.read_text(encoding="utf-8"),
                    "tests": prefix + tests}

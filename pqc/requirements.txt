@@ -1,3 +1,4 @@
 cryptography==50.0.1
 pytest
 pyyaml
+datasketch==2.0.0

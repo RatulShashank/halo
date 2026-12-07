@@ -25,6 +25,8 @@ only inside a disposable container.
 | Path | Holds |
 |---|---|
 | `reference/` | Runnable API card; the name list the static checker reads |
+| `datagen/pipeline.py` | Makes the training and eval data |
+| `extra/`, `independent/` | Families written by teammates (training, eval) |
 | `scenarios/`, `splits.yaml` | One spec per family; the fixed train and eval split |
 | `legacy/`, `gold/` | Hand-written module before and after migration |
 | `tests/<family>/` | Behaviour tests that must pass on both |

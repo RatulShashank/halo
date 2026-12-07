@@ -1,0 +1,102 @@
+"""The pipeline with a fake model and a fake sandbox: what gets kept, and what the data files hold."""
+
+import argparse
+import collections
+import json
+import pathlib
+import random
+import sys
+
+ROOT = pathlib.Path(__file__).parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "eval"), str(ROOT / "datagen")]
+import pipeline  # noqa: E402
+
+NAME = "sig_license_keys"
+LEGACY = (ROOT / "legacy" / f"{NAME}.py").read_text(encoding="utf-8")
+GOLD = (ROOT / "gold" / f"{NAME}.py").read_text(encoding="utf-8")
+
+
+class Fake:
+    max_usd = None
+
+    def __init__(self, answers):
+        self.answers = answers
+
+    def ask(self, messages, temperature, seed):
+        return self.answers[seed]
+
+    def over_budget(self):
+        return False
+
+    def spent(self):
+        return ""
+
+
+def block(code):
+    return f"```python\n{code}```\n"
+
+
+def answer(code):
+    report = {"decision": "migrate", "findings": [], "notes": ""}
+    return f"```json\n{json.dumps(report)}\n```\n{block(code)}"
+
+
+def test_legacy_then_teach_then_build(tmp_path):
+    ran = []
+
+    def run(pairs):
+        ran.extend(pairs)
+        return {p: "FAILS" not in p[0] for p in pairs}
+
+    replies = [block(LEGACY), block(GOLD), block("# TODO\n" + LEGACY), block(LEGACY + "# FAILS\n"), "nothing"]
+    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5,
+                              out=tmp_path / "legacy.jsonl")
+    tally = pipeline.make_legacy(args, Fake(replies), run=run)
+    kept = pipeline.read_rows([args.out])
+    assert [row["code"] for row in kept] == [LEGACY]
+    assert tally["tests failed"] == 1 and len(ran) == 2  # unusable modules never reach the sandbox
+
+    teach = argparse.Namespace(legacy=[args.out], samples=3, model="teacher", out=tmp_path / "answers.jsonl")
+    pipeline.make_answers(teach, Fake([answer(GOLD), answer(LEGACY), answer(GOLD + "# FAILS\n")]), run=run)
+    graded = pipeline.read_rows([teach.out])
+    assert [(r["ok"], r["step"]) for r in graded] == [(True, "done"), (False, "static"), (False, "execution")]
+
+    again = pipeline.make_answers(teach, Fake([]), run=run)
+    assert not again, "a rerun must not repeat paid requests"
+
+
+def test_balance_and_near_copies():
+    items = [{"id": f"{role}{n}", "role": role} for role in pipeline.RATIOS for n in range(40)]
+    items += [{"id": f"extra{n}", "role": "signature"} for n in range(200)]
+    counts = collections.Counter(i["role"] for i in pipeline.balance(items, random.Random(0)))
+    assert counts == {"key_transport": 40, "signature": 40, "key_agreement": 24, "mixed": 16, "no_change": 40}
+
+    twins = [{"id": "a", "code": LEGACY}, {"id": "b", "code": LEGACY.replace("priv", "secret_key")},
+             {"id": "c", "code": GOLD}]
+    assert [i["id"] for i in pipeline.drop_near_copies(twins, 0.8)] == ["a", "c"]
+    assert pipeline.drop_near_copies(twins[:1], 0.6, against=[LEGACY]) == []
+
+
+def test_teacher_sees_the_reference_card_and_students_do_not():
+    assert "MLDSA65PrivateKey" in pipeline.teacher_system()
+    assert "MLDSA65PrivateKey" not in pipeline.chat({"contract": ["f()"], "code": LEGACY})[0]["content"]
+
+
+def test_build_holds_seen_modules_out_of_training(tmp_path):
+    codes = [(ROOT / "legacy" / f"{name}.py").read_text(encoding="utf-8")
+             for name in ("sig_license_keys", "sig_firmware_manifest", "kt_file_vault", "kt_config_secrets",
+                          "ka_chat_session", "ka_vpn_tunnel", "mx_backup_agent", "mx_document_exchange",
+                          "nc_password_store", "nc_api_keys")]
+    roles = [r for r in ("signature", "key_transport", "key_agreement", "mixed", "no_change") for _ in range(2)]
+    items = [{"id": f"m{n}", "family": f"f{n}", "role": role, "roles": [role], "decision": "migrate",
+              "legacy_data": False, "contract": ["f()"], "code": code, "tests": ""}
+             for n, (code, role) in enumerate(zip(codes, roles))]
+    pipeline.append_rows(tmp_path / "legacy.jsonl", items)
+    pipeline.append_rows(tmp_path / "answers.jsonl",
+                         [{"id": i["id"], "ok": True, "answer": "x", "model": "t"} for i in items])
+    args = argparse.Namespace(legacy=[tmp_path / "legacy.jsonl"], answers=[tmp_path / "answers.jsonl"],
+                              eval_legacy=[], general=None, seen=3, out=tmp_path)
+    pipeline.build(args)
+    seen = {row["id"] for row in pipeline.read_rows([tmp_path / "seen.jsonl"])}
+    trained = {row["id"].rsplit("-", 1)[0] for row in pipeline.read_rows([tmp_path / "train_meta.jsonl"])}
+    assert len(seen) == 3 and not seen & trained

@@ -18,3 +18,13 @@ def test_new_archives_roundtrip():
     source = pathlib.Path(M.__file__).read_text(encoding="utf-8")
     if "mlkem" in source or "hpke" in source:  # a migrated module must write the new format
         assert len(blob) > 1000
+
+
+def test_bad_input_raises():
+    priv, pub = M.generate_recipient_keys()
+    other, _ = M.generate_recipient_keys()
+    blob = M.seal(pub, b"new data")
+    damaged = blob[:-1] + bytes([blob[-1] ^ 1])
+    for key, data in ((other, blob), (priv, damaged)):
+        with pytest.raises(Exception):
+            M.open_sealed(key, data)
