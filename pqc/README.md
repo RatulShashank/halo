@@ -25,12 +25,16 @@ only inside a disposable container.
 | Path | Holds |
 |---|---|
 | `reference/` | Runnable API card; the name list the static checker reads |
-| `datagen/pipeline.py` | Makes the training and eval data |
+| `guide.html` | Visual explanation of the method and where we are |
+| `TEAM_TASKS.md`, `SEEDS.md` | Who does what; which sources each teammate reads |
+| `check_family.py` | Checks a teammate's families |
+| `coverage.csv` | What each of the first 40 families covers |
+| `datagen/pipeline.py` | Makes the training, eval and familiar-scenario data |
 | `extra/`, `independent/` | Families written by teammates (training, eval) |
 | `scenarios/`, `splits.yaml` | One spec per family; the fixed train and eval split |
 | `legacy/`, `gold/` | Hand-written module before and after migration |
 | `tests/<family>/` | Behaviour tests that must pass on both |
-| `datagen/` | Seed extraction, prompts, static check, Modal sandbox for model-written code |
+| `datagen/` | Idea cards from real code, prompts, static check, Modal sandbox for model-written code |
 | `eval/` | Grading shared by data verification and the eval |
 | `notes/runlog.md` | Every job: cost, result, decision |
 

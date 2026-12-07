@@ -190,6 +190,18 @@ def batches(jobs, client, work):
             yield list(zip(chunk, pool.map(work, chunk)))
 
 
+def distinct_by_family(items):
+    """family -> "distinct/total" modules; a trailing "!" marks more than 30% near-copies."""
+    groups = collections.defaultdict(list)
+    for item in items:
+        groups[item["family"]].append(item)
+    report = {}
+    for family, group in sorted(groups.items()):
+        distinct = len(drop_near_copies(group, 0.8))
+        report[family] = f"{distinct}/{len(group)}" + (" !" if distinct < 0.7 * len(group) else "")
+    return report
+
+
 def make_legacy(args, client, run=sandbox):
     found = families(args.split)
     index, count = map(int, args.shard.split("/"))
@@ -228,6 +240,7 @@ def make_legacy(args, client, run=sandbox):
         tally["kept"] += len(kept)
         append_rows(args.out, kept)
         print(dict(tally), "|", client.spent())
+    print("distinct modules by family:", json.dumps(distinct_by_family(read_rows([args.out])), indent=1))
     return tally
 
 
@@ -375,6 +388,7 @@ def build(args):
     report = {"modules with a verified answer": len(solved), "after dedup": len(unique),
               "after balancing": len(chosen), "train rows": len(train), "dpo pairs": len(dpo),
               "eval items": len(eval_items), "seen-family items": len(seen),
+              "distinct modules by family": distinct_by_family(list(items.values())),
               "by role before balancing": dict(collections.Counter(i["role"] for i in unique))}
     print(json.dumps(report, indent=1))
     return report

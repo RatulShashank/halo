@@ -77,6 +77,12 @@ def test_balance_and_near_copies():
     assert pipeline.drop_near_copies(twins[:1], 0.6, against=[LEGACY]) == []
 
 
+def test_copies_are_counted_per_family():
+    rows = [{"id": "1", "family": "a", "code": LEGACY}, {"id": "2", "family": "a", "code": LEGACY.replace("priv", "k")},
+            {"id": "3", "family": "b", "code": LEGACY}]
+    assert pipeline.distinct_by_family(rows) == {"a": "1/2 !", "b": "1/1"}
+
+
 def test_teacher_sees_the_reference_card_and_students_do_not():
     assert "MLDSA65PrivateKey" in pipeline.teacher_system()
     assert "MLDSA65PrivateKey" not in pipeline.chat({"contract": ["f()"], "code": LEGACY})[0]["content"]

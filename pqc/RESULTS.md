@@ -175,6 +175,20 @@ with `openai/gpt-oss-120b` for both roles.
 
 Too small to pass the P3 gate, which needs 200 modules and 30 read by hand.
 
+## Seed scan of the brief's dataset (2026-12-07)
+
+PCAMD (figshare 24805440, no license stated) was read inside a Modal container and never run; only names and counts left it. Of 24,303 Python files, 282 use public-key `cryptography`, 99 of those are 20 to 150 lines, and 84 are distinct (49 have functions and a cryptographic operation). Used only for scenario ideas, split into three non-overlapping shares so the exam author's cards are not seen by the training authors.
+
+PyCryptoBench was not used: the paper copy linked in the brief says its repository link will follow acceptance and gives none.
+
+## Coverage review of the first 40 families (2026-12-07)
+
+Tags are in [coverage.csv](coverage.csv). All migrate families of a role share function names, so a model could react to
+names rather than cryptography, and the current eval families would not show it. No family has old signatures that must
+still verify, old and new senders together, a class holding the keys, or several recipients or signers. New families are
+assigned to these gaps and use their own names. The build step now also writes 60 held-back modules from training
+families (`seen.jsonl`) to measure the gap between familiar and unseen scenarios.
+
 ## P3 onwards
 
 Not started.
