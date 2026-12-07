@@ -1,0 +1,15 @@
+id: nc_file_integrity
+split: train
+role: no_change
+decision: no_change
+domain: "corruption checks for a photo archive"
+contract:
+  - "file_digest(data: bytes) -> str"
+  - "build_manifest(files: dict[str, bytes]) -> str"
+  - "find_damaged(files: dict[str, bytes], manifest: str) -> list[str]"
+legacy_variants:
+  - "SHA-256"
+  - "SHA3-256"
+  - "BLAKE2b"
+hard: false
+legacy_data: false

@@ -1,0 +1,13 @@
+id: kt_ballot_box
+split: train
+role: key_transport
+decision: migrate
+domain: "sealed ballots for a members' association vote"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+legacy_variants:
+  - "public-key wrapped or ECIES-derived AES-256-GCM content key"
+hard: true
+legacy_data: false

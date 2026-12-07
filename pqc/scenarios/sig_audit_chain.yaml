@@ -1,0 +1,15 @@
+id: sig_audit_chain
+split: train
+role: signature
+decision: migrate
+domain: "tamper-evident audit log for an admin console"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+  - "seal_log(priv, entries: list[str]) -> str"
+  - "read_log(pub, document: str) -> list[str] (raises ValueError if altered)"
+legacy_variants:
+  - "RSA-PSS, RSA PKCS1v15, ECDSA or Ed25519 signatures"
+hard: true
+legacy_data: false

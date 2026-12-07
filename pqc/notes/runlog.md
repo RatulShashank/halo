@@ -14,3 +14,4 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 (reasoning shares the budget); the grader does not yet restrict finding roles per family.
 | 2026-12-07 | In-context baselines: same probe with the API card, then card + rules, in the system prompt | $0.0088 + $0.0091 | pass rate low/medium: card 60.0/80.0%, card+rules 53.3/56.7% | revisit task difficulty and the size rule before P2 |
 | 2026-12-07 | Hard test: 15 items, 3 seeds, low and medium; student prompt, + card, + card and rules | OpenRouter $0.090, Modal <$0.01 (OpenRouter total used $0.113 of $15) | best pass rate 44.4% (code only 48.9%) | propose building P2 around hard cases |
+| 2026-12-07 | P2: 25 new families, 40 total (30 train / 10 eval), split fixed | $0 | gate passed in unit tests | P3 pilot generation |

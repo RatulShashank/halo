@@ -9,7 +9,7 @@ import run_eval  # noqa: E402
 
 def test_scoring_separates_format_from_code(monkeypatch):
     items = {i["id"]: i for i in run_eval.family_items()}
-    assert len(items) == 30
+    assert len(items) == 120
     item = items["sig_license_keys-1"]
     gold = (ROOT / "gold" / "sig_license_keys.py").read_text(encoding="utf-8")
     report = json.dumps({"decision": "migrate", "findings": [], "notes": ""})

@@ -1,0 +1,15 @@
+id: sig_badge_access
+split: eval
+role: signature
+decision: migrate
+domain: "door badge tokens for a coworking space"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+  - "issue_badge(priv, member_id: str, valid_seconds: int) -> bytes"
+  - "read_badge(pub, badge: bytes) -> str | None"
+legacy_variants:
+  - "RSA-PSS, RSA PKCS1v15, ECDSA or Ed25519 signatures"
+hard: true
+legacy_data: false

@@ -1,0 +1,13 @@
+id: ka_sensor_link
+split: train
+role: key_agreement
+decision: migrate
+domain: "link keys between field sensors and a collector"
+contract:
+  - "generate_responder_keys() -> (priv, pub)"
+  - "establish(responder_pub) -> (key: bytes, message: bytes)"
+  - "accept(responder_priv, message: bytes) -> key: bytes"
+legacy_variants:
+  - "ephemeral-static X25519 or ECDH, HKDF"
+hard: false
+legacy_data: false

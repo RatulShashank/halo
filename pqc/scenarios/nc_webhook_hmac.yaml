@@ -10,4 +10,5 @@ legacy_variants:
   - "HMAC-SHA256"
   - "HMAC-SHA512"
   - "HMAC-SHA3-256"
+hard: false
 legacy_data: false

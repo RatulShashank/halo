@@ -28,10 +28,12 @@ import grade  # noqa: E402
 SYSTEM = (ROOT / "datagen" / "prompts" / "student.txt").read_text(encoding="utf-8").strip()
 
 
-def family_items(root=ROOT):
+def family_items(root=ROOT, split=None, hard=False):
     for spec_path in sorted((root / "scenarios").glob("*.yaml")):
         spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
         name = spec["id"]
+        if (split and spec["split"] != split) or (hard and not spec["hard"]):
+            continue
         tests = (root / "tests" / name / "test_contract.py").read_text(encoding="utf-8")
         legacy = [root / "legacy" / f"{name}.py", *sorted((root / "legacy").glob(f"{name}__*.py"))]
         for i, path in enumerate(legacy, 1):
@@ -152,7 +154,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--data")
-    parser.add_argument("--families", default=str(ROOT), help="folder holding scenarios/, legacy/, tests/")
+    parser.add_argument("--split", choices=["train", "eval"], help="only families of this split")
+    parser.add_argument("--hard", action="store_true", help="only families marked hard")
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--effort", nargs="+", default=["medium"])
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
@@ -166,7 +169,7 @@ def main():
         with open(args.data, encoding="utf-8") as f:
             items = [json.loads(line) for line in f]
     else:
-        items = list(family_items(pathlib.Path(args.families)))
+        items = list(family_items(split=args.split, hard=args.hard))
     items = {i["id"]: i for i in items[: args.limit]}
     key = check_access.load_env()["OPENROUTER_API_KEY"]
     jobs = [(i, e, s) for i in items.values() for e in args.effort for s in args.seeds]

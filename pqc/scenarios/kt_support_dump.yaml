@@ -1,0 +1,13 @@
+id: kt_support_dump
+split: eval
+role: key_transport
+decision: migrate
+domain: "diagnostic bundle upload for a support desk"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+legacy_variants:
+  - "public-key wrapped or ECIES-derived AES-256-GCM content key"
+hard: false
+legacy_data: false

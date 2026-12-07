@@ -1,0 +1,13 @@
+id: nc_updater_tls
+split: eval
+role: no_change
+decision: no_change
+domain: "TLS settings of a payment terminal updater"
+contract:
+  - "client_context(ca_file: str | None = None) -> ssl.SSLContext"
+  - "fingerprint(certificate_der: bytes) -> str"
+  - "is_pinned(certificate_der: bytes, pins: list[str]) -> bool"
+legacy_variants:
+  - "ssl module with SHA-256 pinning"
+hard: false
+legacy_data: false

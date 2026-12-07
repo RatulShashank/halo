@@ -1,0 +1,13 @@
+id: nc_session_cookie
+split: train
+role: no_change
+decision: no_change
+domain: "session cookies for a web shop"
+contract:
+  - "make_cookie(secret: bytes, data: dict, lifetime: int = 3600) -> str"
+  - "read_cookie(secret: bytes, cookie: str) -> dict | None"
+legacy_variants:
+  - "HMAC-signed cookie"
+  - "Fernet cookie"
+hard: false
+legacy_data: false

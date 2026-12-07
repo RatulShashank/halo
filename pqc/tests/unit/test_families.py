@@ -1,6 +1,8 @@
-"""Every family: tests pass on legacy and gold, and the static checker agrees with the label."""
+"""Every family: tests pass on legacy and gold, the checker agrees with the label, and the split holds."""
 
+import collections
 import pathlib
+import re
 import sys
 
 import pytest
@@ -8,36 +10,57 @@ import yaml
 
 ROOT = pathlib.Path(__file__).parents[2]
 sys.path[:0] = [str(ROOT / "eval"), str(ROOT / "datagen")]
+import dedup  # noqa: E402
 import grade  # noqa: E402
+import run_eval  # noqa: E402
 import static_check  # noqa: E402
 
 SPECS = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "scenarios").glob("*.yaml"))]
+ITEMS = {i["id"]: i for i in run_eval.family_items()}
+LEAK = re.compile(r"quantum|pqc|migrat|kyber|dilithium|ml.?kem|ml.?dsa|todo", re.I)
 
 
-def read(*parts):
-    return ROOT.joinpath(*parts).read_text(encoding="utf-8")
+def gold_code(item):
+    name, number = item["id"].rsplit("-", 1)
+    variant = name if number == "1" else f"{name}__v{number}"
+    path = ROOT / "gold" / f"{variant}.py"
+    if not path.exists():
+        path = ROOT / "gold" / f"{name}.py"
+    return path.read_text(encoding="utf-8")
 
 
-def variants(name):
-    return [ROOT / "legacy" / f"{name}.py", *sorted((ROOT / "legacy").glob(f"{name}__*.py"))]
+def test_split_file_and_class_mix():
+    split = yaml.safe_load((ROOT / "splits.yaml").read_text(encoding="utf-8"))
+    assert split == {k: [s["id"] for s in SPECS if s["split"] == k] for k in ("train", "eval")}
+    assert (len(split["train"]), len(split["eval"])) == (30, 10)
+    assert collections.Counter(s["role"] for s in SPECS) == {
+        "key_transport": 10, "signature": 10, "key_agreement": 6, "mixed": 4, "no_change": 10}
+    assert {s["role"] for s in SPECS if s["split"] == "eval"} == {s["role"] for s in SPECS}
+    assert len({s["domain"] for s in SPECS}) == len(SPECS)
+    assert len(ITEMS) == 3 * len(SPECS)
 
 
-@pytest.mark.parametrize("spec", SPECS, ids=lambda s: s["id"])
-def test_family(spec):
-    name = spec["id"]
-    tests = read("tests", name, "test_contract.py")
-    roles = ["key_transport", "signature"] if spec["role"] == "mixed" else [spec["role"]]
-    assert len(variants(name)) == 3
-    for path in variants(name):
-        legacy = path.read_text(encoding="utf-8")
-        assert grade.run_tests(legacy, tests, trusted=True), f"tests fail on {path.name}"
-        if spec["decision"] == "no_change":
-            assert not static_check.vulnerable_modules(legacy), path.name
-            continue
-        assert static_check.vulnerable_modules(legacy), path.name
-        assert not any(static_check.check(legacy, role)["ok"] for role in roles), path.name
-    if spec["decision"] == "migrate":
-        gold = read("gold", f"{name}.py")
-        assert grade.run_tests(gold, tests, trusted=True), "tests fail on gold"
-        for role in roles:
-            assert static_check.check(gold, role) == {"ok": True, "reason": "pass"}
+@pytest.mark.parametrize("item", ITEMS.values(), ids=ITEMS.keys())
+def test_item(item):
+    legacy = item["code"]
+    assert not LEAK.search(legacy), "legacy code hints at the answer"
+    assert grade.run_tests(legacy, item["tests"], trusted=True), "tests fail on legacy"
+    if item["decision"] == "no_change":
+        assert not static_check.vulnerable_modules(legacy)
+        assert static_check.check(legacy, "no_change", input_code=legacy)["ok"]
+        return
+    assert static_check.vulnerable_modules(legacy)
+    assert not grade.static_verdict(legacy, item)["ok"]
+    gold = gold_code(item)
+    assert grade.run_tests(gold, item["tests"], trusted=True), "tests fail on gold"
+    assert grade.static_verdict(gold, item) == {"ok": True, "reason": "pass"}
+    assert gold.count(chr(10)) <= 2 * legacy.count(chr(10)) + 30
+
+
+def test_eval_inputs_are_not_near_copies_of_training_inputs():
+    by_split = {k: {s["id"] for s in SPECS if s["split"] == k} for k in ("train", "eval")}
+    sets = {k: {i["id"]: dedup.shingles(i["code"]) for i in ITEMS.values() if i["family"] in names}
+            for k, names in by_split.items()}
+    close = [(round(dedup.jaccard(a, b), 2), e, t)
+             for e, a in sets["eval"].items() for t, b in sets["train"].items() if dedup.jaccard(a, b) >= 0.6]
+    assert not close, sorted(close, reverse=True)[:10]

@@ -14,4 +14,5 @@ legacy_variants:
   - "RSA-OAEP encryption with RSA-PSS signatures"
   - "ECIES with ECDSA P-256"
   - "RSA-OAEP with Ed25519"
+hard: false
 legacy_data: false

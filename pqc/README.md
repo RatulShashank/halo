@@ -25,7 +25,7 @@ only inside a disposable container.
 | Path | Holds |
 |---|---|
 | `reference/` | Runnable API card; the name list the static checker reads |
-| `scenarios/` | One spec per family |
+| `scenarios/`, `splits.yaml` | One spec per family; the fixed train and eval split |
 | `legacy/`, `gold/` | Hand-written module before and after migration |
 | `tests/<family>/` | Behaviour tests that must pass on both |
 | `datagen/` | Seed extraction, prompts, static check, Modal sandbox for model-written code |

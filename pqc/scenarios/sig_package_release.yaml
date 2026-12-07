@@ -1,0 +1,15 @@
+id: sig_package_release
+split: train
+role: signature
+decision: migrate
+domain: "release files for a plugin repository"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+  - "attach(priv, payload: bytes) -> bytes"
+  - "detach(pub, release: bytes) -> bytes (raises ValueError if not authentic)"
+legacy_variants:
+  - "RSA-PSS, RSA PKCS1v15, ECDSA or Ed25519 signatures"
+hard: true
+legacy_data: false

@@ -97,6 +97,17 @@ def static_verdict(code, item):
     return {"ok": True, "reason": "pass"}
 
 
+SAFE_ROLES = {"symmetric", "hash", "kdf", "random"}
+
+
+def allowed_roles(item):
+    """Roles a finding may name: the family's vulnerable roles, plus the safe ones."""
+    if item["decision"] == "no_change":
+        return SAFE_ROLES
+    default = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
+    return SAFE_ROLES | set(item.get("roles") or default)
+
+
 def grade(answer, item, run=run_tests):
     """item: {role, decision, code, tests}. Returns {ok, step, reason}.
 
@@ -112,6 +123,8 @@ def grade(answer, item, run=run_tests):
         return fail("parse", str(e))
     if report["decision"] != item["decision"]:
         return fail("label", f"decision {report['decision']}, expected {item['decision']}")
+    if wrong := {f["role"] for f in report["findings"]} - allowed_roles(item):
+        return fail("label", f"finding role not in this family: {sorted(wrong)}")
     if item["decision"] == "no_change":
         return {"ok": True, "step": "done", "reason": "pass"}
     result = static_verdict(code, item)

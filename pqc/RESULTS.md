@@ -126,6 +126,34 @@ Passes out of 9 at medium effort:
 
 Cost: OpenRouter $0.090; Modal sandbox under $0.01.
 
-## P2 onwards
+## P2: all families (2026-12-07) — passed
+
+40 families, three legacy variants each (120 items): 30 for training, 10 for eval, fixed in `splits.yaml`.
+
+| Role | Train | Eval | Total |
+|---|---|---|---|
+| key_transport | 7 | 3 | 10 |
+| signature | 8 | 2 | 10 |
+| key_agreement | 4 | 2 | 6 |
+| mixed | 3 | 1 | 4 |
+| no_change | 8 | 2 | 10 |
+| marked hard | 8 | 3 | 11 |
+
+Gate, checked by the unit tests: behaviour tests pass on every legacy module and reference solution; the
+static check rejects every legacy migration input and accepts every reference solution; no legacy module
+hints at the answer; domains are not reused; the closest eval and training inputs score 0.45 on the brief's
+near-duplicate measure (limit 0.6).
+
+- The five hard-test families are training families now, because they shaped the design.
+- The 10 eval families are new. No model has been run on them.
+- Grading change: a finding may only name the family's roles or a safe one (symmetric, hash, kdf, random).
+  The P1 and hard-test numbers above were graded without this rule.
+- In most new families the three variants differ only in the old algorithm. Variety in style is meant to come
+  from generation (P3 and P4).
+- 11 of the 30 migration families are marked hard, below the half suggested earlier.
+
+Cost: none (no model calls).
+
+## P3 onwards
 
 Not started.

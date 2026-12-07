@@ -1,0 +1,17 @@
+id: mx_backup_agent
+split: train
+role: mixed
+decision: migrate
+domain: "backup agent that seals archives and signs manifests"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "public-key content key plus classical signatures"
+roles: [key_transport, signature]
+hard: false
+legacy_data: false

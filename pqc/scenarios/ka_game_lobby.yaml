@@ -1,0 +1,13 @@
+id: ka_game_lobby
+split: eval
+role: key_agreement
+decision: migrate
+domain: "session keys for a multiplayer game lobby"
+contract:
+  - "generate_responder_keys() -> (priv, pub)"
+  - "establish(responder_pub) -> (key: bytes, message: bytes)"
+  - "accept(responder_priv, message: bytes) -> key: bytes"
+legacy_variants:
+  - "ephemeral-static X25519 or ECDH, HKDF"
+hard: false
+legacy_data: false

@@ -1,0 +1,13 @@
+id: sig_invoice_signing
+split: train
+role: signature
+decision: migrate
+domain: "invoice signing for an accounting package"
+contract:
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "RSA-PSS, RSA PKCS1v15, ECDSA or Ed25519 signatures"
+hard: false
+legacy_data: false

@@ -1,0 +1,15 @@
+id: nc_db_field
+split: train
+role: no_change
+decision: no_change
+domain: "column encryption for a CRM database"
+contract:
+  - "new_column_key() -> bytes"
+  - "encrypt_column(key: bytes, row_id: int, value: str) -> bytes"
+  - "decrypt_column(key: bytes, row_id: int, stored: bytes) -> str"
+legacy_variants:
+  - "AES-GCM"
+  - "ChaCha20-Poly1305"
+  - "AES-CCM"
+hard: false
+legacy_data: false

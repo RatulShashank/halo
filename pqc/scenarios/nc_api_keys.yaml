@@ -1,0 +1,15 @@
+id: nc_api_keys
+split: train
+role: no_change
+decision: no_change
+domain: "API key issuing for a developer portal"
+contract:
+  - "new_api_key() -> str"
+  - "store_form(pepper: bytes, api_key: str) -> bytes"
+  - "matches(pepper: bytes, api_key: str, stored: bytes) -> bool"
+legacy_variants:
+  - "HMAC"
+  - "HKDF"
+  - "PBKDF2"
+hard: false
+legacy_data: false

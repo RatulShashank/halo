@@ -11,4 +11,5 @@ legacy_variants:
   - "ephemeral X25519 + HKDF + AES-GCM (ECIES-style)"
   - "RSA-2048 OAEP wrapping an AES-256-GCM key"
   - "RSA-4096 OAEP wrapping an AES-256-GCM key"
+hard: false
 legacy_data: false

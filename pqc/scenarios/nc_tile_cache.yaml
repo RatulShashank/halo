@@ -1,0 +1,15 @@
+id: nc_tile_cache
+split: eval
+role: no_change
+decision: no_change
+domain: "encrypted tile cache of a map server"
+contract:
+  - "tenant_key(master: bytes, tenant: str) -> bytes"
+  - "cache_put(store: dict, master: bytes, tenant: str, name: str, value: bytes) -> None"
+  - "cache_get(store: dict, master: bytes, tenant: str, name: str) -> bytes | None"
+legacy_variants:
+  - "HKDF + AES-GCM"
+  - "HMAC + ChaCha20-Poly1305"
+  - "PBKDF2 + AES-GCM"
+hard: false
+legacy_data: false

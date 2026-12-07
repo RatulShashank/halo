@@ -1,0 +1,13 @@
+id: ka_meter_reading
+split: eval
+role: key_agreement
+decision: migrate
+domain: "reading sessions between utility meters and the head office"
+contract:
+  - "generate_responder_keys() -> (priv, pub)"
+  - "establish(responder_pub) -> (key: bytes, message: bytes)"
+  - "accept(responder_priv, message: bytes) -> key: bytes"
+legacy_variants:
+  - "ephemeral-static X25519 or ECDH, HKDF"
+hard: false
+legacy_data: false

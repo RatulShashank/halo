@@ -1,0 +1,13 @@
+id: nc_chunk_cipher
+split: train
+role: no_change
+decision: no_change
+domain: "video segment encryption with a shared key"
+contract:
+  - "encrypt_stream(key: bytes, data: bytes) -> list[bytes]"
+  - "decrypt_stream(key: bytes, sealed: list) -> bytes"
+legacy_variants:
+  - "AES-GCM"
+  - "ChaCha20-Poly1305"
+hard: false
+legacy_data: false

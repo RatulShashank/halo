@@ -11,4 +11,5 @@ legacy_variants:
   - "ed25519 signatures"
   - "p384 signatures"
   - "pss signatures"
+hard: false
 legacy_data: false

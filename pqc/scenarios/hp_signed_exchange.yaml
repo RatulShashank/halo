@@ -1,0 +1,15 @@
+id: hp_signed_exchange
+split: train
+role: mixed
+decision: migrate
+domain: "signed two-message key exchange between a client and a gateway"
+contract:
+  - "generate_identity_keys() -> (priv, pub) (the initiator's long-term signing keys)"
+  - "initiator_start(identity_priv) -> (state, hello: bytes)"
+  - "responder_accept(initiator_identity_pub, hello: bytes) -> (key: bytes, reply: bytes) (raises if hello is not authentic)"
+  - "initiator_finish(state, reply: bytes) -> key: bytes"
+roles: [key_agreement, signature]
+legacy_variants:
+  - "see legacy/ variants"
+hard: true
+legacy_data: false

@@ -1,0 +1,16 @@
+id: kt_escrow_service
+split: eval
+role: key_transport
+decision: migrate
+domain: "escrow service with officer key files"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+  - "export_officer_keys(priv, pub, passphrase: bytes) -> (private_file: bytes, public_file: bytes)"
+  - "load_officer_private(data: bytes, passphrase: bytes) -> priv"
+  - "load_officer_public(data: bytes) -> pub"
+legacy_variants:
+  - "public-key wrapped or ECIES-derived AES-256-GCM content key"
+hard: true
+legacy_data: false

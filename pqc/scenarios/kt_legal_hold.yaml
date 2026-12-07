@@ -1,0 +1,14 @@
+id: kt_legal_hold
+split: eval
+role: key_transport
+decision: migrate
+domain: "legal-hold mailbox copies that must stay readable"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+  - "open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes (must keep reading copies written by the current version of this module; the key is the existing unencrypted PKCS8 PEM)"
+legacy_variants:
+  - "public-key wrapped or ECIES-derived AES-256-GCM content key"
+hard: true
+legacy_data: true

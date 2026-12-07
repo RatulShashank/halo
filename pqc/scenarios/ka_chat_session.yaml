@@ -11,4 +11,5 @@ legacy_variants:
   - "ephemeral-static X25519 with HKDF"
   - "ephemeral-static ECDH P-256 with HKDF"
   - "ephemeral-static ECDH P-384 with HKDF"
+hard: false
 legacy_data: false

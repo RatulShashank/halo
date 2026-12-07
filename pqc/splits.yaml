@@ -1,0 +1,43 @@
+# Fixed before any generation. A unit test holds this equal to the scenario specs.
+train:
+  - hd_old_data
+  - hf_wire_format
+  - hk_key_files
+  - hl_service_module
+  - hp_signed_exchange
+  - ka_chat_session
+  - ka_device_pairing
+  - ka_sensor_link
+  - ka_vpn_tunnel
+  - kt_ballot_box
+  - kt_config_secrets
+  - kt_file_vault
+  - kt_patient_records
+  - kt_telemetry_upload
+  - mx_backup_agent
+  - mx_document_exchange
+  - nc_api_keys
+  - nc_chunk_cipher
+  - nc_db_field
+  - nc_file_integrity
+  - nc_login_codes
+  - nc_password_store
+  - nc_session_cookie
+  - nc_webhook_hmac
+  - sig_api_requests
+  - sig_audit_chain
+  - sig_firmware_manifest
+  - sig_invoice_signing
+  - sig_license_keys
+  - sig_package_release
+eval:
+  - ka_game_lobby
+  - ka_meter_reading
+  - kt_escrow_service
+  - kt_legal_hold
+  - kt_support_dump
+  - mx_medical_courier
+  - nc_tile_cache
+  - nc_updater_tls
+  - sig_badge_access
+  - sig_dns_zone

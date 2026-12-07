@@ -10,4 +10,5 @@ contract:
 legacy_variants:
   - "ephemeral-static ECDH on P-256 with HKDF-SHA256"
   - "ephemeral-static X25519 with HKDF-SHA256"
+hard: false
 legacy_data: false

@@ -11,4 +11,5 @@ legacy_variants:
   - "pkcs1 signatures"
   - "ed25519 signatures"
   - "p256 signatures"
+hard: false
 legacy_data: false

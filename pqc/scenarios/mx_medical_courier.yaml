@@ -1,0 +1,17 @@
+id: mx_medical_courier
+split: eval
+role: mixed
+decision: migrate
+domain: "lab results sent from a laboratory to doctors"
+contract:
+  - "generate_recipient_keys() -> (priv, pub)"
+  - "seal(pub, plaintext: bytes) -> bytes"
+  - "open_sealed(priv, blob: bytes) -> bytes"
+  - "generate_signing_keys() -> (priv, pub)"
+  - "sign(priv, msg: bytes) -> bytes"
+  - "verify(pub, msg: bytes, sig: bytes) -> bool"
+legacy_variants:
+  - "public-key content key plus classical signatures"
+roles: [key_transport, signature]
+hard: false
+legacy_data: false

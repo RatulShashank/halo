@@ -1,0 +1,14 @@
+id: nc_login_codes
+split: train
+role: no_change
+decision: no_change
+domain: "one-time login codes for an internal portal"
+contract:
+  - "new_secret() -> bytes"
+  - "current_code(secret: bytes, moment: float | None = None) -> bytes"
+  - "check_code(secret: bytes, code: bytes, moment: float | None = None) -> bool"
+legacy_variants:
+  - "TOTP"
+  - "HOTP"
+hard: false
+legacy_data: false

@@ -7,6 +7,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).parents[2]
 sys.path[:0] = [str(ROOT / "eval"), str(ROOT / "datagen")]
+import dedup  # noqa: E402
 import grade  # noqa: E402
 import static_check  # noqa: E402
 
@@ -83,3 +84,17 @@ def test_plain_import_cannot_hide_rsa():
 def test_standalone_x25519_is_not_hybrid():
     code = "from cryptography.hazmat.primitives.asymmetric import x25519"
     assert "not hybrid" in static_check.check(code, "key_agreement")["reason"]
+
+
+def test_finding_role_outside_the_family_fails():
+    report = {"decision": "migrate", "findings": [{"role": "key_transport"}], "notes": ""}
+    text = answer(GOLD).replace(json.dumps({"decision": "migrate", "findings": [], "notes": ""}), json.dumps(report))
+    assert grade.grade(text, ITEM, run=None)["step"] == "label"
+
+
+def test_renaming_does_not_hide_a_copy():
+    original = "def sign(priv, msg):\n    return priv.sign(msg)\n"
+    renamed = "def make_tag(key, body):\n    return key.sign(body)\n"
+    different = "def add(a, b):\n    total = a + b\n    return total\n"
+    assert dedup.jaccard(dedup.shingles(original), dedup.shingles(renamed)) == 1.0
+    assert dedup.jaccard(dedup.shingles(original), dedup.shingles(different)) < 0.6

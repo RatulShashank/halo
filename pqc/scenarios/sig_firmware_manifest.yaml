@@ -11,4 +11,5 @@ legacy_variants:
   - "ECDSA on P-256 with SHA-256"
   - "RSA-2048 PSS with SHA-256"
   - "Ed25519"
+hard: false
 legacy_data: false
