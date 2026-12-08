@@ -73,6 +73,12 @@ def test_broken_solutions_are_rejected(item):
     assert not list(check_family.weak_tests(ROOT, item, gold_code(item)))
 
 
+def test_old_data_families_must_show_a_solution_that_drops_it():
+    item = {**ITEMS["sig_license_keys-1"], "legacy_data": True}
+    found = list(check_family.weak_tests(ROOT, item, gold_code(item)))
+    assert len(found) == 1 and "sig_license_keys__old.py" in found[0]
+
+
 def test_the_checker_reports_weak_tests():
     weak = {**ITEMS["sig_license_keys-1"], "tests": "def test_nothing(): pass"}
     found = list(check_family.weak_tests(ROOT, weak, gold_code(weak)))

@@ -189,6 +189,17 @@ still verify, old and new senders together, a class holding the keys, or several
 assigned to these gaps and use their own names. The build step now also writes 60 held-back modules from training
 families (`seen.jsonl`) to measure the gap between familiar and unseen scenarios.
 
+## Related work check (2026-12-08)
+
+Neither paper's method was adopted; the design comes from the project brief.
+
+- arXiv 2606.07341 fine-tunes models to migrate Python code to post-quantum algorithms, so ours is not the first.
+  Its dataset (DOI 10.21950/7GK4MJ, CC BY 4.0) was considered as an outside test. The host puts an anti-bot challenge
+  in front of the files, so it was **not obtained** and nothing from it is used.
+- arXiv 2612.06106 reports migrations that passed local tests but failed against an older or different peer. In
+  response, a family with `legacy_data: true` must now include a solution that drops the old support, and its tests
+  must reject it. This covers old data in our two such families; none of ours yet tests an older peer.
+
 ## P3 onwards
 
 Not started.

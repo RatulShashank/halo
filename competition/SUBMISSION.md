@@ -38,6 +38,9 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 <!-- Where it does not help, what it costs, what you did not test. -->
 
+- Passing our tests does not show that the output works with other systems or implementations.
+- The reference solutions have not been reviewed by a cryptography expert.
+
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->

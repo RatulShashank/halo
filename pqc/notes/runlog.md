@@ -17,3 +17,4 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 | 2026-12-07 | P2: 25 new families, 40 total (30 train / 10 eval), split fixed | $0 | gate passed in unit tests | P3 pilot generation |
 | 2026-12-07 | Pipeline trial: 6 families, gpt-oss-120b on OpenRouter as writer and teacher | OpenRouter $0.031, Modal small | 14/18 modules kept, 20/28 answers verified | 200-module pilot after model and budget approval |
 | 2026-12-07 | Seed scan of PCAMD inside Modal (no code returned) | Modal CPU, small | 24,303 .py, 282 use public-key cryptography, 84 distinct of 20-150 lines | idea cards for B and C (SEEDS.md) |
+| 2026-12-08 | Related-work dataset (DOI 10.21950/7GK4MJ): two tries to read it inside Modal | Modal CPU, small | host returned an anti-bot page; nothing obtained | not used |

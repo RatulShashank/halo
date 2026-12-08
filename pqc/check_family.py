@@ -70,6 +70,8 @@ def weak_tests(folder, item, gold):
     broken = sabotage.broken_versions(folder, item["family"], gold)
     if not broken:
         yield f"no broken version to test against: write sabotage/{item['family']}.py"
+    if item.get("legacy_data") and not (folder / "sabotage" / f"{item['family']}__old.py").exists():
+        yield f"old data must keep working: write sabotage/{item['family']}__old.py, a solution that drops it"
     for name, code in broken:
         if grade.run_tests(code, item["tests"], trusted=True):
             yield f"weak tests: they pass a solution that {name}"
