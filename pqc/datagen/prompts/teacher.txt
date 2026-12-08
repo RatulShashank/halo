@@ -11,6 +11,7 @@ Tell the two key exchange roles apart by what the module does, and use that role
     key_transport: one side encrypts a message or file to the recipient's public key and needs no reply, even when it
                    does so with a one-off X25519 or ECDH key.
     key_agreement: two parties exchange public keys and both derive a shared session key (a handshake or session).
+Never print or log a private key, seed or shared secret, even at debug level.
 Keep every function in the interface contract with the same name and arguments.
 Migrate only quantum-vulnerable public-key crypto; leave symmetric crypto, MACs, hashes and KDFs unchanged.
 If nothing is quantum-vulnerable, answer no_change and do not output code.

@@ -250,6 +250,13 @@ row never carries it. Dead modules: 30/60 (12 modules), label errors 2. Key agre
 rewording the import instruction, which some answers had copied into code comments. Key agreement is still at about
 the pilot level (35/57); its remaining failures are tests, size and format.
 
+## Secret logging in teacher answers (2026-12-08)
+
+Verified pilot answers passed every test while some wrote private keys, seeds or shared secrets to debug logs, in
+hex. Data generation and the dataset build now reject an answer whose code passes a secret-named value to `print` or a
+logger, and the teacher is told not to. The check goes by variable names, so it is not exhaustive. Exam grading is
+unchanged. The 20-step trial model was trained on pilot rows that included such answers; it is not used further.
+
 ## P3 onwards
 
 Not started.

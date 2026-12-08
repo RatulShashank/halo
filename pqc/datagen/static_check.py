@@ -3,12 +3,49 @@
 import ast
 import json
 import pathlib
+import re
 
 API = json.loads(
     (pathlib.Path(__file__).parents[1] / "reference" / "api_names.json").read_text(encoding="utf-8")
 )["modules"]
 VULNERABLE = {"rsa", "ec", "dh", "dsa", "ed25519", "ed448", "x448"}
 ROLE_REQUIRES = {"key_transport": {"hpke", "mlkem"}, "key_agreement": {"mlkem"}, "signature": {"mldsa"}}
+
+
+SECRET = re.compile(r"(?i)(?:^|_)(?:priv(?:ate)?|secret|sk|seed|shared|session_key|kek|dek)(?:_?key)?(?:_?bytes)?$")
+LOG_METHODS = {"debug", "info", "warning", "error", "exception", "critical", "log"}
+
+
+def _names(node):
+    """Identifiers whose value an expression exposes; a length, a type or a public key exposes none."""
+    if isinstance(node, ast.Call):
+        callee = _dotted(node.func)
+        if callee and (callee[-1] in ("len", "type") or callee[-1].startswith("public")):
+            return
+    if isinstance(node, ast.Attribute) and node.attr.startswith("public"):
+        return
+    if isinstance(node, ast.Name):
+        yield node.id
+    elif isinstance(node, ast.Attribute):
+        yield node.attr
+    for child in ast.iter_child_nodes(node):
+        yield from _names(child)
+
+
+def logged_secret(code):
+    """The first secret-named value passed to print or a logger, or None. Judged by name, so not exhaustive."""
+    for node in ast.walk(ast.parse(code)):
+        if not isinstance(node, ast.Call):
+            continue
+        method = isinstance(node.func, ast.Attribute) and node.func.attr in LOG_METHODS
+        receiver = _dotted(node.func.value) if method else None
+        logs = receiver and "log" in receiver[-1].lower()
+        if not (logs or (isinstance(node.func, ast.Name) and node.func.id == "print")):
+            continue
+        for argument in [*node.args, *(k.value for k in node.keywords)]:
+            if found := next((n for n in _names(argument) if SECRET.search(n)), None):
+                return found
+    return None
 
 
 def _dotted(node):

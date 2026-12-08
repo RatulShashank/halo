@@ -263,6 +263,12 @@ def role_hint(item):
             "Use only them for vulnerable findings, and do not mention that you were told.")
 
 
+def leaked_secret(answer):
+    """The secret an otherwise valid answer's code writes to a log, or None."""
+    codes = [b for lang, b in grade.FENCE.findall(answer) if lang == "python"]
+    return static_check.logged_secret(codes[-1]) if codes else None
+
+
 def make_answers(args, client, run=sandbox):
     items = {row["id"]: row for row in read_rows(args.legacy)}
     done = {(r["id"], r["model"], r["sample"]) for r in read_rows([args.out])}
@@ -291,6 +297,8 @@ def make_answers(args, client, run=sandbox):
                 continue  # the sandbox failed, not the answer: leave it for a rerun
             if pair and verdicts[pair] is False:
                 row.update(ok=False, step="execution", reason="hidden tests failed")
+            if row["ok"] and (name := leaked_secret(row["answer"])):
+                row.update(ok=False, step="security", reason=f"logs {name}")
             tally["verified" if row["ok"] else f"rejected at {row['step']}"] += 1
             rows.append(row)
         append_rows(args.out, rows)
@@ -359,6 +367,8 @@ def build(args):
     answers = collections.defaultdict(list)
     for row in read_rows(args.answers):
         if row["id"] in items:
+            if row["ok"] and leaked_secret(row["answer"]):  # answers saved before this check existed
+                row = {**row, "ok": False}
             answers[row["id"]].append(row)
 
     reference_eval = [i["code"] for found in families("eval").values() for i in found]

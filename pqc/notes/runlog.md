@@ -28,3 +28,4 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 - 2026-12-08: teacher prompt tests on Nebius gpt-oss-120b, six runs of 57 to 60 answers, about 2.1M tokens (estimate under $1; Nebius reports no dollars). Results in RESULTS.md.
 - 2026-12-08: 20-step trial checkpoint through the shared batch-32 generation, 30 items, 1 seed, 1x H100: 3.3% as before, 2 truncated. `results/trial-20steps_batch32_eval.json`. A first attempt failed on a Git Bash path rewrite (needs MSYS_NO_PATHCONV=1). Under $1 of Modal for both, estimated.
 - 2026-12-08: role-hint tests, three more runs of 57 to 60 answers, about 1.1M tokens (estimate under $0.50).
+- 2026-12-08: secret-logging check added; flags 16 of 352 verified pilot answers (no cost). test_families mx_medical_courier-1 failed once in the full run and passed 12 reruns: rare flake in its tamper test, not yet fixed.

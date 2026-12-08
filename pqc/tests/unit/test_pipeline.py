@@ -7,6 +7,8 @@ import pathlib
 import random
 import sys
 
+import pytest
+
 ROOT = pathlib.Path(__file__).parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "eval"), str(ROOT / "datagen")]
 import pipeline  # noqa: E402
@@ -113,3 +115,17 @@ def test_role_hint_names_roles_only_for_modules_to_migrate():
     assert "key_transport, signature" in pipeline.role_hint({"decision": "migrate", "role": "mixed", "roles": None})
     assert "key_agreement" in pipeline.role_hint({"decision": "migrate", "role": "key_agreement"})
     assert "In this module" not in pipeline.chat({"contract": ["f()"], "code": "x"})[0]["content"]
+
+
+@pytest.mark.parametrize("line, found", [
+    ('_logger.debug("pair: %s / %s", priv, pub)', "priv"),
+    ('logging.info(f"key {session_key.hex()}")', "session_key"),
+    ("print(self.private_key)", "private_key"),
+    ('log.info("%d", len(shared_secret))', None),
+    ('log.info("%s", private_key.public_key())', None),
+    ('log.info("secret rotated for %s", user_id)', None),
+    ("verify(priv, data)", None),
+    ("log.debug(type(private_key).__name__)", None),
+])
+def test_logged_secret(line, found):
+    assert pipeline.static_check.logged_secret(line) == found
