@@ -1,0 +1,17 @@
+id: sig_c_doping_control
+split: train
+role: signature
+decision: migrate
+domain: "doping-control sample-collection forms signed by athlete and doping-control officer"
+contract:
+  - "issue_signing_key() -> (private_key, public_key)"
+  - "athlete_endorses(private_key, content: bytes) -> bytes"
+  - "officer_countersigns(private_key, content: bytes, athlete_sig: bytes) -> bytes"
+  - "endorsement_is_valid(public_key, content: bytes, sig: bytes) -> bool"
+  - "chain_is_valid(athlete_pub, officer_pub, content: bytes, athlete_sig: bytes, officer_sig: bytes) -> bool"
+  - "create_chain_record(athlete_priv, officer_priv, content: bytes) -> bytes"
+  - "read_chain_record(athlete_pub, officer_pub, record: bytes) -> bytes (raises ValueError if not authentic)"
+hard: true
+legacy_data: true
+written_with: deepseek/deepseek-v4-pro-0813
+seed: 35ba1c755f

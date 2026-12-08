@@ -1,0 +1,11 @@
+id: nc_c_canary_tokens
+split: train
+role: no_change
+decision: no_change
+domain: "deception platform: honeypot canary tokens and alert attribution"
+contract:
+  - "mint_canary(master_secret: bytes, canary_id: str) -> bytes"
+  - "read_canary(master_secret: bytes, token: bytes) -> str (raises ValueError if not authentic)"
+hard: false
+legacy_data: false
+written_with: deepseek/deepseek-v4-pro-0813

@@ -1,0 +1,13 @@
+id: sig_c_postage_indicia
+split: train
+role: signature
+decision: migrate
+domain: "postage meter indicia verified by postal sorting scanners"
+contract:
+  - "commission_meter() -> (priv, pub)"
+  - "print_indicium(priv, data: bytes) -> bytes"
+  - "approve_indicium(pub, indicium: bytes) -> bool"
+hard: true
+legacy_data: true
+written_with: deepseek/deepseek-v4-pro-0813
+seed: "51aab660e3"

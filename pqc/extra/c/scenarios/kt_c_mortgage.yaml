@@ -1,0 +1,13 @@
+id: kt_c_mortgage
+split: train
+role: key_transport
+decision: migrate
+domain: "mortgage automated underwriting system bank statement packages"
+contract:
+  - "issue_recipient_key_bytes() -> (private_key_blob: bytes, public_key_blob: bytes)"
+  - "encrypt_statement_package(public_key_blob: bytes, statements: dict) -> bytes"
+  - "decrypt_statement_package(private_key_blob: bytes, package: bytes) -> dict (raises ValueError if invalid)"
+hard: false
+legacy_data: true
+written_with: deepseek/deepseek-v4-pro-0813
+seed: 13e98e8c9f

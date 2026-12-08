@@ -1,0 +1,14 @@
+id: sig_c_mdl
+split: train
+role: signature
+decision: migrate
+domain: "mobile driver's license wallet credential presentations"
+contract:
+  - "generate_license_keypair() -> (priv, pub)"
+  - "issue_presentation(priv, attributes: dict) -> bytes"
+  - "check_presentation(pub, presentation: bytes) -> dict (raises ValueError if not authentic)"
+hard: true
+legacy_data: true
+async: false
+written_with: deepseek/deepseek-v4-pro-0813
+seed: f6541067dd

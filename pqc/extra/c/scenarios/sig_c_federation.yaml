@@ -1,0 +1,15 @@
+id: sig_c_federation
+split: train
+role: signature
+decision: migrate
+domain: "SAML/OIDC identity provider issuing signed federation assertions to relying-party apps"
+contract:
+  - "create_signing_key(profile: str = 'tenant-default')"
+  - "issue_assertion(private_key, claims: dict, profile: str = 'tenant-default') -> bytes"
+  - "validate_assertion(public_key, token: bytes) -> dict (raises ValueError if not authentic)"
+  - "export_public_key(public_key) -> bytes"
+  - "load_public_key(encoded: bytes)"
+hard: true
+legacy_data: true
+written_with: deepseek/deepseek-v4-pro-0813
+seed: 908a8464d2
