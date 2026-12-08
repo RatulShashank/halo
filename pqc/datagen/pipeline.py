@@ -46,7 +46,29 @@ KEY_TRANSPORT = ["RSA-2048 OAEP wrapping an AES-GCM key", "RSA-3072 PKCS1v15 wra
                  "ephemeral ECDH on P-256, HKDF and AES-GCM", "ephemeral ECDH on secp256k1, HKDF and AES-GCM"]
 SIGNATURE = ["RSA-2048 PSS", "RSA-3072 PKCS1v15 with SHA-256", "ECDSA on P-256", "ECDSA on P-384",
              "ECDSA on secp256k1", "Ed25519", "Ed448", "DSA-2048"]
-KEY_AGREEMENT = ["X25519", "X448", "ECDH on P-256", "ECDH on P-384", "ECDH on P-521"]
+GROUP_SLOT = "MODP_2048_PRIME_HEX"  # models mistype the prime, so they write this and it is filled in
+
+
+def modp_2048():
+    """The 2048-bit MODP prime of RFC 3526 (group 14), from its defining formula: 2^2048 - 2^1984 - 1 +
+    2^64 * (floor(2^1918 pi) + 124476)."""
+    def arctan_inverse(x, one):
+        term = total = one // x
+        n, sign = 1, 1
+        while term:
+            term //= x * x
+            n, sign = n + 2, -sign
+            total += sign * (term // n)
+        return total
+
+    one = 1 << (1918 + 64)  # guard bits for the truncated series
+    pi = 16 * arctan_inverse(5, one) - 4 * arctan_inverse(239, one)
+    return 2**2048 - 2**1984 - 1 + 2**64 * ((pi >> 64) + 124476)
+
+
+GROUP_HEX = f"{modp_2048():X}"
+KEY_AGREEMENT = ["X25519", "X448", "ECDH on P-256", "ECDH on P-384", "ECDH on P-521",
+                 "classic Diffie-Hellman (the dh module) with the fixed 2048-bit MODP group of RFC 3526"]
 STYLES = {
     "layout": ["plain functions", "a class that the required functions use"],
     "type hints": ["with type hints", "without type hints"],
@@ -113,6 +135,9 @@ def legacy_prompt(refs, rng):
     prompt += ("\nHere is one existing implementation. Behave the same way (same errors, same return values), "
                "but write it differently: your own structure and names.\n"
                f"```python\n{ref['code']}```")
+    if "Diffie-Hellman" in algorithm:
+        prompt += (f'\nDo not type the prime. Write exactly int("{GROUP_SLOT}", 16) for it, with generator 2; the '
+                   "digits are filled in afterwards. Do not generate parameters.")
     if ref["legacy_data"]:
         prompt += ("\nData written by the existing implementation must stay readable: keep its algorithms and "
                    "its byte format exactly, whatever the algorithm line above says.")
@@ -137,6 +162,8 @@ def rejection(code, item):
         return "hints at the answer"
     if bool(vulnerable) == (item["decision"] == "no_change"):
         return "wrong kind of cryptography"
+    if "dh" in vulnerable and GROUP_HEX not in code:
+        return "Diffie-Hellman without the standard group"
     return None
 
 
@@ -243,6 +270,7 @@ def make_legacy(args, client, run=sandbox):
             if len(codes) != 1:
                 tally["no single code block"] += 1
                 continue
+            codes[0] = codes[0].replace(GROUP_SLOT, GROUP_HEX)
             if reason := rejection(codes[0], ref):
                 tally[reason.split(" [")[0]] += 1
                 continue

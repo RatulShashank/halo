@@ -149,3 +149,14 @@ def test_token_budget_stops_without_dollar_reports(monkeypatch):
     assert not client.over_budget()
     client.tokens = 500_000
     assert client.over_budget()
+
+
+def test_diffie_hellman_modules_carry_the_standard_group():
+    p = pipeline.modp_2048()
+    hexed = f"{p:X}"
+    assert p.bit_length() == 2048 and hexed.startswith("FFFFFFFFFFFFFFFFC90FDAA2") and hexed.endswith("FFFFFFFFFFFFFFFF")
+    assert pow(2, p - 1, p) == 1 and pow(2, (p - 1) // 2 - 1, (p - 1) // 2) == 1  # a safe prime
+    item = {"contract": ["agree()"], "decision": "migrate"}
+    code = "from cryptography.hazmat.primitives.asymmetric import dh\n\ndef agree():\n    return dh, int('{}', 16)\n"
+    assert pipeline.rejection(code.format(pipeline.GROUP_HEX), item) is None
+    assert pipeline.rejection(code.format("FF" * 256), item) == "Diffie-Hellman without the standard group"
