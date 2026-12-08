@@ -42,7 +42,55 @@ Skipped:
 - Model calls cost $1.48 on OpenRouter.
 
 ## Reference check (B and C)
-- Not done yet: `datagen/prompts/rules.txt` against FIPS 203 and FIPS 204.
+Compared `datagen/prompts/rules.txt`, and the sizes on `datagen/prompts/reference_card.txt`, against FIPS 203 and
+FIPS 204 (final, August 2024, downloaded from nvlpubs.nist.gov on 2026-12-08). Mismatches: none found.
+
+| Rule | Standard | Verdict |
+|---|---|---|
+| Signatures move to ML-DSA-65 | FIPS 204 Table 1: ML-DSA-65 is security category 3 | agrees |
+| Key transport and agreement use ML-KEM-768 | FIPS 203 Section 8: ML-KEM-768 is category 3 | agrees |
+| Pitfall 1: decapsulate returns a different secret instead of raising | FIPS 203 Section 6.3: "implicit rejection" returns a hash of the ciphertext and z | agrees |
+| Pitfall 2: signatures are randomized | FIPS 204 Section 3.4: the default "hedged" signing uses fresh randomness; a deterministic variant is also allowed | agrees for the default |
+| Pitfall 3: the context must match | FIPS 204 Algorithms 2 and 3: the context is part of the signed message | agrees |
+| Pitfall 5: derive keys from the shared secret | FIPS 203 Section 3.3: further keys shall be derived in an approved manner (SP 800-108, SP 800-56C); HKDF is an SP 800-56C two-step method | agrees |
+| Card sizes: ML-KEM-768 public key 1,184, ciphertext 1,088, secret 32, seed 64 | FIPS 203 Table 3 and Section 3.3 (seed d, z) | agrees |
+| Card sizes: ML-DSA-65 public key 1,952, signature 3,309, seed 32 | FIPS 204 Table 2 and Section 6.1 (seed xi) | agrees |
+
+Outside these standards, so not checked here: the hybrid HPKE suite (RFC 9180 and the hybrid KEM draft), combining
+X25519 with ML-KEM (FIPS 203 points to SP 800-227 for combined KEMs), and pitfalls 4, 8 and 9 (pyca and `ssl`
+behaviour).
+
+Possible additions to the rules:
+- The context string is at most 255 bytes (FIPS 204, Algorithms 2 and 3).
+- The shared secret "must be kept private and must be destroyed when no longer needed" (FIPS 203, Section 2.1):
+  never log it, or the private key or seed.
+- A stored seed is as sensitive as the private key (FIPS 203 Section 3.3; FIPS 204 Section 3.6.3).
+- FIPS 203 Section 7.2 requires a type and modulus check on a received ML-KEM public key. Whether
+  `MLKEM768PublicKey.from_public_bytes` performs it was not tested here.
 
 ## Checks run
 - check_family.py: 6 of 6 modules pass; 2026-12-08, on `work` at d740ee7.
+
+## Small run (shard 2/2)
+Run on 2026-12-08 from `work` at d5771ae, `openai/gpt-oss-120b` on Nebius, commands and caps as in TEAM_TASKS.md
+("Small run"). The full run has not started.
+
+| Step | Result | Guide |
+|---|---|---|
+| `legacy`, 5 per family, 20 families | 56 of 100 modules kept (56%) | at least 6 in 10 |
+| `teach`, 3 samples per kept module | 138 of 168 answers verified (82%) | at least 3 in 10 |
+
+Rejections:
+
+- `legacy`: tests failed 32, does not parse 5, missing 5, wrong kind of cryptography 2. Two `HTTPError 502` responses
+  from Nebius were printed during the run.
+- `teach`: rejected at execution 19, at security 5, at static 3, at parse 3.
+
+Tokens, as printed: `legacy` 228,452 (cap 1 million), `teach` 750,769 (cap 3 million), 979,221 together. Nebius reports
+tokens only; the dollar amount is not yet read from the billing page.
+
+Distinct modules by family: no scenario is marked `!`. `kt_b_handover` kept 0 of 5 and is missing from the list.
+`sig_c_doping_control` kept 1. Kept per family: hf_wire_format 5, hl_service_module 5, ka_chat_session 2,
+ka_sensor_link 3, kt_b_handover 0, kt_ballot_box 2, kt_config_secrets 2, kt_patient_records 2, mx_backup_agent 4,
+nc_api_keys 4, nc_c_canary_tokens 2, nc_db_field 4, nc_login_codes 3, nc_session_cookie 2, sig_api_requests 4,
+sig_b_payments 3, sig_c_doping_control 1, sig_c_mdl 2, sig_firmware_manifest 2, sig_license_keys 4.
