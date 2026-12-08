@@ -1,0 +1,14 @@
+id: kt_b_handover
+split: train
+role: key_transport
+decision: migrate
+domain: "shift-handover notes left for the next supervisor"
+contract:
+  - "HandoverDesk() -> a desk that generates and holds its own keys"
+  - "HandoverDesk.address() -> bytes (what other desks need to leave a note here)"
+  - "HandoverDesk.leave_note(address: bytes, text: str) -> bytes (static method)"
+  - "HandoverDesk.read_note(blob: bytes) -> str (raises on a wrong desk or damaged note)"
+roles: [key_transport]
+hard: false
+legacy_data: false
+written_with: "Claude Sonnet 5.5"
