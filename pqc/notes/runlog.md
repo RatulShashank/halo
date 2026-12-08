@@ -18,3 +18,7 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 | 2026-12-07 | Pipeline trial: 6 families, gpt-oss-120b on OpenRouter as writer and teacher | OpenRouter $0.031, Modal small | 14/18 modules kept, 20/28 answers verified | 200-module pilot after model and budget approval |
 | 2026-12-07 | Seed scan of PCAMD inside Modal (no code returned) | Modal CPU, small | 24,303 .py, 282 use public-key cryptography, 84 distinct of 20-150 lines | idea cards for B and C (SEEDS.md) |
 | 2026-12-08 | Related-work dataset (DOI 10.21950/7GK4MJ): two tries to read it inside Modal | Modal CPU, small | host returned an anti-bot page; nothing obtained | not used |
+| 2026-12-08 | Pilot on Nebius, gpt-oss-120b: 210 modules, 474 teacher answers | about 2.55M tokens, estimated $1 (Nebius reports no dollars) | 158 kept, 352 verified | P3 gates pass |
+| 2026-12-08 | Exam modules, 10 eval families, same model | about 0.76M tokens, estimated $0.35 | 233 kept | add A's families later |
+| 2026-12-08 | UltraChat sample, CPU config checks, model cached on the volume (Modal CPU) | small | 450 chats; config parses | start GPU trial |
+| 2026-12-08 | Training trial, 20 steps on 8x H100 (`pqc/train_modal.py`) | not measured; estimated under $5 | completed, merged checkpoint saved | next: load and score it |

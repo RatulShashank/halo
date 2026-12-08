@@ -200,6 +200,25 @@ Neither paper's method was adopted; the design comes from the project brief.
   response, a family with `legacy_data: true` must now include a solution that drops the old support, and its tests
   must reject it. This covers old data in our two such families; none of ours yet tests an older peer.
 
+## P3 pilot and training trial (2026-12-08)
+
+Writer and teacher: `openai/gpt-oss-120b` on Nebius.
+
+| Gate | Needed | Got |
+|---|---|---|
+| Modules kept after tests | >= 60% | 158 of 210 (75%) |
+| Teacher answers verified | >= 30% | 352 of 474 (74%) |
+| Label errors in 30 sampled modules | 0 | 0 (cryptography lines read, not whole files) |
+
+- Verified answers by role: signature 124/135, no_change 131/132, key_agreement 35/57, key_transport 42/99,
+  mixed 20/51. `hk_key_files` has none.
+- Most common rejection: `hpke` imported from `primitives.asymmetric` (34 answers).
+- Built from the pilot: 108 training rows, 22 DPO pairs, 60 seen-family items. 3 rows exceed `max_length` 4096.
+- Exam modules: 233 from the 10 eval families (`mx_medical_courier` only 10).
+- Training trial: 20 steps, 8x H100, Halo 1.3.0, attention and expert LoRA, merged checkpoint saved (41.8 GB) to the
+  Modal volume `halo-runs`. Loss 2.18 to 0.33 over 5 passes of 108 rows, which says nothing about quality.
+  The checkpoint has not been loaded for inference or scored.
+
 ## P3 onwards
 
 Not started.

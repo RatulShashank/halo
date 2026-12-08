@@ -1,4 +1,4 @@
-# LoRA SFT of gpt-oss-20b on one 8x H100 node. LoRA flags go on the launch line (pqc/README.md).
+# LoRA SFT of gpt-oss-20b on one 8x H100 node. Launched by pqc/train_modal.py, which sets dataset and output_dir.
 model_name_or_path: openai/gpt-oss-20b
 model_init_kwargs:
   output_router_logits: true
@@ -29,3 +29,15 @@ eval_steps: 50
 save_only_model: true
 logging_steps: 5
 report_to: none
+# LoRA on attention (PEFT) and on the experts (native grouped adapters), merged into each save.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_up_proj
+- down_proj
+merge_expert_lora_on_save: true
