@@ -1,3 +1,4 @@
+import concurrent.futures
 import functools
 import json
 import pathlib
@@ -98,3 +99,10 @@ def test_renaming_does_not_hide_a_copy():
     different = "def add(a, b):\n    total = a + b\n    return total\n"
     assert dedup.jaccard(dedup.shingles(original), dedup.shingles(renamed)) == 1.0
     assert dedup.jaccard(dedup.shingles(original), dedup.shingles(different)) < 0.6
+
+
+def test_runs_side_by_side_do_not_fail_each_other():
+    tests = "import importlib\nimport os\n\nM = importlib.import_module(os.environ['MOD'])\n\n\ndef test_it():\n    assert M.f() == 1\n"
+    with concurrent.futures.ThreadPoolExecutor(12) as pool:
+        verdicts = list(pool.map(lambda _: grade.run_tests("def f():\n    return 1\n", tests, trusted=True), range(48)))
+    assert verdicts == [True] * 48

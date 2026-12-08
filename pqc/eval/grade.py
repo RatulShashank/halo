@@ -70,7 +70,7 @@ def run_tests(code, tests, timeout=30, trusted=False):
         (tmp / "candidate.py").write_text(code, encoding="utf-8")
         (tmp / "test_contract.py").write_text(tests, encoding="utf-8")
         cmd = [sys.executable, "-I", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-               "--rootdir", str(tmp), "-c", os.devnull, "--junitxml", str(tmp / "report.xml"),
+               "--rootdir", str(tmp), "--confcutdir", str(tmp), "-c", os.devnull, "--junitxml", str(tmp / "report.xml"),
                "test_contract.py"]
         if os.name == "posix" and shutil.which("unshare"):
             if subprocess.run(["unshare", "-rn", "true"], capture_output=True).returncode == 0:
