@@ -13,6 +13,7 @@ import argparse
 import collections
 import concurrent.futures
 import json
+import os
 import pathlib
 import sys
 import time
@@ -101,7 +102,8 @@ def execute(mode, pairs):
 
         verdicts = modal_runner.run_many(pairs)
     else:
-        verdicts = [grade.run_tests(code, tests) for code, tests in pairs]
+        with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+            verdicts = list(pool.map(lambda pair: grade.run_tests(*pair), pairs))
     return dict(zip(pairs, verdicts))
 
 
