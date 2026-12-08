@@ -43,3 +43,9 @@ def test_command_reports_a_pass_rate(monkeypatch, tmp_path, capsys):
     assert json.loads(last.removeprefix("PQC_SCORE ")) == {
         "model": "someone/trained", "seed": 0, "items": 1, "unscored": 0, "pass_rate": 0.0}
     assert seen["template"] and "def f()" in seen["prompt"]
+
+
+def test_generation_module_imports_when_copied_alone():
+    # the Modal image holds only this file, near the filesystem root
+    source = pathlib.Path(generate.__file__).read_text(encoding="utf-8")
+    exec(compile(source, "generate.py", "exec"), {"__file__": str(pathlib.Path("/generate.py"))})

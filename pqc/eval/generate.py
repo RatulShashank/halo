@@ -7,7 +7,7 @@ chat template it was trained on.
 import pathlib
 
 BASE = "openai/gpt-oss-20b"
-TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "jinja-templates" / "gpt-oss" / "gpt-oss-multiturn.jinja"
+TEMPLATE = pathlib.Path(__file__).resolve().parent.parent.parent / "jinja-templates" / "gpt-oss" / "gpt-oss-multiturn.jinja"
 FINAL = "<|channel|>final<|message|>"
 MAX_NEW_TOKENS = 6144
 

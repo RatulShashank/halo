@@ -23,3 +23,5 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 | 2026-12-08 | UltraChat sample, CPU config checks, model cached on the volume (Modal CPU) | small | 450 chats; config parses | start GPU trial |
 | 2026-12-08 | Training trial, 20 steps on 8x H100 (`pqc/train_modal.py`) | not measured; estimated under $5 | completed, merged checkpoint saved | next: load and score it |
 | 2026-12-08 | Scoring on 1x H100: trial checkpoint and untrained model, plus two failed starts | not measured; estimated under $3 | 3.3% and 10.0% of 30 eval items | pipeline proven; full data next |
+
+- 2026-12-08: base model through the new shared generation, batch 32, 30 eval items, one seed, 1x H100: 364 s in all (load, generation, sandbox grading), pass rate 10% as before. Under $0.50 of Modal by list price; a first attempt failed on a path bug before loading the model. `results/base_batch32_eval_low.json`.
