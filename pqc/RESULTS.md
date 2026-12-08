@@ -217,7 +217,18 @@ Writer and teacher: `openai/gpt-oss-120b` on Nebius.
 - Exam modules: 233 from the 10 eval families (`mx_medical_courier` only 10).
 - Training trial: 20 steps, 8x H100, Halo 1.3.0, attention and expert LoRA, merged checkpoint saved (41.8 GB) to the
   Modal volume `halo-runs`. Loss 2.18 to 0.33 over 5 passes of 108 rows, which says nothing about quality.
-  The checkpoint has not been loaded for inference or scored.
+  Scored below.
+
+Scoring with `pqc/score_modal.py` (1x H100, Halo 1.3.0 image, transformers with eager attention, 30 items from the
+10 eval families, 1 seed). Modal could not start Halo's vLLM image.
+
+| Model | Pass rate | Migrate items | no_change items |
+|---|---|---|---|
+| gpt-oss-20b, native template, effort low (`results/base_gpu_eval_low.json`) | 10.0% (3/30) | 0/24 | 3/6 |
+| 20-step trial checkpoint, training template (`results/trial-20steps_eval.json`) | 3.3% (1/30) | 0/24 | 1/6 |
+
+The trial only shows that training, export, loading and scoring work. The two models are asked in different
+formats, and 30 items with one seed cannot separate scores this close.
 
 ## P3 onwards
 
