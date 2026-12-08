@@ -12,7 +12,7 @@ def test_token_roundtrip_and_refusals():
     token = M.issue_token(secret, "L-12", "P-9001", 2000)
     assert M.redeem_token(secret, token, 1999) == ("L-12", "P-9001")
     for bad_secret, bad_token, now in ((os.urandom(32), token, 1000), (secret, token, 2001),
-                                       (secret, token[:-1] + "0", 1000), (secret, "", 1000),
+                                       (secret, token[:-1] + ("1" if token[-1] == "0" else "0"), 1000), (secret, "", 1000),
                                        (secret, token.split(".")[0], 1000)):
         with pytest.raises(ValueError):
             M.redeem_token(bad_secret, bad_token, now)
