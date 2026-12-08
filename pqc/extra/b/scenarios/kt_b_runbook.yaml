@@ -1,0 +1,13 @@
+id: kt_b_runbook
+split: train
+role: key_transport
+decision: migrate
+domain: "on-call runbooks sent to every member of a response team"
+contract:
+  - "new_member_keys() -> (priv, address: bytes)"
+  - "distribute_runbook(addresses: list[bytes], text: str) -> bytes (one packet for all members; raises ValueError for an empty list)"
+  - "open_runbook(priv, packet: bytes) -> str (raises if the packet was not addressed to this member or is damaged)"
+roles: [key_transport]
+hard: false
+legacy_data: false
+written_with: "Claude Sonnet 5.5"

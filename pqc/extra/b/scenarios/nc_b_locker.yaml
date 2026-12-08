@@ -1,0 +1,14 @@
+id: nc_b_locker
+split: train
+role: no_change
+decision: no_change
+domain: "parcel-locker pickup tokens and receipts"
+contract:
+  - "issue_token(secret: bytes, locker: str, parcel: str, expires: int) -> str"
+  - "redeem_token(secret: bytes, token: str, now: int) -> tuple[str, str] (raises ValueError if forged, expired or malformed)"
+  - "seal_receipt(passphrase: str, receipt: bytes) -> bytes"
+  - "open_receipt(passphrase: str, blob: bytes) -> bytes"
+  - "upload_context() -> ssl.SSLContext"
+hard: false
+legacy_data: false
+written_with: "Claude Sonnet 5.5"

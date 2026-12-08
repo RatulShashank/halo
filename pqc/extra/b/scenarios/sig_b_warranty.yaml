@@ -1,0 +1,14 @@
+id: sig_b_warranty
+split: train
+role: signature
+decision: migrate
+domain: "appliance warranty cards honoured only if the registry stamped them"
+contract:
+  - "create_registry_keys() -> (priv, pub)"
+  - "stamp_card(priv, serial: str, months: int) -> bytes"
+  - "read_card(pub, card: bytes) -> dict (raises ValueError if the card was not stamped by the registry)"
+  - "read_old_card(old_public_key_pem: bytes, card: bytes) -> dict (must keep reading cards stamped by the current version of this module; the key is the existing PEM public key; raises ValueError if not authentic)"
+roles: [signature]
+hard: true
+legacy_data: true
+written_with: "Claude Sonnet 5.5"

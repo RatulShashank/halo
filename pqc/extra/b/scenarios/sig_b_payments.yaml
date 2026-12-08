@@ -1,0 +1,13 @@
+id: sig_b_payments
+split: train
+role: signature
+decision: migrate
+domain: "signed payment instructions that the bank executes only if treasury approved them"
+contract:
+  - "new_treasury_keys() -> (priv, pub)"
+  - "approve_payment(priv, payee: str, cents: int, reference: str) -> bytes"
+  - "check_payment(pub, instruction: bytes) -> dict (raises ValueError if not approved by treasury or damaged)"
+roles: [signature]
+hard: false
+legacy_data: false
+written_with: "Claude Sonnet 5.5"
