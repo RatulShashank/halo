@@ -253,6 +253,16 @@ def teacher_system():
             + "\n\n" + run_eval.SYSTEM)
 
 
+def role_hint(item):
+    """The roles the grader expects, told to the teacher only; the training row never carries this."""
+    if item["decision"] == "no_change":
+        return ""
+    default = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
+    roles = ", ".join(item.get("roles") or default)
+    return (f"\n\nIn this module the vulnerable cryptography plays these roles: {roles}. "
+            "Use only them for vulnerable findings, and do not mention that you were told.")
+
+
 def make_answers(args, client, run=sandbox):
     items = {row["id"]: row for row in read_rows(args.legacy)}
     done = {(r["id"], r["model"], r["sample"]) for r in read_rows([args.out])}
@@ -261,7 +271,7 @@ def make_answers(args, client, run=sandbox):
 
     def teach_one(job):
         item_id, sample = job
-        return client.ask([{"role": "system", "content": system},
+        return client.ask([{"role": "system", "content": system + role_hint(items[item_id])},
                            {"role": "user", "content": run_eval.user_prompt(items[item_id])}], 0.7, sample)
 
     tally = collections.Counter()

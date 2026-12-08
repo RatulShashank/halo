@@ -25,3 +25,6 @@ P1 deviations from the brief: the student prompt now lists the allowed `role` va
 | 2026-12-08 | Scoring on 1x H100: trial checkpoint and untrained model, plus two failed starts | not measured; estimated under $3 | 3.3% and 10.0% of 30 eval items | pipeline proven; full data next |
 
 - 2026-12-08: base model through the new shared generation, batch 32, 30 eval items, one seed, 1x H100: 364 s in all (load, generation, sandbox grading), pass rate 10% as before. Under $0.50 of Modal by list price; a first attempt failed on a path bug before loading the model. `results/base_batch32_eval_low.json`.
+- 2026-12-08: teacher prompt tests on Nebius gpt-oss-120b, six runs of 57 to 60 answers, about 2.1M tokens (estimate under $1; Nebius reports no dollars). Results in RESULTS.md.
+- 2026-12-08: 20-step trial checkpoint through the shared batch-32 generation, 30 items, 1 seed, 1x H100: 3.3% as before, 2 truncated. `results/trial-20steps_batch32_eval.json`. A first attempt failed on a Git Bash path rewrite (needs MSYS_NO_PATHCONV=1). Under $1 of Modal for both, estimated.
+- 2026-12-08: role-hint tests, three more runs of 57 to 60 answers, about 1.1M tokens (estimate under $0.50).

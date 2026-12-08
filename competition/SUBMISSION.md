@@ -15,7 +15,11 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-train gpt-oss-20b with Halo's SFT (LoRA on attention and on the experts, 8-way expert parallelism) to move
+Python code that uses `cryptography` from quantum-vulnerable public-key algorithms to ML-KEM, ML-DSA or hybrid HPKE,
+and to leave safe code unchanged. Training data is generated per scenario by an open-weights model and kept only when
+the migrated module passes that scenario's behaviour tests in a sandbox. Halo's own code is not modified; the project
+is in `pqc/` and the training config is `competition/pqc-sft.yaml`.
 
 ## Result
 
@@ -32,7 +36,10 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b), the base model.
+- [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b), which wrote training modules and answers.
+- [pyca/cryptography](https://cryptography.io) 50.0.1.
+- Not the first fine-tune for this task: see arXiv 2606.07341. We use none of its data or method.
 
 ## Limits
 

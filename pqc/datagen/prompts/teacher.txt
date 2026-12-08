@@ -4,7 +4,13 @@ Use ONLY the APIs in this reference card (cryptography 50.0.1):
 Rules:
 {migration_map}
 {gotchas}
-Import hpke from cryptography.hazmat.primitives; it is not in primitives.asymmetric.
+These modules live only here (never comment on this in the code):
+    from cryptography.hazmat.primitives import hpke
+    from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa
+Tell the two key exchange roles apart by what the module does, and use that role in findings:
+    key_transport: one side encrypts a message or file to the recipient's public key and needs no reply, even when it
+                   does so with a one-off X25519 or ECDH key.
+    key_agreement: two parties exchange public keys and both derive a shared session key (a handshake or session).
 Keep every function in the interface contract with the same name and arguments.
 Migrate only quantum-vulnerable public-key crypto; leave symmetric crypto, MACs, hashes and KDFs unchanged.
 If nothing is quantum-vulnerable, answer no_change and do not output code.

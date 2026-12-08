@@ -15,7 +15,7 @@ expert_parallel_size: 8
 ep_scope: node
 use_grouped_gemm: true
 packing: true
-max_length: 4096
+max_length: 6144
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 2
 num_train_epochs: 2.0

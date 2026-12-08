@@ -230,6 +230,26 @@ Scoring with `pqc/score_modal.py` (1x H100, Halo 1.3.0 image, transformers with 
 The trial only shows that training, export, loading and scoring work. The two models are asked in different
 formats, and 30 items with one seed cannot separate scores this close.
 
+## Teacher prompt fixes (2026-12-08)
+
+Rerun on the 20 pilot modules that had no verified answer (60 answers) and, to catch side effects, on the 19
+key-agreement modules (57 answers). Same teacher model and settings; one draw each, so a few answers are noise.
+
+| Teacher prompt | 20 dead modules | Key agreement |
+|---|---|---|
+| Pilot | 0/60 | 35/57 |
+| + literal import lines, "ephemeral encryption is key_transport" | 31/60 (14 modules) | 25/57 |
+| + literal import lines, both exchange roles defined (**kept**) | 28/60 (15 modules) | 28/57 |
+
+The invented `hpke` and `mlkem` import paths are gone. Labelling transport against agreement is still unstable: each
+wording moves the errors from one role to the other. Most remaining failures are behaviour tests and the size rule.
+`max_length` is 6144 (longest pilot row 4434 tokens).
+
+**Role hint (adopted).** For modules to migrate, the teacher is now told which roles the grader expects; the training
+row never carries it. Dead modules: 30/60 (12 modules), label errors 2. Key agreement: 30/57, then 33/57 after
+rewording the import instruction, which some answers had copied into code comments. Key agreement is still at about
+the pilot level (35/57); its remaining failures are tests, size and format.
+
 ## P3 onwards
 
 Not started.
