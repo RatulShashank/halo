@@ -51,7 +51,7 @@ def test_legacy_then_teach_then_build(tmp_path):
         return {p: "FAILS" not in p[0] for p in pairs}
 
     replies = [block(LEGACY), block(GOLD), block("# TODO\n" + LEGACY), block(LEGACY + "# FAILS\n"), "nothing"]
-    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5,
+    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5, modules=None,
                               out=tmp_path / "legacy.jsonl")
     tally = pipeline.make_legacy(args, Fake(replies), run=run)
     kept = pipeline.read_rows([args.out])
@@ -129,3 +129,23 @@ def test_role_hint_names_roles_only_for_modules_to_migrate():
 ])
 def test_logged_secret(line, found):
     assert pipeline.static_check.logged_secret(line) == found
+
+
+def test_module_counts_follow_the_role_shares():
+    found = pipeline.families("train")
+    counts = pipeline.modules_per_family(found, argparse.Namespace(per_family=None, modules=1000))
+    expected = collections.Counter()
+    for name, n in counts.items():
+        expected[found[name][0]["role"]] += n * pipeline.KEPT_SHARE
+    for role, share in pipeline.RATIOS.items():
+        assert 1000 * share <= expected[role] < 1000 * share + len(counts)  # rounding up only
+    assert set(pipeline.modules_per_family(found, argparse.Namespace(per_family=7, modules=None)).values()) == {7}
+
+
+def test_token_budget_stops_without_dollar_reports(monkeypatch):
+    monkeypatch.setattr(pipeline.check_access, "load_env", lambda: collections.defaultdict(str))
+    client = pipeline.Client("nebius", "m", max_mtokens=0.5)
+    client.tokens = 499_999
+    assert not client.over_budget()
+    client.tokens = 500_000
+    assert client.over_budget()

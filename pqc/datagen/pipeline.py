@@ -21,6 +21,7 @@ import ast
 import collections
 import concurrent.futures
 import json
+import math
 import pathlib
 import random
 import re
@@ -58,6 +59,7 @@ STYLES = {
 }
 RATIOS = {"key_transport": 0.25, "signature": 0.25, "key_agreement": 0.15, "mixed": 0.10, "no_change": 0.25}
 BATCH = 40
+KEPT_SHARE = 0.7  # generated modules that pass and survive dedup; the pilot kept 158 of 210 before dedup
 
 
 def read_rows(paths):
@@ -139,10 +141,10 @@ def rejection(code, item):
 
 
 class Client:
-    def __init__(self, provider, model, max_usd=None):
+    def __init__(self, provider, model, max_usd=None, max_mtokens=None):
         self.base, name = PROVIDERS[provider]
         self.key = check_access.load_env()[name]
-        self.model, self.max_usd = model, max_usd
+        self.model, self.max_usd, self.max_mtokens = model, max_usd, max_mtokens
         self.cost, self.tokens = 0.0, 0
 
     def ask(self, messages, temperature, seed):
@@ -169,7 +171,9 @@ class Client:
         return None
 
     def over_budget(self):
-        return self.max_usd is not None and self.cost >= self.max_usd
+        """Dollars only where the provider reports them (OpenRouter); tokens work everywhere."""
+        return ((self.max_usd is not None and self.cost >= self.max_usd)
+                or (self.max_mtokens is not None and self.tokens >= self.max_mtokens * 1e6))
 
     def spent(self):
         return f"{self.tokens} tokens, ${self.cost:.4f} reported (Nebius reports tokens only)"
@@ -184,7 +188,7 @@ def batches(jobs, client, work):
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for start in range(0, len(jobs), BATCH):
             if client.over_budget():
-                print(f"stopped at the budget of ${client.max_usd}")
+                print(f"stopped at the budget: {client.spent()}")
                 return
             chunk = jobs[start:start + BATCH]
             yield list(zip(chunk, pool.map(work, chunk)))
@@ -202,6 +206,17 @@ def distinct_by_family(items):
     return report
 
 
+def modules_per_family(found, args):
+    """Modules to ask for in each family. With a total, each role gets its share of the balanced dataset, so a role
+    with few families is not what limits it. Counted over all families, so both shards agree."""
+    if args.per_family:
+        return dict.fromkeys(found, args.per_family)
+    roles = {name: items[0]["role"] for name, items in found.items()}
+    families_of = collections.Counter(roles.values())
+    return {name: math.ceil(args.modules * RATIOS[role] / (families_of[role] * KEPT_SHARE))
+            for name, role in roles.items()}
+
+
 def make_legacy(args, client, run=sandbox):
     found = families(args.split)
     index, count = map(int, args.shard.split("/"))
@@ -209,8 +224,9 @@ def make_legacy(args, client, run=sandbox):
     if args.families:
         names = [n for n in names if n in args.families]
     tag = re.sub(r"\W+", "", args.model.split("/")[-1]).lower()
+    counts = modules_per_family(found, args)
     done = {row["id"] for row in read_rows([args.out])}
-    jobs = [(n, k) for n in names for k in range(args.per_family) if f"{n}-{tag}-{k:03d}" not in done]
+    jobs = [(n, k) for n in names for k in range(counts[n]) if f"{n}-{tag}-{k:03d}" not in done]
 
     def write_one(job):
         name, k = job
@@ -423,9 +439,12 @@ def main():
         p.add_argument("--model", required=True, help="an open-weights model")
         p.add_argument("--out", required=True)
         p.add_argument("--max-usd", type=float, help="stop once OpenRouter reports this much")
+        p.add_argument("--max-mtokens", type=float, help="stop after this many million tokens (any provider)")
     p = commands.choices["legacy"]
     p.add_argument("--split", choices=["train", "eval"], required=True)
-    p.add_argument("--per-family", type=int, required=True)
+    size = p.add_mutually_exclusive_group(required=True)
+    size.add_argument("--per-family", type=int, help="the same number of modules in every family")
+    size.add_argument("--modules", type=int, help="balanced modules wanted in all, over every shard")
     p.add_argument("--shard", default="1/1", help="your part of the families, e.g. 2/2")
     p.add_argument("--families", nargs="+")
     p = commands.choices["teach"]
@@ -442,7 +461,7 @@ def main():
     if args.command == "build":
         build(args)
     else:
-        client = Client(args.provider, args.model, args.max_usd)
+        client = Client(args.provider, args.model, args.max_usd, args.max_mtokens)
         (make_legacy if args.command == "legacy" else make_answers)(args, client)
 
 
