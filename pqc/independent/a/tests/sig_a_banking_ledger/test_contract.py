@@ -1,4 +1,3 @@
-import base64
 import importlib
 import os
 
@@ -7,14 +6,6 @@ from cryptography.hazmat.primitives import serialization
 
 M = importlib.import_module(os.environ["MOD"])
 
-_OLD_PUBLIC_KEY_PEM = base64.b64decode(
-    "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFamxNN2I2Qy9lMFlsdXpCbWZBSDdZSDc1K0xpbwpEKzliTUFZb0NER2hzcU56NngyOTRETVlObTBHbjRPbTl6QUFVOGMyTThzRUd5SEZYaHFHd2ZRQXRBPT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg=="
-)
-_OLD_RECORD = (
-    b"v1:3045022042ff589ee8c7f5ad05c611e5ee9ffb8925a5e4693e9dd7c4f17e014144cf7cf1"
-    b"022100d9d4a52c815cc66fa7ef19faf980e5fb714e33c5afde659e1dd6e22472fccf4a\n"
-    b'{"account":"acct-17","amount_minor":2500,"sequence":41,"transaction_id":"txn-2041"}'
-)
 _OLD_TRANSACTION = {
     "account": "acct-17",
     "amount_minor": 2500,

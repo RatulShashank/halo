@@ -26,9 +26,12 @@ def test_rejects_empty_truncated_and_extended_records(stored):
 
 def test_rejects_tampering_and_wrong_key():
     key = M.make_clip_cache_key()
-    stored = bytearray(M.protect_clip(key, b"queued clip"))
-    stored[-1] ^= 1
+    stored = M.protect_clip(key, b"queued clip")
+    corrupted = bytearray(stored)
+    corrupted[-1] ^= 1
     with pytest.raises(ValueError):
-        M.recover_clip(key, bytes(stored))
+        M.recover_clip(key, bytes(corrupted))
     with pytest.raises(ValueError):
-        M.recover_clip(bytes(32), M.protect_clip(key, b"queued clip"))
+        M.recover_clip(key, stored + b"x")
+    with pytest.raises(ValueError):
+        M.recover_clip(bytes(32), stored)

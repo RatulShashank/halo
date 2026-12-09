@@ -7,7 +7,6 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
 _NONCE_SIZE = 12
-_CACHE_CONTEXT = b"field-recorder-clip-cache-v1"
 
 
 def make_clip_cache_key() -> bytes:
@@ -18,7 +17,7 @@ def make_clip_cache_key() -> bytes:
 def protect_clip(key: bytes, clip: bytes) -> bytes:
     """Return a self-contained authenticated cache record."""
     nonce = os.urandom(_NONCE_SIZE)
-    return nonce + AESGCM(key).encrypt(nonce, clip, _CACHE_CONTEXT)
+    return nonce + AESGCM(key).encrypt(nonce, clip, None)
 
 
 def recover_clip(key: bytes, stored: bytes) -> bytes:
@@ -27,6 +26,6 @@ def recover_clip(key: bytes, stored: bytes) -> bytes:
         raise ValueError("cache record is truncated")
     nonce, ciphertext = stored[:_NONCE_SIZE], stored[_NONCE_SIZE:]
     try:
-        return AESGCM(key).decrypt(nonce, ciphertext, _CACHE_CONTEXT)
+        return AESGCM(key).decrypt(nonce, ciphertext, None)
     except InvalidTag as error:
         raise ValueError("cache record authentication failed") from error
