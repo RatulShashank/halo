@@ -24,3 +24,12 @@ Gap 4 (classic Diffie-Hellman) is not written yet: it needs a fixed DH group emb
 - On Windows the checker's `-c nul` pytest flag fails here (a stray folder `C:\DeLoker ` on the drive). The checker was not edited; the run used a wrapper that points that flag at an empty file. Other Windows users may hit the same failure.
 - One test case in kt_b_handover was wrong on the old module (a PEM address missing only its last newline still loads) and was replaced before the pass above.
 - Not covered by the tests: key serialisation beyond the address bytes, concurrency, very large messages, and old-key handling in families without legacy_data.
+
+## Small run (shard 1/2, role b)
+Run on `work` at commit d5771ae9, model `openai/gpt-oss-120b` on Nebius, 2026-12-09. Nebius prints tokens, not dollars; the billing page has not been checked.
+
+`legacy` (`--per-family 5 --max-mtokens 1`): 105 modules asked for, 74 kept (70%), 30 rejected for failed tests, 1 did not parse. 261,918 tokens. No scenario is marked `!`. The per-family list shows 19 families, not the 21 the table expects. Of mine only kt_b_runbook (5/5) and nc_b_locker (5/5) appear; sig_b_warranty, kt_b_handover and sig_b_payments are missing from it, so they produced no module. Lowest counts listed: hd_old_data 1/1 and sig_c_federation 1/1.
+
+`teach` (`--samples 3 --max-mtokens 3`): 222 answers asked for (74 modules x 3), 160 verified (72%). Rejected 62: 31 at execution, 21 at static, 6 at parse, 2 at label, 2 at size. 1,085,505 tokens.
+
+Total tokens: 1,347,423. Not done: Hugging Face upload (no token yet), `mix_ultrachat.py`, the full run.
