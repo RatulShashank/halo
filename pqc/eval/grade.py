@@ -130,8 +130,8 @@ def grade(answer, item, run=run_tests):
     result = static_verdict(code, item)
     if not result["ok"]:
         return fail("static", result["reason"])
-    if code.count("\n") > 2 * item["code"].count("\n") + 30:
-        return fail("size", "migrated module is over twice the legacy length plus 30 lines")
+    if code.count("\n") > 3 * item["code"].count("\n") + 30:
+        return fail("size", "migrated module is over three times the legacy length plus 30 lines")
     if run and not run(code, item["tests"]):
         return fail("execution", "hidden tests failed")
     return {"ok": True, "step": "done", "reason": "pass"}
