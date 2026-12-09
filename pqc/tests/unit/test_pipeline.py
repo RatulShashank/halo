@@ -51,7 +51,7 @@ def test_legacy_then_teach_then_build(tmp_path):
         return {p: "FAILS" not in p[0] for p in pairs}
 
     replies = [block(LEGACY), block(GOLD), block("# TODO\n" + LEGACY), block(LEGACY + "# FAILS\n"), "nothing"]
-    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5,
+    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5, modules=None,
                               out=tmp_path / "legacy.jsonl")
     tally = pipeline.make_legacy(args, Fake(replies), run=run)
     kept = pipeline.read_rows([args.out])
@@ -129,3 +129,58 @@ def test_role_hint_names_roles_only_for_modules_to_migrate():
 ])
 def test_logged_secret(line, found):
     assert pipeline.static_check.logged_secret(line) == found
+
+
+def test_module_counts_follow_the_role_shares():
+    found = pipeline.families("train")
+    counts = pipeline.modules_per_family(found, argparse.Namespace(per_family=None, modules=1000))
+    expected = collections.Counter()
+    for name, n in counts.items():
+        expected[found[name][0]["role"]] += n * pipeline.KEPT_SHARE
+    for role, share in pipeline.RATIOS.items():
+        assert 1000 * share <= expected[role] < 1000 * share + len(counts)  # rounding up only
+    assert set(pipeline.modules_per_family(found, argparse.Namespace(per_family=7, modules=None)).values()) == {7}
+
+
+def test_token_budget_stops_without_dollar_reports(monkeypatch):
+    monkeypatch.setattr(pipeline.check_access, "load_env", lambda: collections.defaultdict(str))
+    client = pipeline.Client("nebius", "m", max_mtokens=0.5)
+    client.tokens = 499_999
+    assert not client.over_budget()
+    client.tokens = 500_000
+    assert client.over_budget()
+
+
+def test_diffie_hellman_modules_carry_the_standard_group():
+    p = pipeline.modp_2048()
+    hexed = f"{p:X}"
+    assert p.bit_length() == 2048 and hexed.startswith("FFFFFFFFFFFFFFFFC90FDAA2") and hexed.endswith("FFFFFFFFFFFFFFFF")
+    assert pow(2, p - 1, p) == 1 and pow(2, (p - 1) // 2 - 1, (p - 1) // 2) == 1  # a safe prime
+    item = {"contract": ["agree()"], "decision": "migrate"}
+    code = "from cryptography.hazmat.primitives.asymmetric import dh\n\ndef agree():\n    return dh, int('{}', 16)\n"
+    assert pipeline.rejection(code.format(pipeline.GROUP_HEX), item) is None
+    assert pipeline.rejection(code.format("FF" * 256), item) == "Diffie-Hellman without the standard group"
+
+
+@pytest.mark.parametrize("code, fixed", [
+    ("def f(k, m):\n    return AESGCM(k).encrypt(bytes(12), m, None)", True),
+    ("NONCE = b'0' * 12\ndef f(k, m):\n    box = ChaCha20Poly1305(k)\n    return box.encrypt(NONCE, m, None)", True),
+    ("def f(k, m):\n    nonce = os.urandom(12)\n    return nonce + AESGCM(k).encrypt(nonce, m, None)", False),
+    ("def f(pub, m):\n    return SUITE.encrypt(m, pub, info=b'v2')", False),
+])
+def test_fixed_nonce(code, fixed):
+    assert pipeline.static_check.fixed_nonce(code) is fixed
+
+
+def test_unsafe_ignores_what_the_input_already_did():
+    answer = "```python\ndef check(a, b):\n    assert a == b\n```"
+    assert pipeline.unsafe(answer, {"code": "def check(a, b):\n    return a == b\n"}) == "check made with assert"
+    assert pipeline.unsafe(answer, {"code": "def check(a, b):\n    assert a == b\n"}) is None
+    assert pipeline.unsafe("```python\ndef _self_test():\n    assert True\n```", {"code": ""}) is None
+
+
+def test_no_family_has_its_own_reference_module_rejected():
+    """Whatever shape a contract takes (functions or a class), the module it was written from must pass."""
+    for items in pipeline.families("train").values():
+        for item in items:
+            assert pipeline.rejection(item["code"], item) in (None, "Diffie-Hellman without the standard group"), item["id"]

@@ -34,8 +34,8 @@ def load_items(data=None):
     return {i["id"]: i for i in items}
 
 
-def build_requests(items, seeds, effort):
-    system = run_eval.system_prompt([])
+def build_requests(items, seeds, effort, context=()):
+    system = run_eval.system_prompt(context)
     jobs = [(i, s) for i in items.values() for s in seeds]
     requests = [{"messages": [{"role": "system", "content": system},
                               {"role": "user", "content": run_eval.user_prompt(i)}],

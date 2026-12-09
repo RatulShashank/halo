@@ -21,6 +21,7 @@ import ast
 import collections
 import concurrent.futures
 import json
+import math
 import pathlib
 import random
 import re
@@ -45,7 +46,29 @@ KEY_TRANSPORT = ["RSA-2048 OAEP wrapping an AES-GCM key", "RSA-3072 PKCS1v15 wra
                  "ephemeral ECDH on P-256, HKDF and AES-GCM", "ephemeral ECDH on secp256k1, HKDF and AES-GCM"]
 SIGNATURE = ["RSA-2048 PSS", "RSA-3072 PKCS1v15 with SHA-256", "ECDSA on P-256", "ECDSA on P-384",
              "ECDSA on secp256k1", "Ed25519", "Ed448", "DSA-2048"]
-KEY_AGREEMENT = ["X25519", "X448", "ECDH on P-256", "ECDH on P-384", "ECDH on P-521"]
+GROUP_SLOT = "MODP_2048_PRIME_HEX"  # models mistype the prime, so they write this and it is filled in
+
+
+def modp_2048():
+    """The 2048-bit MODP prime of RFC 3526 (group 14), from its defining formula: 2^2048 - 2^1984 - 1 +
+    2^64 * (floor(2^1918 pi) + 124476)."""
+    def arctan_inverse(x, one):
+        term = total = one // x
+        n, sign = 1, 1
+        while term:
+            term //= x * x
+            n, sign = n + 2, -sign
+            total += sign * (term // n)
+        return total
+
+    one = 1 << (1918 + 64)  # guard bits for the truncated series
+    pi = 16 * arctan_inverse(5, one) - 4 * arctan_inverse(239, one)
+    return 2**2048 - 2**1984 - 1 + 2**64 * ((pi >> 64) + 124476)
+
+
+GROUP_HEX = f"{modp_2048():X}"
+KEY_AGREEMENT = ["X25519", "X448", "ECDH on P-256", "ECDH on P-384", "ECDH on P-521",
+                 "classic Diffie-Hellman (the dh module) with the fixed 2048-bit MODP group of RFC 3526"]
 STYLES = {
     "layout": ["plain functions", "a class that the required functions use"],
     "type hints": ["with type hints", "without type hints"],
@@ -58,6 +81,7 @@ STYLES = {
 }
 RATIOS = {"key_transport": 0.25, "signature": 0.25, "key_agreement": 0.15, "mixed": 0.10, "no_change": 0.25}
 BATCH = 40
+KEPT_SHARE = 0.7  # generated modules that pass and survive dedup; the pilot kept 158 of 210 before dedup
 
 
 def read_rows(paths):
@@ -111,6 +135,9 @@ def legacy_prompt(refs, rng):
     prompt += ("\nHere is one existing implementation. Behave the same way (same errors, same return values), "
                "but write it differently: your own structure and names.\n"
                f"```python\n{ref['code']}```")
+    if "Diffie-Hellman" in algorithm:
+        prompt += (f'\nDo not type the prime. Write exactly int("{GROUP_SLOT}", 16) for it, with generator 2; the '
+                   "digits are filled in afterwards. Do not generate parameters.")
     if ref["legacy_data"]:
         prompt += ("\nData written by the existing implementation must stay readable: keep its algorithms and "
                    "its byte format exactly, whatever the algorithm line above says.")
@@ -118,7 +145,7 @@ def legacy_prompt(refs, rng):
 
 
 def defined_names(code):
-    return {n.name for n in ast.parse(code).body if isinstance(n, ast.FunctionDef)}
+    return {n.name for n in ast.parse(code).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
 
 
 def rejection(code, item):
@@ -135,14 +162,16 @@ def rejection(code, item):
         return "hints at the answer"
     if bool(vulnerable) == (item["decision"] == "no_change"):
         return "wrong kind of cryptography"
+    if "dh" in vulnerable and GROUP_HEX not in code:
+        return "Diffie-Hellman without the standard group"
     return None
 
 
 class Client:
-    def __init__(self, provider, model, max_usd=None):
+    def __init__(self, provider, model, max_usd=None, max_mtokens=None):
         self.base, name = PROVIDERS[provider]
         self.key = check_access.load_env()[name]
-        self.model, self.max_usd = model, max_usd
+        self.model, self.max_usd, self.max_mtokens = model, max_usd, max_mtokens
         self.cost, self.tokens = 0.0, 0
 
     def ask(self, messages, temperature, seed):
@@ -169,7 +198,9 @@ class Client:
         return None
 
     def over_budget(self):
-        return self.max_usd is not None and self.cost >= self.max_usd
+        """Dollars only where the provider reports them (OpenRouter); tokens work everywhere."""
+        return ((self.max_usd is not None and self.cost >= self.max_usd)
+                or (self.max_mtokens is not None and self.tokens >= self.max_mtokens * 1e6))
 
     def spent(self):
         return f"{self.tokens} tokens, ${self.cost:.4f} reported (Nebius reports tokens only)"
@@ -184,7 +215,7 @@ def batches(jobs, client, work):
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for start in range(0, len(jobs), BATCH):
             if client.over_budget():
-                print(f"stopped at the budget of ${client.max_usd}")
+                print(f"stopped at the budget: {client.spent()}")
                 return
             chunk = jobs[start:start + BATCH]
             yield list(zip(chunk, pool.map(work, chunk)))
@@ -202,6 +233,17 @@ def distinct_by_family(items):
     return report
 
 
+def modules_per_family(found, args):
+    """Modules to ask for in each family. With a total, each role gets its share of the balanced dataset, so a role
+    with few families is not what limits it. Counted over all families, so both shards agree."""
+    if args.per_family:
+        return dict.fromkeys(found, args.per_family)
+    roles = {name: items[0]["role"] for name, items in found.items()}
+    families_of = collections.Counter(roles.values())
+    return {name: math.ceil(args.modules * RATIOS[role] / (families_of[role] * KEPT_SHARE))
+            for name, role in roles.items()}
+
+
 def make_legacy(args, client, run=sandbox):
     found = families(args.split)
     index, count = map(int, args.shard.split("/"))
@@ -209,8 +251,9 @@ def make_legacy(args, client, run=sandbox):
     if args.families:
         names = [n for n in names if n in args.families]
     tag = re.sub(r"\W+", "", args.model.split("/")[-1]).lower()
+    counts = modules_per_family(found, args)
     done = {row["id"] for row in read_rows([args.out])}
-    jobs = [(n, k) for n in names for k in range(args.per_family) if f"{n}-{tag}-{k:03d}" not in done]
+    jobs = [(n, k) for n in names for k in range(counts[n]) if f"{n}-{tag}-{k:03d}" not in done]
 
     def write_one(job):
         name, k = job
@@ -227,6 +270,7 @@ def make_legacy(args, client, run=sandbox):
             if len(codes) != 1:
                 tally["no single code block"] += 1
                 continue
+            codes[0] = codes[0].replace(GROUP_SLOT, GROUP_HEX)
             if reason := rejection(codes[0], ref):
                 tally[reason.split(" [")[0]] += 1
                 continue
@@ -263,10 +307,20 @@ def role_hint(item):
             "Use only them for vulnerable findings, and do not mention that you were told.")
 
 
-def leaked_secret(answer):
-    """The secret an otherwise valid answer's code writes to a log, or None."""
+def unsafe(answer, item):
+    """Why an answer that passes the tests is still not one to learn from, or None. A flaw the input already had
+    is not counted: the task is to change the public-key code."""
     codes = [b for lang, b in grade.FENCE.findall(answer) if lang == "python"]
-    return static_check.logged_secret(codes[-1]) if codes else None
+    if not codes:
+        return None
+    code = codes[-1]
+    if name := static_check.logged_secret(code):
+        return f"logs {name}"
+    if static_check.fixed_nonce(code) and not static_check.fixed_nonce(item["code"]):
+        return "fixed nonce"
+    if static_check.asserts_in_functions(code) > static_check.asserts_in_functions(item["code"]):
+        return "check made with assert"
+    return None
 
 
 def make_answers(args, client, run=sandbox):
@@ -297,8 +351,8 @@ def make_answers(args, client, run=sandbox):
                 continue  # the sandbox failed, not the answer: leave it for a rerun
             if pair and verdicts[pair] is False:
                 row.update(ok=False, step="execution", reason="hidden tests failed")
-            if row["ok"] and (name := leaked_secret(row["answer"])):
-                row.update(ok=False, step="security", reason=f"logs {name}")
+            if row["ok"] and (reason := unsafe(row["answer"], items[row["id"]])):
+                row.update(ok=False, step="security", reason=reason)
             tally["verified" if row["ok"] else f"rejected at {row['step']}"] += 1
             rows.append(row)
         append_rows(args.out, rows)
@@ -361,13 +415,30 @@ def chat(item, answer=None):
     return messages + ([{"role": "assistant", "content": answer}] if answer is not None else [])
 
 
+ITEM_COLUMNS = ("id", "family", "role", "roles", "decision", "legacy_data", "contract", "code", "tests")
+
+
+def exam(args):
+    """The frozen exam: the hand-written eval modules, then generated ones that are not near-copies of them."""
+    written = [item for name, items in sorted(families("eval").items()) for item in items]
+    generated = drop_near_copies(read_rows(args.eval_legacy), 0.8, against=[i["code"] for i in written])
+    rows = [{k: item[k] for k in ITEM_COLUMNS} for item in written + generated]
+    out = pathlib.Path(args.out)
+    out.unlink(missing_ok=True)
+    append_rows(out, rows)
+    report = {"items": len(rows), "hand-written": len(written), "generated": len(generated),
+              "by role": dict(collections.Counter(r["role"] for r in rows))}
+    print(json.dumps(report, indent=1))
+    return report
+
+
 def build(args):
     rng = random.Random(0)
     items = {row["id"]: row for row in read_rows(args.legacy)}
     answers = collections.defaultdict(list)
     for row in read_rows(args.answers):
         if row["id"] in items:
-            if row["ok"] and leaked_secret(row["answer"]):  # answers saved before this check existed
+            if row["ok"] and unsafe(row["answer"], items[row["id"]]):  # answers saved before this check existed
                 row = {**row, "ok": False}
             answers[row["id"]].append(row)
 
@@ -399,10 +470,9 @@ def build(args):
     rng.shuffle(train)
 
     out = pathlib.Path(args.out)
-    columns = ("id", "family", "role", "roles", "decision", "legacy_data", "contract", "code", "tests")
     for name, rows in (("train", train), ("train_meta", meta), ("dpo", dpo),
-                       ("eval", [{k: i[k] for k in columns} for i in eval_items]),
-                       ("seen", [{k: i[k] for k in columns} for i in seen])):
+                       ("eval", [{k: i[k] for k in ITEM_COLUMNS} for i in eval_items]),
+                       ("seen", [{k: i[k] for k in ITEM_COLUMNS} for i in seen])):
         (out / f"{name}.jsonl").unlink(missing_ok=True)
         append_rows(out / f"{name}.jsonl", rows)
     report = {"modules with a verified answer": len(solved), "after dedup": len(unique),
@@ -423,9 +493,12 @@ def main():
         p.add_argument("--model", required=True, help="an open-weights model")
         p.add_argument("--out", required=True)
         p.add_argument("--max-usd", type=float, help="stop once OpenRouter reports this much")
+        p.add_argument("--max-mtokens", type=float, help="stop after this many million tokens (any provider)")
     p = commands.choices["legacy"]
     p.add_argument("--split", choices=["train", "eval"], required=True)
-    p.add_argument("--per-family", type=int, required=True)
+    size = p.add_mutually_exclusive_group(required=True)
+    size.add_argument("--per-family", type=int, help="the same number of modules in every family")
+    size.add_argument("--modules", type=int, help="balanced modules wanted in all, over every shard")
     p.add_argument("--shard", default="1/1", help="your part of the families, e.g. 2/2")
     p.add_argument("--families", nargs="+")
     p = commands.choices["teach"]
@@ -438,11 +511,16 @@ def main():
     p.add_argument("--general", help="jsonl of general chat rows (datagen/mix_ultrachat.py)")
     p.add_argument("--seen", type=int, default=60, help="training-family modules held back for scoring")
     p.add_argument("--out", required=True)
+    p = commands.add_parser("exam")
+    p.add_argument("--eval-legacy", nargs="+", required=True)
+    p.add_argument("--out", required=True)
     args = parser.parse_args()
-    if args.command == "build":
+    if args.command == "exam":
+        exam(args)
+    elif args.command == "build":
         build(args)
     else:
-        client = Client(args.provider, args.model, args.max_usd)
+        client = Client(args.provider, args.model, args.max_usd, args.max_mtokens)
         (make_legacy if args.command == "legacy" else make_answers)(args, client)
 
 

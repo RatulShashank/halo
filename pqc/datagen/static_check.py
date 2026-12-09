@@ -1,6 +1,7 @@
 """Static check of a migrated module. Needs only the standard library."""
 
 import ast
+import collections
 import json
 import pathlib
 import re
@@ -112,6 +113,54 @@ def check(code, role, input_code=None, allow_classical=False):
     if not ROLE_REQUIRES[role] & modules:
         return {"ok": False, "reason": f"role {role} needs one of {sorted(ROLE_REQUIRES[role])}"}
     return {"ok": True, "reason": "pass"}
+
+
+AEADS = {"AESGCM", "AESCCM", "AESOCB3", "AESGCMSIV", "ChaCha20Poly1305"}
+
+
+def _is_constant(node, constants):
+    if isinstance(node, ast.Constant):
+        return isinstance(node.value, (bytes, int))
+    if isinstance(node, ast.Name):
+        return node.id in constants
+    if isinstance(node, ast.BinOp):
+        return _is_constant(node.left, constants) and _is_constant(node.right, constants)
+    if isinstance(node, ast.Call) and (_dotted(node.func) or [""])[-1] == "bytes":
+        return all(_is_constant(a, constants) for a in node.args)
+    return False
+
+
+def _called(node):
+    return (_dotted(node.func) or [""])[-1] if isinstance(node, ast.Call) else ""
+
+
+def fixed_nonce(code):
+    """True if an AEAD encrypts with a nonce written into the module, so every message under a key shares it."""
+    tree = ast.parse(code)
+    assigned = collections.defaultdict(list)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    assigned[target.id].append(node.value)
+    constants = {name for name, values in assigned.items() if all(_is_constant(v, set()) for v in values)}
+    ciphers = {name for name, values in assigned.items() if any(_called(v) in AEADS for v in values)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "encrypt":
+            owner = node.func.value
+            aead = _called(owner) in AEADS or (isinstance(owner, ast.Name) and owner.id in ciphers)
+            if aead and node.args and _is_constant(node.args[0], constants):
+                return True
+    return False
+
+
+def asserts_in_functions(code):
+    """Assert statements in working functions. `python -O` removes them, so a check made with one disappears."""
+    found = 0
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node, ast.FunctionDef) and not re.search(r"test|demo|^_?main$", node.name):
+            found += sum(isinstance(inner, ast.Assert) for inner in ast.walk(node))
+    return found
 
 
 def vulnerable_modules(code):

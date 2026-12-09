@@ -49,3 +49,17 @@ def test_generation_module_imports_when_copied_alone():
     # the Modal image holds only this file, near the filesystem root
     source = pathlib.Path(generate.__file__).read_text(encoding="utf-8")
     exec(compile(source, "generate.py", "exec"), {"__file__": str(pathlib.Path("/generate.py"))})
+
+
+def test_a_batch_that_does_not_fit_is_halved_and_nothing_is_skipped():
+    import generate
+
+    done = []
+
+    def run(batch, start):
+        if len(batch) > 3:
+            raise MemoryError
+        done.extend(batch)
+
+    generate.in_batches(list(range(20)), 8, run, MemoryError)
+    assert done == list(range(20))

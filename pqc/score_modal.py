@@ -28,7 +28,7 @@ image = (
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
-@app.function(image=image, gpu="H100", timeout=40 * 60, retries=0, volumes={VOLUME: volume},
+@app.function(image=image, gpu="H100", timeout=3 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
 def generate_remote(model_path, template, requests, batch_size):
     sys.path.insert(0, "/root")
@@ -50,11 +50,12 @@ def main():
     parser.add_argument("--effort", default="low", help="untrained model only")
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt (baselines)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
     items = score.load_items(args.data)
-    jobs, requests = score.build_requests(items, args.seeds, args.effort)
+    jobs, requests = score.build_requests(items, args.seeds, args.effort, args.context)
     template = generate.TEMPLATE.read_text(encoding="utf-8") if args.checkpoint else None
     model = args.checkpoint or generate.BASE
     with modal.enable_output(), app.run():
