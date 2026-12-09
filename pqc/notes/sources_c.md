@@ -73,7 +73,7 @@ Possible additions to the rules:
 
 ## Small run (shard 2/2)
 Run on 2026-12-08 from `work` at d5771ae, `openai/gpt-oss-120b` on Nebius, commands and caps as in TEAM_TASKS.md
-("Small run"). The full run has not started.
+("Small run").
 
 | Step | Result | Guide |
 |---|---|---|
@@ -86,11 +86,39 @@ Rejections:
   from Nebius were printed during the run.
 - `teach`: rejected at execution 19, at security 5, at static 3, at parse 3.
 
-Tokens, as printed: `legacy` 228,452 (cap 1 million), `teach` 750,769 (cap 3 million), 979,221 together. Nebius reports
-tokens only; the dollar amount is not yet read from the billing page.
+Tokens, as printed: `legacy` 228,452 (cap 1 million), `teach` 750,769 (cap 3 million), 979,221 together. Dollars: see
+"Full run"; the billing page gives one total for both runs.
 
 Distinct modules by family: no scenario is marked `!`. `kt_b_handover` kept 0 of 5 and is missing from the list.
 `sig_c_doping_control` kept 1. Kept per family: hf_wire_format 5, hl_service_module 5, ka_chat_session 2,
 ka_sensor_link 3, kt_b_handover 0, kt_ballot_box 2, kt_config_secrets 2, kt_patient_records 2, mx_backup_agent 4,
 nc_api_keys 4, nc_c_canary_tokens 2, nc_db_field 4, nc_login_codes 3, nc_session_cookie 2, sig_api_requests 4,
 sig_b_payments 3, sig_c_doping_control 1, sig_c_mdl 2, sig_firmware_manifest 2, sig_license_keys 4.
+
+## Full run (shard 2/2)
+Run on 2026-12-09 from `work` at d5771ae, `openai/gpt-oss-120b` on Nebius, commands as in TEAM_TASKS.md ("Full run")
+with one change: `--modules 1500` instead of 1200. Caps: `legacy` 4 million, `teach` 18
+million. The small run's output counts towards it. Each command ran once and stopped by itself, not at its cap.
+
+| Step | This run | With the small run |
+|---|---|---|
+| `legacy` | 629 modules kept, 347 rejected | 685 modules |
+| `teach`, 3 samples per new module | 1,563 of 1,887 answers verified (83%) | 1,701 of 2,055 verified (83%); 651 modules with a verified answer |
+
+Rejections:
+
+- `legacy`: tests failed 263, missing 51, does not parse 21, wrong kind of cryptography 10, no single code block 2.
+- `teach`: rejected at execution 143, at static 76, at parse 59, at security 24, at size 19, at label 3.
+
+Tokens, as printed: `legacy` 2,294,908, `teach` 8,592,306, 10,887,214 together; 11,866,435 with the small run.
+
+Dollars, from the Nebius billing page (both runs): $4.31 before VAT, $5.09 with VAT. Usage there: 4.53 million
+cached input tokens ($0.45), 1.21 million input ($0.18), 6.13 million output ($3.68), 11.87 million together.
+
+Modules by family (no scenario is marked `!`): hf_wire_format 32, hl_service_module 36, ka_chat_session 59,
+ka_sensor_link 70, kt_b_handover 0, kt_ballot_box 40, kt_config_secrets 31, kt_patient_records 35, mx_backup_agent 57,
+nc_api_keys 47, nc_c_canary_tokens 16, nc_db_field 53, nc_login_codes 28, nc_session_cookie 43, sig_api_requests 33,
+sig_b_payments 29, sig_c_doping_control 3, sig_c_mdl 10, sig_firmware_manifest 31, sig_license_keys 32.
+
+For the lead: `kt_b_handover` again kept no module, and `sig_c_doping_control` and `sig_c_mdl` kept few. The files
+are not yet uploaded: the dataset `pqc-migration-model/pqc-migration-data` did not exist when last checked.
