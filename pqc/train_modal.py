@@ -30,13 +30,15 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 secrets = [modal.Secret.from_name("huggingface-secret")]
 
 
-def write_config(text, data_name, run_name, max_steps):
+def write_config(text, data_name, run_name, max_steps, epochs=0):
     """The committed config with this run's data file, output folder and length."""
     import yaml
 
     config = yaml.safe_load(text)
     config["dataset"] = [f"{VOLUME}/data/{data_name}"]
     config["output_dir"] = f"{VOLUME}/checkpoints/{run_name}"
+    if epochs:
+        config["num_train_epochs"] = epochs
     if max_steps:
         config |= {"max_steps": max_steps, "eval_strategy": "no", "warmup_steps": 2}
     path = pathlib.Path("/tmp/pqc-sft.yaml")
@@ -76,12 +78,12 @@ def check_remote(config_text, data_name):
 
 
 @app.function(image=image, gpu="H100:8", timeout=45 * 60, retries=0, volumes={VOLUME: volume}, secrets=secrets)
-def train_remote(config_text, data_name, run_name, max_steps):
+def train_remote(config_text, data_name, run_name, max_steps, epochs=0):
     """The timeout caps one job at about $24."""
     import subprocess
 
     volume.reload()
-    path, _ = write_config(config_text, data_name, run_name, max_steps)
+    path, _ = write_config(config_text, data_name, run_name, max_steps, epochs)
     command = ["torchrun", "--nproc_per_node=8", "scripts/training/sft.py", str(path),
                "--attn_implementation=flash_attention_3"]
     code = subprocess.run(command, cwd="/workspace").returncode
@@ -102,7 +104,7 @@ def check(data: str):
 
 
 @app.local_entrypoint()
-def train(data: str, run_name: str = "pqc-gptoss-20b-lora", max_steps: int = 0):
-    if code := train_remote.remote(CONFIG.read_text(encoding="utf-8"), upload(data), run_name, max_steps):
+def train(data: str, run_name: str = "pqc-gptoss-20b-lora", max_steps: int = 0, epochs: float = 0):
+    if code := train_remote.remote(CONFIG.read_text(encoding="utf-8"), upload(data), run_name, max_steps, epochs):
         raise SystemExit(code)
     print(f"done: volume halo-runs, checkpoints/{run_name}")

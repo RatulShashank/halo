@@ -401,6 +401,27 @@ families. `kt_escrow_service` 0 of 13, `kt_a_dispatch_round` 1 of 11, `kt_legal_
 A's signature families are well below ours (`sig_a_banking_ledger` 4 of 11, `sig_a_voice_preset_rollout_a` 4 of 8),
 which is the independent check working. A's side saw our training data when writing; see the disclosure item.
 
+## Training run 3: three epochs (2026-12-09)
+
+Only change from run 2: `num_train_epochs` 3 instead of 2 (same 2,201 rows, same settings; `--epochs` option in
+`train_modal.py`). 138 steps, 349 s, training about $5; held-out loss 0.2123, 0.1984, 0.1976 (run 2: 0.2146, 0.2040).
+Checkpoint `pqc-gptoss-20b-full3-3ep/checkpoint-138`. Scored once on the 222-item exam (`results/full3_exam222.json`).
+
+| | Run 2 (2 epochs) | Run 3 (3 epochs) |
+|---|---|---|
+| All 222 | 67.1% (149) | **68.9%** (153) |
+| Our 10 families | 70.8% | 72.3% |
+| A's 9 families | 62.0% | 64.1% |
+| Key transport | 26.2% (16 of 61) | **39.3%** (24 of 61) |
+| Key agreement | 73.1% | **88.5%** (23 of 26) |
+| Mixed | 87.5% (21 of 24) | **62.5%** (15 of 24) |
+| Signature | 71.4% | 68.3% |
+| No change | 100% | 100% |
+
+Against run 2, 23 items went from failing to passing and 19 the other way: a net gain of 4 items on 222, which is within
+the noise of one attempt. The key-transport gain (+8) and the mixed loss (-6) are the sizeable moves. Static failures
+fell from 7 to 4.
+
 ## Other models, untrained (2026-12-09)
 
 Does another model make a better base than gpt-oss-20b? Each model was scored untrained through OpenRouter, effort
