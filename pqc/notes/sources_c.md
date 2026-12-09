@@ -120,5 +120,35 @@ ka_sensor_link 70, kt_b_handover 0, kt_ballot_box 40, kt_config_secrets 31, kt_p
 nc_api_keys 47, nc_c_canary_tokens 16, nc_db_field 53, nc_login_codes 28, nc_session_cookie 43, sig_api_requests 33,
 sig_b_payments 29, sig_c_doping_control 3, sig_c_mdl 10, sig_firmware_manifest 31, sig_license_keys 32.
 
-For the lead: `kt_b_handover` again kept no module, and `sig_c_doping_control` and `sig_c_mdl` kept few. The files
-are not yet uploaded: the dataset `pqc-migration-model/pqc-migration-data` did not exist when last checked.
+`kt_b_handover` kept no module, and `sig_c_doping_control` and `sig_c_mdl` kept few; see "Gap-fill run".
+
+## Gap-fill run (shard 2/2)
+Run on 2026-12-09 from `work` at bcf85a7 (with the class-module fix), `openai/gpt-oss-120b` on Nebius, only for the
+three scenarios that kept almost nothing, appending to the same files:
+
+- `legacy --modules 1500 --shard 2/2 --families kt_b_handover sig_c_doping_control sig_c_mdl --max-mtokens 2`
+- `teach --samples 3 --max-mtokens 4` on the same legacy and answers files
+
+Each command ran once and stopped by itself, not at its cap.
+
+| Scenario | Modules before | Modules after | New answers verified | New modules with a verified answer |
+|---|---|---|---|---|
+| `kt_b_handover` | 0 | 31 | 19 of 93 | 15 |
+| `sig_c_doping_control` | 3 | 5 | 0 of 6 | 0 |
+| `sig_c_mdl` | 10 | 16 | 2 of 18 | 1 |
+| Together | 13 | 52 | 21 of 117 (18%) | 16 |
+
+Rejections:
+
+- `legacy`: 39 kept; tests failed 72, wrong kind of cryptography 5, does not parse 2, hints at the answer 1.
+- `teach`: rejected at execution 76 (hidden tests failed in 76), at parse 8, at static 7, at label 5. Other reasons
+  in `kt_b_handover`: a key_agreement finding (5), a made-up module `cryptography.hazmat.primitives.hpke.serialization`
+  (3).
+
+Tokens, as printed: `legacy` 328,249, `teach` 664,450, 992,699 together; 12,859,134 for all C runs.
+
+Totals after the gap-fill: `legacy.jsonl` 724 modules, `answers.jsonl` 2,172 answers, 1,722 verified, 667 modules
+with a verified answer. Both files are uploaded to `pqc-migration-model/pqc-migration-data` under `c/`.
+
+For the lead: the teach yield here (18%) is under the guide's 3 in 10. `sig_c_doping_control` still has no verified
+answer and `sig_c_mdl` has one module; most failures are hidden tests.
