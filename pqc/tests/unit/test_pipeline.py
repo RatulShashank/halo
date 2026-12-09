@@ -160,3 +160,27 @@ def test_diffie_hellman_modules_carry_the_standard_group():
     code = "from cryptography.hazmat.primitives.asymmetric import dh\n\ndef agree():\n    return dh, int('{}', 16)\n"
     assert pipeline.rejection(code.format(pipeline.GROUP_HEX), item) is None
     assert pipeline.rejection(code.format("FF" * 256), item) == "Diffie-Hellman without the standard group"
+
+
+@pytest.mark.parametrize("code, fixed", [
+    ("def f(k, m):\n    return AESGCM(k).encrypt(bytes(12), m, None)", True),
+    ("NONCE = b'0' * 12\ndef f(k, m):\n    box = ChaCha20Poly1305(k)\n    return box.encrypt(NONCE, m, None)", True),
+    ("def f(k, m):\n    nonce = os.urandom(12)\n    return nonce + AESGCM(k).encrypt(nonce, m, None)", False),
+    ("def f(pub, m):\n    return SUITE.encrypt(m, pub, info=b'v2')", False),
+])
+def test_fixed_nonce(code, fixed):
+    assert pipeline.static_check.fixed_nonce(code) is fixed
+
+
+def test_unsafe_ignores_what_the_input_already_did():
+    answer = "```python\ndef check(a, b):\n    assert a == b\n```"
+    assert pipeline.unsafe(answer, {"code": "def check(a, b):\n    return a == b\n"}) == "check made with assert"
+    assert pipeline.unsafe(answer, {"code": "def check(a, b):\n    assert a == b\n"}) is None
+    assert pipeline.unsafe("```python\ndef _self_test():\n    assert True\n```", {"code": ""}) is None
+
+
+def test_no_family_has_its_own_reference_module_rejected():
+    """Whatever shape a contract takes (functions or a class), the module it was written from must pass."""
+    for items in pipeline.families("train").values():
+        for item in items:
+            assert pipeline.rejection(item["code"], item) in (None, "Diffie-Hellman without the standard group"), item["id"]

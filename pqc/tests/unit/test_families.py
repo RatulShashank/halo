@@ -1,6 +1,7 @@
 """Every family: tests pass on legacy and gold, the checker agrees with the label, and the split holds."""
 
 import collections
+import json
 import pathlib
 import re
 import sys
@@ -104,3 +105,11 @@ def test_the_checker_reports_weak_tests():
     weak = {**ITEMS["sig_license_keys-1"], "tests": "def test_nothing(): pass"}
     found = list(check_family.weak_tests(ROOT, weak, gold_code(weak)))
     assert len(found) == 2 and all(f.startswith("weak tests") for f in found)
+
+
+def test_the_frozen_exam_holds_only_eval_families():
+    path = ROOT / "exam.jsonl"
+    items = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len({i["id"] for i in items}) == len(items)
+    assert {i["family"] for i in items} == {s["id"] for s in SPECS if s["split"] == "eval"}
+    assert min(collections.Counter(i["role"] for i in items).values()) >= 40

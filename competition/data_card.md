@@ -19,4 +19,8 @@ the migrated module passes the scenario's behaviour tests.
 | eval | Modules from scenarios never trained on | [ ] |
 | seen | Held-back modules from training scenarios | [ ] |
 
-Duplicates and near-copies of exam modules are removed. All keys in the data are throwaway test keys.
+The `eval` file here and the exam in the code repository (`pqc/exam.jsonl`, 315 modules) come from scenarios that
+no training row uses.
+
+Duplicates and near-copies of exam modules are removed. Answers whose code logs a secret, uses a fixed nonce or checks
+with `assert` are removed. Diffie-Hellman modules use the RFC 3526 2048-bit group. All keys in the data are throwaway test keys.

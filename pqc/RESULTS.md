@@ -257,6 +257,42 @@ hex. Data generation and the dataset build now reject an answer whose code passe
 logger, and the teacher is told not to. The check goes by variable names, so it is not exhaustive. Exam grading is
 unchanged. The 20-step trial model was trained on pilot rows that included such answers; it is not used further.
 
+## Data generation: small and full runs (2026-12-09)
+
+`openai/gpt-oss-120b` on Nebius, from `work` at d5771ae9. Numbers are the teammates' own, from their notes files.
+
+| | Modules kept | Answers verified | Cost |
+|---|---|---|---|
+| B, small run (shard 1/2, 105 asked) | 74 (70%) | 160 of 222 (72%) | tokens only: 1.35M |
+| C, small run (shard 2/2, 100 asked) | 56 (56%) | 138 of 168 (82%) | |
+| C, full run (`--modules 1500`) | 685 in all | 1,701 of 2,055 (83%); 651 modules solved | $5.09 with VAT, 11.9M tokens |
+
+`kt_b_handover` kept nothing: the pipeline accepted only top-level functions, so a contract naming a class was always
+rejected. Fixed afterwards; the scenario needs a rerun.
+
+B's reference check: the card says decapsulate never raises, but it raises ValueError on a wrong-length ciphertext; the
+card omits the 255-byte limit on an ML-DSA context. C's rules check against FIPS 203 and 204: no mismatch.
+
+## Untrained baselines on the exam families (2026-12-08)
+
+`openai/gpt-oss-20b` on OpenRouter, native template, 30 items from the 10 eval families, three seeds (90 answers per
+row), code run in the Modal sandbox. Files: `results/exam_gpt-oss-20b_{plain,card,card_rules}.json`.
+
+| System prompt | Effort | Pass rate | signature | mixed | key_agreement | key_transport | no_change | Unscored |
+|---|---|---|---|---|---|---|---|---|
+| Student prompt | low | 14.4% | 0.0% | 0.0% | 0.0% | 0.0% | 72.2% | 0 |
+| Student prompt | medium | 5.6% | 0.0% | 0.0% | 0.0% | 0.0% | 27.8% | 0 |
+| + API card | low | 41.1% | 100.0% | 0.0% | 27.8% | 7.4% | 66.7% | 0 |
+| + API card | medium | 54.4% | 94.4% | 77.8% | 55.6% | 29.6% | 38.9% | 0 |
+| + API card and rules | low | 33.3% | 77.8% | 0.0% | 0.0% | 0.0% | 88.9% | 0 |
+| + API card and rules | medium | 56.7% | 94.4% | 55.6% | 22.2% | 25.9% | 100.0% | 0 |
+
+The bar for the fine-tuned model is the best untrained row: **56.7%** (+ API card and rules, medium). Seeds of one
+item are not independent, so 30 items give a wide margin. These are OpenRouter providers with the native template;
+the trained model is scored on our own GPU with the training template, so compare with care.
+
+Cost: OpenRouter $0.149; Modal sandbox small.
+
 ## P3 onwards
 
 Not started.

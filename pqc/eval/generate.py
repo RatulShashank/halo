@@ -21,6 +21,26 @@ def parse_reply(text, trained):
     return text, finish
 
 
+def in_batches(order, size, run, out_of_memory, release=lambda: None):
+    """Calls run(batch, start) over `order`. A batch that does not fit is halved and retried, and later batches stay
+    that size."""
+    start = 0
+    while start < len(order):
+        batch = order[start:start + size]
+        try:
+            run(batch, start)
+        except out_of_memory:
+            if size == 1:
+                raise
+            size //= 2
+            print(f"out of memory: batch size is now {size}", flush=True)
+        else:
+            start += len(batch)
+            print(f"{start}/{len(order)}", flush=True)
+            continue
+        release()  # outside the handler, where the failed batch's tensors are no longer referenced
+
+
 def load(model_path, trained):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, Mxfp4Config
@@ -51,8 +71,8 @@ def generate(model_path, requests, template=None, batch_size=32):
     prompts = [prompt(r) for r in requests]
     order = sorted(range(len(requests)), key=lambda i: (requests[i]["seed"], len(prompts[i])))
     replies = [None] * len(requests)
-    for start in range(0, len(order), batch_size):
-        batch = order[start:start + batch_size]
+
+    def run(batch, start):
         torch.manual_seed(requests[batch[0]]["seed"] * 100_000 + start)
         inputs = tokenizer([prompts[i] for i in batch], return_tensors="pt", padding=True,
                            add_special_tokens=False).to("cuda")
@@ -62,5 +82,6 @@ def generate(model_path, requests, template=None, batch_size=32):
         for i, row in zip(batch, output[:, inputs["input_ids"].shape[1]:]):
             answer, finish = parse_reply(tokenizer.decode(row, skip_special_tokens=False), template is not None)
             replies[i] = {"answer": answer, "finish": finish}
-        print(f"{min(start + batch_size, len(order))}/{len(order)}", flush=True)
+
+    in_batches(order, batch_size, run, torch.cuda.OutOfMemoryError, torch.cuda.empty_cache)
     return replies

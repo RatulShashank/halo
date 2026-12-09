@@ -145,7 +145,7 @@ def legacy_prompt(refs, rng):
 
 
 def defined_names(code):
-    return {n.name for n in ast.parse(code).body if isinstance(n, ast.FunctionDef)}
+    return {n.name for n in ast.parse(code).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
 
 
 def rejection(code, item):
@@ -307,10 +307,20 @@ def role_hint(item):
             "Use only them for vulnerable findings, and do not mention that you were told.")
 
 
-def leaked_secret(answer):
-    """The secret an otherwise valid answer's code writes to a log, or None."""
+def unsafe(answer, item):
+    """Why an answer that passes the tests is still not one to learn from, or None. A flaw the input already had
+    is not counted: the task is to change the public-key code."""
     codes = [b for lang, b in grade.FENCE.findall(answer) if lang == "python"]
-    return static_check.logged_secret(codes[-1]) if codes else None
+    if not codes:
+        return None
+    code = codes[-1]
+    if name := static_check.logged_secret(code):
+        return f"logs {name}"
+    if static_check.fixed_nonce(code) and not static_check.fixed_nonce(item["code"]):
+        return "fixed nonce"
+    if static_check.asserts_in_functions(code) > static_check.asserts_in_functions(item["code"]):
+        return "check made with assert"
+    return None
 
 
 def make_answers(args, client, run=sandbox):
@@ -341,8 +351,8 @@ def make_answers(args, client, run=sandbox):
                 continue  # the sandbox failed, not the answer: leave it for a rerun
             if pair and verdicts[pair] is False:
                 row.update(ok=False, step="execution", reason="hidden tests failed")
-            if row["ok"] and (name := leaked_secret(row["answer"])):
-                row.update(ok=False, step="security", reason=f"logs {name}")
+            if row["ok"] and (reason := unsafe(row["answer"], items[row["id"]])):
+                row.update(ok=False, step="security", reason=reason)
             tally["verified" if row["ok"] else f"rejected at {row['step']}"] += 1
             rows.append(row)
         append_rows(args.out, rows)
@@ -405,13 +415,30 @@ def chat(item, answer=None):
     return messages + ([{"role": "assistant", "content": answer}] if answer is not None else [])
 
 
+ITEM_COLUMNS = ("id", "family", "role", "roles", "decision", "legacy_data", "contract", "code", "tests")
+
+
+def exam(args):
+    """The frozen exam: the hand-written eval modules, then generated ones that are not near-copies of them."""
+    written = [item for name, items in sorted(families("eval").items()) for item in items]
+    generated = drop_near_copies(read_rows(args.eval_legacy), 0.8, against=[i["code"] for i in written])
+    rows = [{k: item[k] for k in ITEM_COLUMNS} for item in written + generated]
+    out = pathlib.Path(args.out)
+    out.unlink(missing_ok=True)
+    append_rows(out, rows)
+    report = {"items": len(rows), "hand-written": len(written), "generated": len(generated),
+              "by role": dict(collections.Counter(r["role"] for r in rows))}
+    print(json.dumps(report, indent=1))
+    return report
+
+
 def build(args):
     rng = random.Random(0)
     items = {row["id"]: row for row in read_rows(args.legacy)}
     answers = collections.defaultdict(list)
     for row in read_rows(args.answers):
         if row["id"] in items:
-            if row["ok"] and leaked_secret(row["answer"]):  # answers saved before this check existed
+            if row["ok"] and unsafe(row["answer"], items[row["id"]]):  # answers saved before this check existed
                 row = {**row, "ok": False}
             answers[row["id"]].append(row)
 
@@ -443,10 +470,9 @@ def build(args):
     rng.shuffle(train)
 
     out = pathlib.Path(args.out)
-    columns = ("id", "family", "role", "roles", "decision", "legacy_data", "contract", "code", "tests")
     for name, rows in (("train", train), ("train_meta", meta), ("dpo", dpo),
-                       ("eval", [{k: i[k] for k in columns} for i in eval_items]),
-                       ("seen", [{k: i[k] for k in columns} for i in seen])):
+                       ("eval", [{k: i[k] for k in ITEM_COLUMNS} for i in eval_items]),
+                       ("seen", [{k: i[k] for k in ITEM_COLUMNS} for i in seen])):
         (out / f"{name}.jsonl").unlink(missing_ok=True)
         append_rows(out / f"{name}.jsonl", rows)
     report = {"modules with a verified answer": len(solved), "after dedup": len(unique),
@@ -485,8 +511,13 @@ def main():
     p.add_argument("--general", help="jsonl of general chat rows (datagen/mix_ultrachat.py)")
     p.add_argument("--seen", type=int, default=60, help="training-family modules held back for scoring")
     p.add_argument("--out", required=True)
+    p = commands.add_parser("exam")
+    p.add_argument("--eval-legacy", nargs="+", required=True)
+    p.add_argument("--out", required=True)
     args = parser.parse_args()
-    if args.command == "build":
+    if args.command == "exam":
+        exam(args)
+    elif args.command == "build":
         build(args)
     else:
         client = Client(args.provider, args.model, args.max_usd, args.max_mtokens)
