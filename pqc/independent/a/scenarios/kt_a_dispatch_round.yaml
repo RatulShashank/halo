@@ -1,0 +1,13 @@
+id: kt_a_dispatch_round
+split: eval
+role: key_transport
+decision: migrate
+domain: "a regional search-and-rescue desk sends the same incident packet to several agencies"
+seed: 523596cf67
+written_with: gpt-6-luna
+contract:
+  - "generate_recipient_key() -> (private_key, public_key)"
+  - "package_dispatch(recipients: dict[str, key], payload: bytes) -> bytes"
+  - "open_dispatch(private_key, recipient_id: str, package: bytes) -> bytes (raises ValueError if not addressed to this recipient or authentic)"
+hard: true
+legacy_data: false

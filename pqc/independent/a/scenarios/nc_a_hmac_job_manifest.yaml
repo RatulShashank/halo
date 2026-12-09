@@ -1,0 +1,11 @@
+id: nc_a_hmac_job_manifest
+split: eval
+written_with: gpt-6-luna
+role: no_change
+decision: no_change
+domain: "a local build runner's HMAC-authenticated job manifest"
+contract:
+  - "seal_job_manifest(secret: bytes, manifest: dict) -> bytes"
+  - "check_job_manifest(secret: bytes, envelope: bytes) -> dict or None"
+hard: false
+legacy_data: false

@@ -1,0 +1,12 @@
+id: sig_a_banking_ledger
+split: eval
+written_with: gpt-6-luna
+role: signature
+decision: migrate
+domain: "a bank's append-only transaction ledger, including archived signed entries"
+contract:
+  - "create_ledger_keys() -> (priv, pub)"
+  - "record_transaction(priv, transaction: dict) -> bytes"
+  - "load_transaction(current_pub, legacy_pub, record: bytes) -> dict (raises ValueError if not authentic)"
+hard: true
+legacy_data: true

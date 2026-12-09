@@ -1,0 +1,12 @@
+id: nc_aes_clip_cache_a
+split: eval
+role: no_change
+decision: no_change
+domain: "an offline field-recorder cache that protects queued audio clips with AES-GCM"
+contract:
+  - "make_clip_cache_key() -> bytes"
+  - "protect_clip(key: bytes, clip: bytes) -> bytes (nonce followed by AES-GCM ciphertext and tag)"
+  - "recover_clip(key: bytes, stored: bytes) -> bytes (raises ValueError if authentication fails)"
+hard: false
+legacy_data: false
+written_with: gpt-6-luna

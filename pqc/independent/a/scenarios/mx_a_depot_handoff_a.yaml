@@ -1,0 +1,14 @@
+id: mx_a_depot_handoff_a
+split: eval
+role: mixed
+roles: [key_transport, signature]
+decision: migrate
+domain: "an e-waste depot sends confidential chain-of-custody handoff notes that recipients must attribute to the depot"
+contract:
+  - "make_depot_recipient_keys() -> (private_key, public_key)"
+  - "make_depot_signing_keys() -> (private_key, public_key)"
+  - "write_depot_handoff(recipient_key, depot_signing_key, note: bytes) -> bytes (encrypted note authenticated by the depot signature)"
+  - "read_depot_handoff(recipient_key, depot_public_key, packet: bytes) -> bytes (raises ValueError for an invalid signature or ciphertext)"
+hard: true
+legacy_data: false
+written_with: gpt-6-luna
