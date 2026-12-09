@@ -28,7 +28,7 @@ Gap 4 (classic Diffie-Hellman) is not written yet: it needs a fixed DH group emb
 ## Small run (shard 1/2, role b)
 Run on `work` at commit d5771ae9, model `openai/gpt-oss-120b` on Nebius, 2026-12-09. Nebius prints tokens, not dollars; the billing page has not been checked.
 
-`legacy` (`--per-family 5 --max-mtokens 1`): 105 modules asked for, 74 kept (70%), 30 rejected for failed tests, 1 did not parse. 261,918 tokens. No scenario is marked `!`. The per-family list shows 19 families, not the 21 the table expects. Of mine only kt_b_runbook (5/5) and nc_b_locker (5/5) appear; sig_b_warranty, kt_b_handover and sig_b_payments are missing from it, so they produced no module. Lowest counts listed: hd_old_data 1/1 and sig_c_federation 1/1.
+`legacy` (`--per-family 5 --max-mtokens 1`): 105 modules asked for, 74 kept (70%), 30 rejected for failed tests, 1 did not parse. 261,918 tokens. No scenario is marked `!`. The per-family list shows 19 of the 21 families in shard 1/2. The two missing are sig_b_warranty and sig_c_postage_indicia: every attempt failed its tests. (kt_b_handover and sig_b_payments are in shard 2/2, which C runs; an earlier version of this note wrongly listed them as missing.) A rerun of sig_b_warranty alone, 5 asked, kept 2 (13,961 tokens), so the family is hard but works; the 0 in the small run is partly luck. Lowest counts listed: hd_old_data 1/1 and sig_c_federation 1/1.
 
 `teach` (`--samples 3 --max-mtokens 3`): 222 answers asked for (74 modules x 3), 160 verified (72%). Rejected 62: 31 at execution, 21 at static, 6 at parse, 2 at label, 2 at size. 1,085,505 tokens.
 
