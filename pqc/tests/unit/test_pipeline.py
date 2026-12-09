@@ -52,7 +52,7 @@ def test_legacy_then_teach_then_build(tmp_path):
 
     replies = [block(LEGACY), block(GOLD), block("# TODO\n" + LEGACY), block(LEGACY + "# FAILS\n"), "nothing"]
     args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=5, modules=None,
-                              out=tmp_path / "legacy.jsonl")
+                              first=0, out=tmp_path / "legacy.jsonl")
     tally = pipeline.make_legacy(args, Fake(replies), run=run)
     kept = pipeline.read_rows([args.out])
     assert [row["code"] for row in kept] == [LEGACY]
@@ -184,3 +184,23 @@ def test_no_family_has_its_own_reference_module_rejected():
     for items in pipeline.families("train").values():
         for item in items:
             assert pipeline.rejection(item["code"], item) in (None, "Diffie-Hellman without the standard group"), item["id"]
+
+
+def test_first_numbers_new_modules_after_an_earlier_run(tmp_path):
+    args = argparse.Namespace(split="train", shard="1/1", families=[NAME], model="fake", per_family=2, modules=None,
+                              first=40, out=tmp_path / "legacy.jsonl")
+    pipeline.make_legacy(args, Fake([None] * 40 + [block(LEGACY), block(LEGACY + "# again\n")]),
+                          run=lambda pairs: dict.fromkeys(pairs, True))
+    assert [row["id"] for row in pipeline.read_rows([args.out])] == [f"{NAME}-fake-040", f"{NAME}-fake-041"]
+
+
+def test_teacher_non_breaking_hyphens_become_plain_ones(tmp_path):
+    path = tmp_path / "legacy.jsonl"
+    pipeline.append_rows(path, [{"id": f"{NAME}-x-000", "family": NAME, "role": pipeline.families("train")[NAME][0]["role"],
+                                 "decision": "migrate", "roles": None, "legacy_data": False, "contract": ["f()"], "code": LEGACY, "tests": "",
+                                 "model": "w", "algorithm": "a", "style": "s"}])
+    teach = argparse.Namespace(legacy=[path], samples=1, model="teacher", out=tmp_path / "answers.jsonl")
+    pipeline.make_answers(teach, Fake([answer(GOLD + '\n_LABEL = b"a\u2011b"\n')]),
+                          run=lambda pairs: dict.fromkeys(pairs, True))
+    (row,) = pipeline.read_rows([teach.out])
+    assert row["ok"] and "\u2011" not in row["answer"] and 'b"a-b"' in row["answer"]

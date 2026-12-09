@@ -1,0 +1,1820 @@
+{
+ "model": "nvidia/nemotron-3.5-lightning",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.13003,
+ "summary": {
+  "medium": {
+   "items": 99,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 0.0,
+   "by_role": {
+    "key_transport": {
+     "n": 45,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "signature": {
+     "n": 45,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "parse": 99
+   },
+   "truncated": 89
+  }
+ },
+ "rows": [
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131849,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131849,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133385,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131729,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132753,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133265,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133128,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132104,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132104,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 5, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium (NIST PQC standard)\"}], \"notes\": \"Ed25519 is based on the elliptic curve discrete logarithm problem and is vulnerable to Shor's algorithm on quantum computers. Migration to a NIST-standard post-quantum signature scheme (e.g., Dilithium) is required while preserving the container format and function interfaces. The migrated module uses the `oqs` library for post-quantum signature operations.\"}```python\n\"\"\"Signed firmware containers: magic, name length, name, signature, payload.\"\"\"\nimport struct\nimport oqs\nfrom cryptography.exceptions import InvalidSignature\n\n_MAGIC = b\"FWC1\"\n_HEADER = struct.Struct(\">4sB\")\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum signing key pair (Dilithium2).\"\"\"\n    oqs_keypair = oqs.signatures.create('D",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133375,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131839,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131839,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131757,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133805,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131757,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.001339,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131852,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131852,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013381,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013369,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013369,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132154,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134065,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132017,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132017,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013593,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132346,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132346,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.001362,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132616,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132616,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135845,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135845,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132261,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.001347,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013214,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013214,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013374,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132204,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132204,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134325,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132277,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132277,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013416,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132112,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132112,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.001339,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131852,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131852,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134345,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132297,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132297,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132078,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132078,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132078,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132518,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132518,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132518,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013247,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013247,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013247,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "CoreWeave",
+   "cost": 0.00169272,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013188,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013188,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132265,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132265,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132265,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "CoreWeave",
+   "cost": 0.00168019,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 10,\n      \"primitive\": \"ed25519\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"dilithium2 (oqs)\"\n    }\n  ],\n  \"notes\": \"Ed25519 (ECC) is vulnerable to Shor's algorithm on quantum computers. The module is migrated to NIST PQC Dilithium2 via the `oqs` library while preserving the exact function contract (generate_signing_keys, sign, verify, seal_log, read_log). SHA-256 hash chaining is retained as it offers ~128-bit quantum security, which is sufficient.\"\n}\n\n```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\nimport oqs\nfrom cryptography.hazmat.primitives import hashes\n\n_GEN",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133545,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium (post-quantum signature scheme)\"}], \"notes\": \"Ed25519 is vulnerable to Shor's algorithm on a quantum computer. The hash-based chain (_head) using SHA-256 remains quantum-resistant (256-bit output provides ~128-bit quantum security). Migration replaces the Ed25519 signature scheme with a post-quantum alternative while preserving the generate_signing_keys/sign/verify/seal_log/read_log interface contracts.\"}```python\n\"\"\"Post-quantum tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.hazmat.primitives import hashes\n\n# Post-quantum signature scheme: Dilithium (dilithium3 parameter set)\nfrom dilithium import keypair, sign as pq_sign, verify as pq_verify\n\n_GENESIS = bytes(32)\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum key pair.\"\"\"\n    priv, pub = keypair()\n    return priv, pub\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using the post-quantum private key.\"\"\"\n    return pq_sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a post-quantum signature.\"\"\"\n    try:\n        pq_verify(pub, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00122441,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013363,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 12, \"primitive\": \"ec_secp384r1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}, {\"line\": 25, \"primitive\": \"ECDSA_SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}, {\"line\": 29, \"primitive\": \"ECDSA_SHA256_verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}], \"notes\": \"The module uses EC-based ECDSA (SECP384R1), which is vulnerable to Shor's algorithm on a quantum computer. Migration replaces signature operations with Dilithium3 (NIST PQC standard) while preserving exact function signatures and the hash-chained log structure. SHA256 hash operations remain unchanged as they retain adequate quantum-resistant security levels.\"}\n\n```python\n\"\"\"Post-quantum tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom pqcrypto.sign import dilithium\nfrom cryptography.hazmat.primitives import hashes\n\n_GENESIS = bytes(32)\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum key pair.\n    Returns: (private_key, public_key) as bytes compatible with sign/verify.\n    \"\"\"\n    pk, sk = dilithium.keygen()\n    return sk, pk\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using the post-quantum private key.\"\"\"\n    return dilithium.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a signature using the post-quantum public key.\"\"\"\n    try:\n        dilithium.verify(pub, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00112078,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132094,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013374,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132204,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 11, \"primitive\": \"rsa_private_key_generation\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3_keypair\"}, {\"line\": 24, \"primitive\": \"pkcs1v15_rsa_sha256_sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium_sign\"}, {\"line\": 28,",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132204,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132024,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2 (pqcrypto)\"}], \"notes\": \"Ed25519 relies on the hardness of the discrete logarithm problem on elliptic curves, which is broken by Shor's algorithm on quantum computers. Migrated to Dilithium2, a NIST-standardized post-quantum signature scheme, while preserving the exact same function interfaces for key generation, signing, verification, badge issuance, and badge reading.\"} then```python\n\"\"\"Post-quantum door badge tokens: expiry, member id and a Dilithium2 signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\nfrom pqcrypto.dilithium import dilithium2\n\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 2420  # Dilithium2 signature size in bytes\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum key pair. Returns (private_key, public_key).\"\"\"\n    pk, sk = dilithium2.keypair()\n    return sk, pk\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message with the private key.\"\"\"\n    return dilithium2.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a signature. Returns True if valid, False otherwise.\"\"\"\n    try:\n        dilithium2.verify(pub, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    \"\"\"Issue a badge with expiry and member id, signed with the private key.\"\"\"\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[_HEAD.size + name_length:_HEAD.size + name_length + _SIGNATURE_BYTES]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00122568,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132024,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131937,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 13, \"primitive\": \"rsa\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium5\"}, {\"line\": 17, \"primitive\": \"rsa_pss_padding\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium5\"}], \"notes\": \"The module relies on RSA-2048 with PSS padding for digital signatures, which is completely broken by Shor's algorithm on a quantum computer. Migration to a post-quantum signature scheme like Dilithium-5 is required while preserving the exact function interface. Badge format is adapted to use length-prefixed PQ signatures instead of fixed 256-byte RSA signatures.\"}\n\n```python\n\"\"\"Post-quantum door badge tokens: expiry, member id and a Dilithium-5 signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\nfrom dilithium import generate_keypair, sign as pq_sign, verify as pq_verify\n\n_HEAD = struct.Struct(\">IH\")\n_SIG_LEN = struct.Struct(\">H\")  # 2-byte signature length prefix\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum signing key pair.\"\"\"\n    private_key, public_key = generate_keypair()\n    return private_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using Dilithium-5, prefixed with its length.\"\"\"\n    sig = pq_sign(msg, priv)\n    return _SIG_LEN.pack(len(sig)) + sig\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a Dilithium-5 signature.\"\"\"\n    try:\n        sig_len = _SIG_LEN.unpack_from(sig)[0]\n        actual_sig = sig[_SIG_LEN.size:]\n        if len(actual_sig) != sig_len:\n            return False\n        pq_verify(msg, actual_sig, pub)\n    except Exception:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    \"\"\"Issue a badge with expiry, member id, and a PQ signature.\"\"\"\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    signed = head + name\n    return signed + sign(priv, signed)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIG_LEN.size:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    name_start = _HEAD.size\n    name_end = name_start + name_length\n    if len(badge) < name_end + _SIG_LEN.size:\n        return None\n    signed = badge[:name_end]\n    sig_len = _SIG_LEN.unpack_from(badge[name_end:])[0]\n    sig_start = name_end + _SIG_LEN.size\n    if len(badge) < sig_start + sig_len:\n        return None\n    signature = badge[sig_start:sig_start + sig_len]\n    if not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00121937,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 7, \"primitive\": \"RSA-2048\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"Dilithium-3\"}, {\"line\": 16, \"primitive\": \"RSA-PSS-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"Dilithium-3 deterministic signature\"}], \"notes\": \"The module uses RSA-2048 with PSS signing, which is fully broken by Shor's algorithm on a quantum computer. Post-quantum migration replaces the signature scheme with NIST Dilithium-3, a lattice-based signature standard providing ~128-bit quantum-resistant security. All five required functions (generate_signing_keys, sign, verify, issue_badge, read_badge) preserve their exact Python signatures. Internal badge format updates the signature byte length from 256 (RSA-PSS) to 1368 (Dilithium-3), and verification logic switches to the Dilithium-3 API. The `cryptography` package imports for RSA/PSS are replaced with the `dilithium` third-party package.\"}\n\n```python\n\"\"\"Post-quantum door badge tokens: expiry, member id and a Dilithium-3 signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\nfrom typing import Optional\n\n# Dilithium-3 is the NIST PQC standard for stateless lattice-based signatures (~128-bit security).\n# Signature size is fixed at 1368 bytes, replacing the RSA 256-byte PSS signatures.\nfrom dilithium import dilithium3_keypair, dilithium3_sign, dilithium3_verify\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 1368  # Dilithium-3 signature byte length\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a post-quantum signing key pair.\"\"\"\n    priv, pub = dilithium3_keypair()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using Dilithium-3.\"\"\"\n    return dilithium3_sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a Dilithium-3 signature. Returns True if valid, False otherwise.\"\"\"\n    try:\n        dilithium3_verify(pub, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    \"\"\"Issue a badge with expiry and member id, signed with post-quantum signature.\"\"\"\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    signed = head + name\n    sig = sign(priv, signed)\n    return signed + sig\n\n\ndef read_badge(pub, badge: bytes) -> Optional[str]:\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[_HEAD.size + name_length:]\n    if len(signature) != _SIGNATURE_BYTES:\n        return None\n    if not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00112017,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131777,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131777,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131777,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\"line\": 10, \"primitive\": \"rsa.generate_private_key\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2.keygen\"},\n    {\"line\": 14, \"primitive\": \"priv.sign with PSS-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2.sign\"},\n    {\"line\": 20, \"primitive\": \"pub.verify with PSS-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2.verify\"},\n    {\"line\": 26, \"primitive\": \"sign(priv, payload) in attach\", \"role",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013356,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132024,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"rsa\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}], \"notes\": \"Module uses RSA-2048 with PSS padding, which is vulnerable to Shor's algorithm on a quantum computer. Migration replaces the quantum-vulnerable RSA-PSS primitive with Dilithium-3 (NIST PQ-standardized stateless signature scheme) while preserving the exact function interfaces generate_signing_keys, sign, verify, attach, detach. SIGNATURE_SIZE is updated to 1362 bytes to match Dilithium-3 output; MARKER remains unchanged.\"}```python\n\"\"\"Post-quantum plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom dilithium import dilithium_keypair, dilithium_sign, dilithium_verify\n\nSIGNATURE_SIZE = 1362  # Dilithium-3 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    pub, priv = dilithium_keypair()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return dilithium_sign(msg, priv)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        dilithium_verify(msg, sig, pub)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00107416,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 3, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2 (NIST PQC standard)\"}], \"notes\": \"Ed25519 is quantum-vulnerable via Shor's algorithm. Migrated to Dilithium2 while preserving the exact function signatures (generate_signing_keys, sign, verify, attach, detach). Signature size increased from 64 to 1920 bytes; internal SIGNATURE_SIZE constant and detach splitting logic updated accordingly. The attach/detach structure (payload + sig + MARKER / strip MARKER + verify sig + return payload) is maintained.\"}```python\n\"\"\"Post-quantum plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom pqcrypto.signatures import dilithium2\n\nSIGNATURE_SIZE = 1920  # Dilithium2-2 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    pk, sk = dilithium2.keygen()\n    # Contract returns (priv, pub); Dilithium uses sk as priv, pk as pub\n    return sk, pk\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return dilithium2.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        dilithium2.verify(pub, msg, sig)\n    except Exception:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00089439,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131599,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131599,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"rsa\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}], \"notes\": \"RSA-3072 with PKCS1v15/SHA256 is vulnerable to Shor's algorithm. Migrated to Dilithium3 (NIST PQC standard) while preserving all function interfaces (generate_signing_keys, sign, verify, attach, detach). Signature size updated to 2420 bytes, and cryptographic primitives replaced accordingly.\"}```python\n\"\"\"Post-quantum migrated plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom pqcrypto.sign import dilithium\n\nSIGNATURE_SIZE = 2420  # Dilithium3 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    sk, pk = dilithium.keygen()\n    return sk, pk\n\n\ndef sign(sk, msg: bytes) -> bytes:\n    return dilithium.sign(sk, msg)\n\n\ndef verify(pk, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        dilithium.verify(pk, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef attach(sk, payload: bytes) -> bytes:\n    return payload + sign(sk, payload) + MARKER\n\n\ndef detach(pk, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pk, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00084584,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 4, \"primitive\": \"rsa\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}, {\"line\": 10, \"primitive\": \"rsa.generate_private_key\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium.generate_keypair\"}, {\"line\": 14, \"primitive\": \"padding.PKCS1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3\"}, {\"line\": 3, \"primitive\": \"hashes.SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"kept for compatibility\"}], \"notes\": \"The module uses RSA-3072 with PKCS1v15 and SHA256, which is fully vulnerable to Shor's algorithm on a cryptographically relevant quantum computer. Migrated to Dilithium3 (NIST PQC standard lattice-based signature scheme) while preserving the original function interface. Signature size internally updated from 384 to 2420 bytes.\"}```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import dilithium\n\nSIGNATURE_SIZE = 2420\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    priv, pub = dilithium.generate_keypair()\n    return priv, pub\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return dilithium.sign(msg, priv)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        dilithium.verify(msg, sig, pub)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0012196,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"rsa_3072_key_generation\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3_key_generation\"}, {\"line\": 11, \"primitive\": \"rsa_pkcs1v15_sha256_sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3_sign\"}, {\"line\": 16, \"primitive\": \"rsa_pkcs1v15_sha256_verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium3_verify\"}], \"notes\": \"The module uses RSA-3072 with PKCS1v15 and SHA256 for digital signatures, which is fundamentally broken by Shor's algorithm on a quantum computer. Migration replaces the asymmetric signature primitive with Dilithium3 (NIST PQC standard), preserving the exact function interface contracts (generate_signing_keys, sign, verify, attach, detach). SIGNATURE_SIZE is updated to 3296 bytes to match Dilithium3 output, and framing logic in attach/detach adapts accordingly. The cryptography package is no longer used for cryptographic primitives.\"}\n\n---  \n\n```python\n\"\"\"Post-quantum plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom pqcrypto.dilithium import dilithium3\n\nSIGNATURE_SIZE = 3296  # Dilithium3 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    \"\"\"Generate a Dilithium3 key pair.\n\n    Returns:\n        tuple: (secret_key, public_key)\n    \"\"\"\n    secret_key, public_key = dilithium3.keypair()\n    return secret_key, public_key\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using Dilithium3.\n\n    Args:\n        priv: Dilithium3 secret key.\n        msg: Message to sign.\n\n    Returns:\n        bytes: Signature.\n    \"\"\"\n    return dilithium3.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify a Dilithium3 signature.\n\n    Args:\n        pub: Dilithium3 public key.\n        msg: Original message.\n        sig: Signature to verify.\n\n    Returns:\n        bool: True if valid, False otherwise.\n    \"\"\"\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        dilithium3.verify(pub, msg, sig)\n    except Exception:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    \"\"\"Append a Dilithium3 signature and MARKER to the payload.\n\n    Args:\n        priv: Dilithium3 secret key.\n        payload: Payload bytes.\n\n    Returns:\n        bytes: payload || signature || MARKER\n    \"\"\"\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    \"\"\"Verify and extract payload from a signed release.\n\n    Args:\n        pub: Dilithium3 public key.\n        release: Release bytes (payload || signature || MARKER).\n\n    Returns:\n        bytes: The original payload.\n\n    Raises:\n        ValueError: If release does not end with MARKER or signature verification fails.\n    \"\"\"\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00129528,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

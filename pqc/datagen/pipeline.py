@@ -253,7 +253,7 @@ def make_legacy(args, client, run=sandbox):
     tag = re.sub(r"\W+", "", args.model.split("/")[-1]).lower()
     counts = modules_per_family(found, args)
     done = {row["id"] for row in read_rows([args.out])}
-    jobs = [(n, k) for n in names for k in range(counts[n]) if f"{n}-{tag}-{k:03d}" not in done]
+    jobs = [(n, k) for n in names for k in range(args.first, args.first + counts[n]) if f"{n}-{tag}-{k:03d}" not in done]
 
     def write_one(job):
         name, k = job
@@ -291,9 +291,10 @@ def make_legacy(args, client, run=sandbox):
 def teacher_system():
     card = (PROMPTS / "reference_card.txt").read_text(encoding="utf-8").strip()
     rules = (PROMPTS / "rules.txt").read_text(encoding="utf-8").strip()
+    gotchas = (PROMPTS / "gotchas.txt").read_text(encoding="utf-8").strip()
     template = (PROMPTS / "teacher.txt").read_text(encoding="utf-8").strip()
     # the student prompt carries the answer schema the grader expects
-    return (template.format(reference_card=card, migration_map=rules, gotchas="")
+    return (template.format(reference_card=card, migration_map=rules, gotchas=gotchas)
             + "\n\n" + run_eval.SYSTEM)
 
 
@@ -331,8 +332,10 @@ def make_answers(args, client, run=sandbox):
 
     def teach_one(job):
         item_id, sample = job
-        return client.ask([{"role": "system", "content": system + role_hint(items[item_id])},
-                           {"role": "user", "content": run_eval.user_prompt(items[item_id])}], 0.7, sample)
+        answer = client.ask([{"role": "system", "content": system + role_hint(items[item_id])},
+                             {"role": "user", "content": run_eval.user_prompt(items[item_id])}], 0.7, sample)
+        # the teacher writes U+2011 for hyphens, which is a syntax error inside a bytes literal
+        return answer and answer.replace("\u2011", "-")
 
     tally = collections.Counter()
     for chunk in batches(jobs, client, teach_one):
@@ -500,6 +503,7 @@ def main():
     size.add_argument("--per-family", type=int, help="the same number of modules in every family")
     size.add_argument("--modules", type=int, help="balanced modules wanted in all, over every shard")
     p.add_argument("--shard", default="1/1", help="your part of the families, e.g. 2/2")
+    p.add_argument("--first", type=int, default=0, help="number the new modules from here, to add to an earlier run")
     p.add_argument("--families", nargs="+")
     p = commands.choices["teach"]
     p.add_argument("--legacy", nargs="+", required=True)

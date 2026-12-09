@@ -1,0 +1,83 @@
+{
+ "model": "thinkingmachines/inkling-2-mini",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.00353,
+ "summary": {
+  "medium": {
+   "items": 3,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 0.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 2,
+    "parse": 1
+   },
+   "truncated": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"X25519 (ECDH)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 (FIPS 203) via cryptography.hazmat.primitives.asymmetric.ml_kem.MLKem768\"}, {\"line\": 15, \"primitive\": \"X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"public_key.encapsulate()\"}, {\"line\": 20, \"primitive\": \"X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"private_key.decapsulate(ciphertext)\"}, {\"line\": 24, \"primitive\": \"X25519PrivateKey.generate\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"MLKem768.generate_key()\"}], \"notes\": \"The only quantum-vulnerable primitive is the X25519 key agreement (Shor breaks ECDH). HKDF/SHA256 and secrets are symmetric/CSPRNG and remain unchanged. The interface contract is preserved: generate_responder_keys returns an ML-KEM keypair (priv, pub); establish encapsulates to the responder's public key and sends the ciphertext as the 'share'; accept decapsulates the ciphertext with the responder private key. The ephemeral-keypair/exchange flow becomes a single KEM encapsulate/decapsulate pair; the nonce/HKDF session-key derivation is unchanged. Requires cryptography >= 43.0.0 (ML-KEM support).\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric.ml_kem import MLKem768\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    ciphertext, shared = responder_pub.encapsulate()\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, share: bytes) -> bytes:\n    return responder_priv.decapsulate(share)\n\n\ndef generate_responder_keys():\n    priv = MLKem768.generate_key()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, share = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(share).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, share), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00100854,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ECDH / SECP256R1\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768\"}, {\"line\": 23, \"primitive\": \"ECDH / SECP256R1\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768\"}, {\"line\": 28, \"primitive\": \"ECDH / SECP256R1\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768\"}, {\"line\": 34, \"primitive\": \"HKDF/SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"retained\"}, {\"line\": 38, \"primitive\": \"secrets\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"retained\"}], \"notes\": \"All key agreement is ECDH on P-256, which is broken by Shor's algorithm; migrated to ML-KEM-768 (FIPS 203) via cryptography >= 43. HKDF/SHA256 and secrets are not quantum-vulnerable and are retained. Note: the exact ML-KEM class/method names (MLKem768, generate_private_key, encapsulate/decapsulate) depend on the installed cryptography version; verify against the installed version's docs. The wire format (base64 blob in the join message) is unchanged, but the blob is now an ML-KEM ciphertext, not an X962 point.\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.asymmetric.ml_kem import MLKem768\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    ciphertext, shared = responder_pub.encapsulate()\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    return responder_priv.decapsulate(ciphertext)\n\n\ndef generate_responder_keys():\n    priv = MLKem768().generate_private_key()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ciphertext = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ciphertext).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, ciphertext), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0015807,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ECDH (SECP384R1) ephemeral key agreement\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 (cryptography.hazmat.primitives.asymmetric.ml_kem.MLKem768)\"}, {\"line\": 19, \"primitive\": \"ECDH exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 encapsulate\"}, {\"line\": 23, \"primitive\": \"ECDH public key parsing\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"remove; KEM ciphertext is passed directly\"}, {\"line\": 24, \"primitive\": \"ECDH exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 decapsulate\"}, {\"line\": 28, \"primitive\": \"ECDH responder key generation\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 key generation\"}], \"notes\": \"Key agreement is the only quantum-vulnerable part. HKDF/SHA256 and secrets are symmetric and remain unchanged. Requires cryptography>=43.0.0 for ML-KEM. The player (establish) now encapsulates to the responder's ML-KEM public key; the message carries the KEM ciphertext instead of an ephemeral ECDH public point. Responder decapsulates with its ML-KEM private key. Interface contract is preserved.\"}\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric.ml_kem import MLKem768\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    ciphertext, shared = responder_pub.encapsulate()\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    return responder_priv.decapsulate(ciphertext)\n\n\ndef generate_responder_keys():\n    priv = MLKem768().generate_key()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, share = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(share).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, share), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00093678,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

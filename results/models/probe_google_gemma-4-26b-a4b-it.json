@@ -1,0 +1,83 @@
+{
+ "model": "google/gemma-4-26b-a4b-it",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.00403,
+ "summary": {
+  "medium": {
+   "items": 3,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 0.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 2,
+    "parse": 1
+   },
+   "truncated": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem\"}, {\"line\": 15, \"primitive\": \"x25519.X25519PrivateKey.generate\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}, {\"line\": 16, \"primitive\": \"ephemeral.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 20, \"primitive\": \"responder_priv.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 24, \"primitive\": \"x25519.X25519PrivateKey.generate\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}], \"notes\": \"The code uses X25519 for key agreement, which is vulnerable to quantum attacks. It should be migrated to a Post-Quantum Key Encapsulation Mechanism (KEM) like ML-KEM (Kyber).\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\n# Hypothetical PQ KEM module (e.g., representing ML-KEM/Kyber)\n# In a real environment, this would be a library like pqcrypto or a future cryptography update.\nimport ml_kem \n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    # In KEM, encapsulation returns (shared_secret, ciphertext)\n    return ml_kem.encapsulate(responder_pub)\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    # In KEM, decapsulation returns the shared_secret using the private key and ciphertext\n    return ml_kem.decapsulate(responder_priv, ciphertext)\n\n\ndef generate_responder_keys():\n    # Generates a static ML-KEM key pair\n    return ml_kem.generate_keypair()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ciphertext = _start(responder_pub)\n    # The 'share' in the message is now the KEM ciphertext\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ciphertext).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, ciphertext), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.0015651,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"ec.generate_private_key\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber768.encapsulate\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"ephemeral.exchange\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber768.encapsulate\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"ec.EllipticCurvePublicKey.from_encoded_point\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"kyber768.decapsulate\"\n    },\n    {\n      \"line\": 24,\n      \"primitive\":",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.0013703283,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ec.SECP384R1\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.ML_KEM_768\"}, {\"line\": 19, \"primitive\": \"ec.ECDH\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.ML_KEM_768.encapsulate\"}, {\"line\": 23, \"primitive\": \"ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP384R1(), share)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.ML_KEM_768.decapsulate\"}, {\"line\": 24, \"primitive\": \"ec.ECDH\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.ML_KEM_768.decapsulate\"}, {\"line\": 28, \"primitive\": \"ec.generate_private_key(ec.SECP384R1())\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.ML_KEM_768.generate_private_key\"}], \"notes\": \"The module uses Elliptic Curve Diffie-Hellman (ECDH) for key agreement, which is vulnerable to Shor's algorithm. It has been migrated to ML-KEM (Kyber), a NIST-standardized post-quantum key encapsulation mechanism (KEM). The internal ECDH helpers _start and _finish were replaced with the KEM encapsulate/decapsulate pattern.\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.asymmetric import ml_kem\n\nlog = logging.getLogger(__name__)\n\n\ndef generate_responder_keys():\n    \"\"\"Generates ML-KEM keypair.\"\"\"\n    priv = ml_kem.ML_KEM_768.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    \"\"\"Encapsulates a shared secret using the responder's public key.\"\"\"\n    nonce = secrets.token_hex(8)\n    # ML-KEM encapsulate returns (shared_secret, ciphertext)\n    shared, ciphertext = ml_kem.ML_KEM_768.encapsulate(responder_pub)\n    hello = {\n        \"type\": \"join\",\n        \"nonce\": nonce,\n        \"ciphertext\": base64.b64encode(ciphertext).decode()\n    }\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    \"\"\"Decapsulates the shared secret using the responder's private key.\"\"\"\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"ciphertext\"], validate=True)\n    # ML-KEM decapsulate returns the shared secret\n    shared = ml_kem.ML_KEM_768.decapsulate(responder_priv, ciphertext)\n    return _session_key(shared, hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00109345005,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

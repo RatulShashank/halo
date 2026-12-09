@@ -1,0 +1,590 @@
+{
+ "model": "google/gemma-4-26b-a4b-it",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.04899,
+ "summary": {
+  "medium": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 16.7,
+   "code_only_pass_rate": 16.7,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "key_transport": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 83.3,
+     "code_only": 83.3
+    },
+    "signature": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 10,
+    "parse": 11,
+    "label": 4
+   },
+   "truncated": 11
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 14,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.ML_KEM_768\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"x25519\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.ML_KEM_768\"\n    }\n  ],\n  \"notes\": \"The X25519 elliptic curve key exchange is vulnerable to quantum-computer-based attacks (Shor's algorithm). It has been replaced with ML-KEM (Kyber), a post-quantum Key Encapsulation Mechanism (KEM).\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import ml_kem\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    \"\"\"Encapsulates a shared secret for the responder.\"\"\"\n    shared, ciphertext = ml_kem.ML_KEM_768.encapsulate(responder_pub)\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    \"\"\"Decapsulates the shared secret using the responder's private key.\"\"\"\n    return ml_kem.ML_KEM_768.decapsulate(responder_priv, ciphertext)\n\n\ndef generate_responder_keys():\n    priv = ml_kem.ML_KEM_768.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ciphertext = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ciphertext).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, ciphertext), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00201132,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"ec.generate_private_key(ec.SECP256R1())\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.generate_keypair()\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"ephemeral.exchange(ec.ECDH(), ...)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.encapsulate()\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"responder_priv.exchange(ec.ECDH(), ...)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.decapsulate()\"\n    },\n    {\n      \"line\": 26,\n      \"primitive\": \"ec.generate_private_key(ec.SECP256R1())\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_kem.generate_keypair()\"\n    }\n  ],\n  \"notes\": \"The module uses Elliptic Curve Diffie-Hellman (ECDH) for key agreement, which is vulnerable to Shor's algorithm. It should be migrated to a Post-Quantum Key Encapsulation Mechanism (KEM) like ML-KEM (Kyber). The implementation pattern changes from a Key Agreement (ECDH) to an Encapsulation/Decapsulation flow.\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\n# Note: ml_kem is a placeholder for a Post-Quantum KEM implementation (e.g., ML-KEM/Kyber).\n# As of current versions, the 'cryptography' package does not natively include ML-KEM.\ntry:\n    import ml_kem\nexcept ImportError:\n    # Placeholder for demonstration purposes\n    class ml_kem:\n        @staticmethod\n        def generate_keypair():\n            raise NotImplementedError(\"ML-KEM implementation required.\")\n        @staticmethod\n        def encapsulate(public_key):\n            raise NotImplementedError(\"ML-KEM implementation required.\")\n        @staticmethod\n        def decapsulate(private_key, ciphertext):\n            raise NotImplementedError(\"ML-KEM implementation required.\")\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef generate_responder_keys():\n    \"\"\"Generates a Post-Quantum KEM key pair.\"\"\"\n    return ml_kem.generate_keypair()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    \"\"\"\n    Performs KEM encapsulation to establish a shared secret.\n    Returns (session_key, message_with_ciphertext).\n    \"\"\"\n    nonce = secrets.token_hex(8)\n    # KEM encapsulation returns (shared_secret, ciphertext)\n    shared, ciphertext = ml_kem.encapsulate(responder_pub)\n    \n    hello = {\n        \"type\": \"join\", \n        \"nonce\": nonce, \n        \"share\": base64.b64encode(ciphertext).decode()\n    }\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00227682,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ec.generate_private_key\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}, {\"line\": 19, \"primitive\": \"ephemeral.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 24, \"primitive\": \"responder_priv.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 28, \"primitive\": \"ec.generate_private_key\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}], \"notes\": \"The module uses Elliptic Curve Diffie-Hellman (ECDH) for key agreement, which is vulnerable to quantum attacks. It should be replaced with a Post-Quantum Key Encapsulation Mechanism (KEM) like ML-KEM (Kyber).\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\n# ml_kem is a placeholder for a post-quantum KEM library (e.g., ML-KEM/Kyber)\nimport ml_kem\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    \"\"\"Perform KEM encapsulation to generate a shared secret and a ciphertext.\"\"\"\n    return ml_kem.encapsulate(responder_pub)\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    \"\"\"Perform KEM decapsulation using the private key and the ciphertext.\"\"\"\n    return ml_kem.decapsulate(responder_priv, ciphertext)\n\n\ndef generate_responder_keys():\n    \"\"\"Generate a post-quantum key pair for the responder.\"\"\"\n    return ml_kem.generate_keypair()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ciphertext = _start(responder_pub)\n    # The 'share' field now carries the KEM ciphertext\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ciphertext).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, ciphertext), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00227223,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 20, \"primitive\": \"ec.generate_private_key\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 24, \"primitive\": \"ephemeral.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 29, \"primitive\": \"responder_priv.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 33, \"primitive\": \"ec.generate_private_key\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}], \"notes\": \"The Elliptic Curve Diffie-Hellman (ECDH) key exchange is vulnerable to quantum attacks. It is replaced here with a Post-Quantum Key Encapsulation Mechanism (KEM), specifically ML-KEM (Kyber). The handshake logic is updated to use encapsulate/decapsulate patterns instead of ephemeral key generation and exchange.\"}\n```\n\n```python\n\"\"\"Meters open an encrypted reading session. The handshake carries a checksum for noisy radio links.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nimport ml_kem  # Hypothetical post-quantum library for ML-KEM\n\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\n\nSETTINGS = SessionSettings()\n\n\ndef _start(responder_pub):\n    # KEM: encapsulate returns (shared_secret, ciphertext)\n    # The ciphertext is the 'share' sent to the responder\n    shared, ciphertext = ml_kem.encapsulate(responder_pub)\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    # KEM: decapsulate returns the shared_secret using the private key and ciphertext\n    return ml_kem.decapsulate(responder_priv, ciphertext)\n\n\ndef generate_responder_keys():\n    # KEM: generate_keypair returns (secret_key, public_key)\n    return ml_kem.generate_keypair()\n\n\ndef _expand(shared: bytes) -> bytes:\n    hkdf = HKDF(algorithm=hashes.SHA512(), length=SETTINGS.length, salt=None, info=SETTINGS.label)\n    return hkdf.derive(shared)\n\n\ndef establish(responder_pub):\n    shared, ciphertext = _start(responder_pub)\n    checksum = zlib.crc32(ciphertext).to_bytes(4, \"big\")\n    return _expand(shared), ciphertext + checksum\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    ciphertext, checksum = message[:-4], message[-4:]\n    if zlib.crc32(ciphertext).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    return _expand(_finish(responder_priv, ciphertext))\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.0020169,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 20,\n      \"primitive\": \"x25519.X25519PrivateKey.generate()\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"mlkem.generate_private_key()\"\n    },\n    {\n      \"line\": 21,\n      \"primitive\": \"ephemeral.exchange(responder_pub",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.0013670316,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.0013689027,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 36, \"primitive\": \"pub.encrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 40, \"primitive\": \"priv.decrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 44, \"primitive\": \"rsa.generate_private_key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_key_pair\"}], \"notes\": \"The module uses RSA for key transport, which is vulnerable to Shor's algorithm. It is being migrated to a Post-Quantum Key Encapsulation Mechanism (KEM) pattern. The manual encryption of a symmetric key is replaced by the KEM encapsulate/decapsulate paradigm.\"}\n```\n\n```python\n\"\"\"Escrow service: holds customer secrets under an officer key that lives in two files.\"\"\"\nimport os\nfrom dataclasses import dataclass\n\n# Hypothetical post-quantum KEM library (e.g., ML-KEM/Kyber)\nimport ml_kem \nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n\n@dataclass(frozen=True)\nclass _Entry:\n    header: bytes\n    nonce: bytes\n    data: bytes\n\n    def encode(self) -> bytes:\n        return b\"\".join(len(part).to_bytes(4, \"big\") + part for part in (self.header, self.nonce, self.data))\n\n    @classmethod\n    def decode(cls, blob: bytes) -> \"_Entry\":\n        parts, offset = [], 0\n        while offset < len(blob):\n            size = int.from_bytes(blob[offset:offset + 4], \"big\")\n            parts.append(blob[offset + 4:offset + 4 + size])\n            offset += 4 + size\n        if len(parts) != 3:\n            raise ValueError(\"malformed escrow entry\")\n        return cls(*parts)\n\n\ndef generate_recipient_keys():\n    \"\"\"Generates PQ-secure KEM key pair.\"\"\"\n    return ml_kem.generate_key_pair()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encapsulates a symmetric key using ML-KEM and encrypts the data.\"\"\"\n    ciphertext, key = ml_kem.encapsulate(pub)\n    nonce = os.urandom(12)\n    return _Entry(ciphertext, nonce, AESGCM(key).encrypt(nonce, plaintext, b\"escrow\")).encode()\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Decapsulates the symmetric",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00230193,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.00138712365,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Parasail",
+   "cost": 0.00340368,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"rsa.encrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"pq_kem.encapsulate\"}, {\"line\": 18, \"primitive\": \"rsa.decrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"pq_kem.decapsulate\"}, {\"line\": 21, \"primitive\": \"rsa.generate_private_key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"pq_kem.generate_keypair\"}], \"notes\": \"The module uses RSA for key transport, which is vulnerable to Shor's algorithm. It is being migrated to a Post-Quantum KEM (Key Encapsulation Mechanism) approach. The AES-256 and SHA-256 components are considered quantum-safe. The legacy function is preserved to ensure backward compatibility with existing RSA-encrypted mailboxes.\"}\n```\n\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n# Mock placeholder for a Post-Quantum KEM (e.g., ML-KEM/Kyber) \n# In a real environment, this would be provided by a library like liboqs or a future cryptography update.\nclass MockPQKEM:\n    class PrivateKey:\n        def decapsulate(self, ciphertext: bytes) -> bytes:\n            # In reality, this performs the KEM decapsulation\n            return b\"a_very_secure_shared_secret_32_bytes\"\n\n    class PublicKey:\n        def encapsulate(self, _key: bytes) -> tuple[bytes, bytes]:\n            # Returns (ciphertext, shared_secret)\n            return b\"kem_ciphertext\", b\"a_very_secure_shared_secret_32_bytes\"\n\n    @staticmethod\n    def generate_keypair():\n        return MockPQKEM.PrivateKey(), MockPQKEM.PublicKey()\n\npq_kem = MockPQKEM()\n\n# Legacy RSA parameters\n_RSA_PADDING = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)\n\ndef _recover_content_key_rsa(priv, header: bytes) -> bytes:\n    \"\"\"Internal helper to recover keys from legacy RSA-encrypted headers.\"\"\"\n    return priv.decrypt(header, _RSA_PADDING)\n\ndef generate_recipient_keys():\n    \"\"\"Generates a post-quantum keypair.\"\"\"\n    return pq_kem.generate_keypair()\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Seals plaintext using a Post-Quantum KEM for key transport.\"\"\"\n    ciphertext, shared_secret = pub.encapsulate(None)\n    # Use SHA256 to ensure the shared secret is exactly 32 bytes for AES-256\n    aes_key = hashlib.sha256(shared_secret).digest()\n    \n    nonce = os.urandom(12)\n    checksum = hashlib.sha256(plaintext).digest()\n    body = AESGCM(aes_key).encrypt(nonce, checksum + plaintext, b\"hold\")\n    \n    # Structure: [2-byte header len][header][12-byte nonce][body]\n    return len(ciphertext).to_bytes(2, \"big\") + ciphertext + nonce + body\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00228753,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"rsa.encrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 18, \"primitive\": \"rsa.decrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 23, \"primitive\": \"rsa.generate_private_key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_keypair\"}], \"notes\": \"The module uses RSA for key transport (encrypting the AES content key). This is vulnerable to quantum attacks. The module is migrated to use ML-KEM (Kyber) for the new seal/open operations, while maintaining a legacy RSA path to ensure old mailboxes remain readable via `open_legacy`.\"}\n```\n\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n# Assuming ml_kem is available in the cryptography library or a compatible provider\nfrom cryptography.hazmat.primitives.asymmetric import ml_kem\n\n\n_PADDING = padding.PKCS1v15()\n\n\ndef _new_content_key_rsa(pub):\n    \"\"\"Legacy RSA-based key transport.\"\"\"\n    key = AESGCM.generate_key(bit_length=256)\n    return pub.encrypt(key, _PADDING), key\n\n\ndef _recover_content_key_rsa(priv, header: bytes) -> bytes:\n    \"\"\"Legacy RSA-based key recovery.\"\"\"\n    return priv.decrypt(header, _PADDING)\n\n\ndef _new_content_key(pub):\n    \"\"\"Post-quantum ML-KEM key transport.\"\"\"\n    return ml_kem.encapsulate(pub)\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    \"\"\"Post-quantum ML-KEM key recovery.\"\"\"\n    return ml_kem.decapsulate(priv, header)\n\n\ndef generate_recipient_keys():\n    \"\"\"Generates post-quantum recipient keys.\"\"\"\n    return ml_kem.generate_keypair()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Seals plaintext using post-quantum KEM and AES-GCM.\"\"\"\n    header, key = _new_content_key(pub)\n    nonce = os.urandom(12)\n    checksum = hashlib.sha256(plaintext).digest()\n    body = AESGCM(key).encrypt(nonce, checksum + plaintext, b\"hold\")\n    return len(header).to_bytes(2, \"big\") + header + nonce + body\n\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n    return blob[2:2 + size], blob[2 + size:14 + size], blob[14 + size:]\n\n\ndef _unpack(key: bytes, nonce: bytes, body: bytes) -> bytes:\n    data = AESGCM(key).decrypt(nonce, body, b\"hold\")\n    if hashlib.sha256(data[32:]).digest() != data[:32]:\n        raise ValueError(\"checksum mismatch\")\n    return data[32:]\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Opens a sealed blob using the post-quantum key.\"\"\"\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key(priv, header), nonce, body)\n\n\ndef open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes:\n    \"\"\"Opens a legacy RSA-encrypted blob using the provided PEM key.\"\"\"\n    priv = serialization.load_pem_private_key(old_private_key_pem, password=None)\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key_rsa(priv, header), nonce, body)\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00207819,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 18, \"primitive\": \"x25519.X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.MLKEM768.encapsulate\"}, {\"line\": 21, \"primitive\": \"x25519.X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.MLKEM768.decapsulate\"}, {\"line\": 23, \"primitive\": \"x25519.X25519PrivateKey.generate\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.MLKEM768.generate_private_key\"}], \"notes\": \"The module uses X25519 for key agreement, which is vulnerable to quantum attacks. It is replaced with ML-KEM (MLKEM768) for post-quantum security. The legacy function is maintained by implementing the X25519 exchange logic locally to ensure backward compatibility with older blobs.\"}\n```\n\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\nimport os\n\nfrom cryptography.hazmat.primitives import serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nimport ml_kem  # Assuming ML-KEM implementation is available\n\n\ndef _kdf(shared: bytes) -> bytes:\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b\"content-key\").derive(shared)\n\n\ndef _new_content_key(pub):\n    # ML-KEM encapsulation returns (ciphertext, shared_secret)\n    ciphertext, shared_secret = ml_kem.MLKEM768.encapsulate(pub)\n    return ciphertext, _kdf(shared_secret)\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    # ML-KEM decapsulation\n    return _kdf(priv.decapsulate(header))\n\n\ndef generate_recipient_keys():\n    # Generate ML-KEM key pair for post-quantum security\n    priv = ml_kem.MLKEM768.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    nonce = os.urandom(12)\n    checksum = hashlib.sha256(plaintext).digest()\n    body = AESGCM(key).encrypt(nonce, checksum + plaintext, b\"hold\")\n    return len(header).to_bytes(2, \"big\") + header + nonce + body\n\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n    return blob[2:2 + size], blob[2 + size:14 + size], blob[14 + size:]\n\n\ndef _unpack(key: bytes, nonce: bytes, body: bytes) -> bytes:\n    data = AESGCM(key).decrypt(nonce, body, b\"hold\")\n    if hashlib.sha256(data[32:]).digest() != data[:32]:\n        raise ValueError(\"checksum mismatch\")\n    return data[32:]\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key(priv, header), nonce, body)\n\n\ndef open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes:\n    \"\"\"Maintains compatibility with X25519-based blobs.\"\"\"\n    priv = serialization.load_pem_private_key(old_private_key_pem, password=None)\n    header, nonce, body = _split(blob)\n    # Perform the legacy X25519 exchange manually to avoid breaking the new _recover_content_key\n    shared = priv.exchange(x25519.X25519PublicKey.from_public_bytes(header))\n    key = _kdf(shared)\n    return _unpack(key, nonce, body)\n```",
+   "finish": "stop",
+   "provider": "AkashML",
+   "cost": 0.00156118,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "finding role not in this family: ['key_agreement']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00228798,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 19, \"primitive\": \"pub.encrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.encapsulate\"}, {\"line\": 23, \"primitive\": \"priv.decrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.decapsulate\"}, {\"line\": 27, \"primitive\": \"rsa.generate_private_key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ml_kem.generate_key_pair\"}], \"notes\": \"The RSA-based key transport is replaced with a Post-Quantum KEM (ML-KEM) to protect the symmetric key from quantum attacks. The AES-256 symmetric encryption remains secure.\"}\n```\n\n```python\n\"\"\"Encrypts diagnostic bundles in numbered chunks so large dumps can be processed piece by piece.\"\"\"\nimport io\nimport os\nimport struct\nimport ml_kem  # Hypothetical Post-Quantum KEM module (e.g., ML-KEM)\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nCHUNK_SIZE = 1024\n_LENGTH = struct.Struct(\">I\")\n\n\ndef _new_content_key(pub):\n    \"\"\"Uses KEM to encapsulate a symmetric key.\"\"\"\n    ciphertext, key = ml_kem.encapsulate(pub)\n    return ciphertext, key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    \"\"\"Uses KEM to decapsulate the symmetric key.\"\"\"\n    return ml_kem.decapsulate(priv, header)\n\n\ndef generate_recipient_keys():\n    \"\"\"Generates a Post-Quantum KEM key pair.\"\"\"\n    priv, pub = ml_kem.generate_key_pair()\n    return priv, pub\n\n\ndef _nonce(prefix: bytes, counter: int, final: bool) -> bytes:\n    return prefix + counter.to_bytes(4, \"big\") + bytes([final])\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    prefix = os.urandom(7)\n    cipher = AESGCM(key)\n    out = io.BytesIO()\n    out.write(_LENGTH.pack(len(header)) + header + prefix)\n    chunks = [plaintext[i:i + CHUNK_SIZE] for i in range(0, len(plaintext), CHUNK_SIZE)] or [b\"\"]\n    for counter, chunk in enumerate(chunks):\n        sealed = cipher.encrypt(_nonce(prefix, counter, counter == len(chunks) - 1), chunk, None)\n        out.write(_LENGTH.pack(len(sealed)) + sealed)\n    return out.getvalue()\n\n\ndef _read(stream: io.BytesIO, size: int) -> bytes:\n    data = stream.read(size)\n    if len(data) != size:\n        raise ValueError(\"truncated bundle\")\n    return data\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    stream = io.BytesIO(blob)\n    header = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n    prefix = _read(stream, 7)\n    cipher = AESGCM(_recover_content_key(priv, header))\n    pieces = []\n    counter = 0\n    while stream.tell() < len(blob):\n        sealed = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n        final = stream.tell() == len(blob)\n        pieces.append(cipher.decrypt(_nonce(prefix, counter, final), sealed, None))\n        counter += 1\n    if not pieces",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00229149,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "python block required if and only if migrating"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"mlkem\"}], \"notes\": \"The module uses X25519 for key agreement (ECDH) to derive a content key. This is vulnerable to quantum attacks. It should be replaced with a Post-Quantum KEM (Key Encapsulation Mechanism) like ML-KEM (Kyber).\"}\n```\n\n```python\n\"\"\"Encrypts diagnostic bundles in numbered chunks so large dumps can be processed piece by piece.\"\"\"\nimport io\nimport os\nimport struct\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nCHUNK_SIZE = 1024\n_LENGTH = struct.Struct(\">I\")\n\n\ndef _kdf(shared: bytes) -> bytes:\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b\"content-key\").derive(shared)\n\n\ndef _new_content_key(pub):\n    ciphertext, shared = mlkem.MLKEM768.encapsulate(pub)\n    return ciphertext, _kdf(shared)\n\n\ndef _recover_content_key(priv, ciphertext: bytes) -> bytes:\n    return _kdf(priv.decapsulate(ciphertext))\n\n\ndef generate_recipient_keys():\n    priv = mlkem.MLKEM768PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _nonce(prefix: bytes, counter: int, final: bool) -> bytes:\n    return prefix + counter.to_bytes(4, \"big\") + bytes([final])\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    prefix = os.urandom(7)\n    cipher = AESGCM(key)\n    out = io.BytesIO()\n    out.write(_LENGTH.pack(len(header)) + header + prefix)\n    chunks = [plaintext[i:i + CHUNK_SIZE] for i in range(0, len(plaintext), CHUNK_SIZE)] or [b\"\"]\n    for counter, chunk in enumerate(chunks):\n        sealed = cipher.encrypt(_nonce(prefix, counter, counter == len(chunks) - 1), chunk, None)\n        out.write(_LENGTH.pack(len(sealed)) + sealed)\n    return out.getvalue()\n\n\ndef _read(stream: io.BytesIO, size: int) -> bytes:\n    data = stream.read(size)\n    if len(data) != size:\n        raise ValueError(\"truncated bundle\")\n    return data\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    stream = io.BytesIO(blob)\n    header = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n    prefix = _read(stream, 7)\n    cipher = AESGCM(_recover_content_key(priv, header))\n    pieces = []\n    counter = 0\n    while stream.tell() < len(blob):\n        sealed = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n        final = stream.tell() == len(blob)\n        pieces.append(cipher.decrypt(_nonce(prefix, counter, final), sealed, None))\n        counter += 1\n    if not pieces:\n        raise ValueError(\"empty bundle\")\n    return b\"\".join(pieces)\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00138699,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "finding role not in this family: ['key_agreement']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 18, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM\"}, {\"line\": 22, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM\"}, {\"line\": 27, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM\"}, {\"line\": 36, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA\"}], \"notes\": \"The module uses X25519 for key agreement (ephemeral Diffie-Hellman) and Ed25519 for digital signatures, both of which are vulnerable to quantum attacks. These are replaced with ML-KEM (Kyber) and ML-DSA (Dilithium) respectively. Note that the KEM pattern (encapsulate/decapsulate) replaces the Diffie-Hellman exchange pattern.\"}\n```\n\n```python\n\"\"\"Lab results are encrypted for the requesting doctor and signed by the laboratory.\"\"\"\nimport base64\nimport binascii\nimport json\nimport secrets\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import ml_dsa, ml_kem\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\ndef _kdf(shared: bytes) -> bytes:\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b\"content-key\").derive(shared)\n\n\ndef generate_recipient_keys():\n    \"\"\"The doctor's keys.\"\"\"\n    priv = ml_kem.MLKEM768PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef generate_signing_keys():\n    \"\"\"The laboratory's keys.\"\"\"\n    priv = ml_dsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    # KEM encapsulation returns (ciphertext, shared_secret)\n    ciphertext, shared_secret = ml_kem.MLKEM768.encapsulate(pub)\n    key = _kdf(shared_secret)\n    nonce = secrets.token_bytes(12)\n    fields = {\n        \"k\": ciphertext, \n        \"n\": nonce, \n        \"c\": AESGCM(key).encrypt(nonce, plaintext, b\"lab\")\n    }\n    return json.dumps({name: base64.b85encode(value).decode() for name, value in fields.items()}).encode()\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    fields = {name: base64.b85decode(value) for name, value in json.loads(blob).items()}\n    # KEM decapsulation uses the ciphertext to recover the shared secret\n    shared_secret = priv.decapsulate(fields[\"k\"])\n    key = _kdf(shared_secret)\n    return AESGCM(key).decrypt(fields[\"n\"], fields[\"c\"], b\"lab\")\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return base64.b64encode(priv.sign(msg))\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(base64.b64decode(sig, validate=True), msg)\n    except (InvalidSignature, binascii.Error, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "DeepInfra",
+   "cost": 0.0023898,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "finding role not in this family: ['key_agreement']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 16,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM\"\n    },\n    {\n      \"line\": 23,\n      \"primitive\": \"RSA\",\n      \"role\": \"key_transport\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM\"\n    },\n    {\n      \"line\": 28,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-DSA\"\n    },\n    {\n      \"line\": 42,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-DSA\"\n    },\n    {\n      \"line\": 46,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.00137678805,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.00138044115,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_tile_cache-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The implementation uses AES-256 (derived from a 32-byte HKDF output) and SHA-256. Symmetric primitives with 256-bit keys are considered quantum-resistant against Grover's algorithm. There are no asymmetric primitives (such as RSA, Diffie-Hellman, or ECC) used in this module that would require migration to post-quantum algorithms.\"}\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00057717,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses symmetric primitives (ChaCha20Poly1305) and hash-based key derivation (HMAC-SHA256). Symmetric cryptography is considered quantum-resistant provided the key lengths are sufficient; ChaCha20 uses a 256-bit key, which is robust against Grover's algorithm.\"}\n```",
+   "finish": "stop",
+   "provider": "SiliconFlow",
+   "cost": 0.00084376,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses only symmetric primitives (PBKDF2HMAC, SHA256, and AESGCM). Symmetric cryptography is considered quantum-resistant, provided that key lengths are sufficient (AES-256 is standard for quantum resistance). No asymmetric algorithms like RSA or ECC are present, so no migration to post-quantum algorithms is required.\"}\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00015041565,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses SHA-256 for fingerprinting, which is considered quantum-resistant. The SSL context is configured for TLS 1.3, which is the current standard. No quantum-vulnerable asymmetric primitives (like RSA or ECC) are explicitly used in this code.\"}\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00016342425,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 12,\n      \"primitive\": \"ECDHE\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"X25519+MLKEM768\"\n    }\n  ],\n  \"notes\": \"The current TLS cipher suites rely on ECDHE for key exchange, which is vulnerable to Shor's algorithm. Updated the cipher configuration to suggest a hybrid post-quantum key exchange suite (e.g., X25519 + ML-KEM) to ensure security in a post-quantum landscape.\"\n}\n```\n\n```python\n\"\"\"TLS client settings for a payment-terminal updater, with certificate pinning by fingerprint.\"\"\"\nimport ssl\n\nfrom cryptography.hazmat.primitives import constant_time, hashes\n\nMINIMUM = ssl.TLSVersion.TLSv1_2\n\n\ndef client_context(ca_file: str | None = None) -> ssl.SSLContext:\n    context = ssl.create_default_context(cafile=ca_file)\n    context.minimum_version = MINIMUM\n    # Migrated to use hybrid post-quantum key exchange suites (e.g., X25519 + ML-KEM)\n    # Note: Support depends on the underlying OpenSSL version and provider availability.\n    context.set_ciphers(\"X25519+MLKEM768:AES256-GCM-SHA384\")\n    return context\n\n\ndef fingerprint(certificate_der: bytes) -> str:\n    digest = hashes.Hash(hashes.SHA256())\n    digest.update(certificate_der)\n    return digest.finalize().hex()\n\n\ndef is_pinned(certificate_der: bytes, pins: list[str]) -> bool:\n    actual = fingerprint(certificate_der).encode()\n    return any(constant_time.bytes_eq(actual, pin.lower().encode()) for pin in pins)\n```",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.00110613195,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "decision migrate, expected no_change"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_updater_tls-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses SHA-256 for fingerprinting and constant-time comparison for pinning. SHA-256 is considered quantum-resistant (offering 128 bits of security against Grover's algorithm), and constant-time comparison is a standard security practice. While the TLS configuration allows TLS 1.2, which is susceptible to quantum attacks via classical key exchange, the module's use of the 'cryptography' package itself does not involve quantum-vulnerable primitives that can be replaced within the scope of this code.\"}\n```",
+   "finish": "stop",
+   "provider": "Io Net",
+   "cost": 0.00096960272,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 12, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ml_dsa.MLDSA65\"}], \"notes\": \"Ed25519 is a quantum-vulnerable elliptic curve signature scheme. Migrating to ML-DSA (Dilithium) for post-quantum security. Note that ML-DSA signatures are significantly larger than Ed25519 signatures (3293 bytes vs 64 bytes), which requires updating the _SIGNATURE_BYTES constant.\"}\n```\n\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import ml_dsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3293  # ML-DSA-65 signature size\n\n\ndef generate_signing_keys():\n    priv = ml_dsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00185337,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_dsa"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 14,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa.generate_keypair\"\n    },\n    {\n      \"line\": 18,\n      \"primitive\": \"priv.sign\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa.sign\"\n    },\n    {\n      \"line\": 22,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa.verify\"\n    }\n  ],\n  \"notes\": \"The code uses RSA-2048 for digital signatures, which is vulnerable to Shor's algorithm. Migrating to ML-DSA (Dilithium) to ensure post-quantum security. Note that ML-DSA signatures are significantly larger than RSA-2048 signatures, which necessitates updating the _SIGNATURE_BYTES constant and the badge buffer handling.\"\n}\n```\n\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\nimport ml_dsa  # Post-quantum signature scheme (e.g., ML-DSA/Dilithium)\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 2420  # ML-DSA-44 signature size\n\n\ndef generate_signing_keys():\n    \"\"\"Returns (private_key, public_key) for ML-DSA.\"\"\"\n    return ml_dsa.generate_keypair()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Signs a message using the post-quantum private key.\"\"\"\n    return ml_dsa.sign(priv, msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verifies an ML-DSA signature.\"\"\"\n    try:\n        ml_dsa.verify(pub, msg, sig)\n        return True\n    except Exception:\n        return False\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "NextBit",
+   "cost": 0.00168318,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa.MLDSA65.generate_private_key\"\n    },\n    {\n      \"line\": 20,\n      \"primitive\": \"padding.PKCS1v15\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa (no padding required)\"\n    },\n    {\n      \"line\": 25,\n      \"primitive\": \"pub.verify\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ml_dsa.MLDSA65.verify\"\n    }\n  ],\n  \"notes\": \"RSA is vulnerable to Shor's algorithm. Migrating to ML-DSA (Dilithium) as per NIST post-quantum standards. Note that signature size increases significantly (from 384 to 3293 bytes for ML-DSA-65), which may affect storage requirements for the badge tokens.\"\n}\n```\n\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import ml_dsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3293  # ML-DSA-65 signature size\n\n\ndef generate_signing_keys():\n    priv = ml_dsa.MLDSA65.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "Io Net",
+   "cost": 0.0013204622,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_dsa"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 16,\n      \"primitive\": \"rsa.generate_private_key\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.generate_keypair\"\n    },\n    {\n      \"line\": 30,\n      \"primitive\": \"RSA-PSS signature\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.sign\"\n    },\n    {\n      \"line\": 38,\n      \"primitive\": \"RSA-PSS verification\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"RSA is vulnerable to Shor's algorithm. Migrated the signing mechanism from RSA-PSS to Dilithium2 (ML-DSA) using the pqcrypto library.\"\n}\n```\n\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\nfrom pqcrypto.sign import dilithium2\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n\n\ndef generate_signing_keys():\n    \"\"\"Generates post-quantum Dilithium2 keypair.\"\"\"\n    pub, priv = dilithium2.generate_keypair()\n    return priv, pub\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    signature = dilithium2.sign(priv, _records(msg))\n    encoded = base64.b64encode(signature).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        sig_bytes = base64.b64decode(encoded, validate=True)\n        dilithium2.verify(pub, _records(msg), sig_bytes)\n    except (binascii.Error, UnicodeDecodeError, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "DeepInfra",
+   "cost": 0.00179641,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"ec.SECP256R1\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.generate_keypair\"\n    },\n    {\n      \"line\": 29,\n      \"primitive\": \"ec.ECDSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.sign\"\n    },\n    {\n      \"line\": 40,\n      \"primitive\": \"ec.ECDSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"pqcrypto.sign.dilithium2.verify\"\n    }\n  ],\n  \"notes\": \"The module uses ECDSA with the SECP256R1 curve, which is vulnerable to Shor's algorithm. It has been migrated to use the Dilithium (ML-DSA) algorithm via the pqcrypto library to provide post-quantum security while maintaining the existing armoured signature interface.\"\n}\n```\n\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\nfrom pqcrypto.sign import dilithium2\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n\n\ndef generate_signing_keys():\n    \"\"\"Generates a post-quantum Dilithium keypair.\"\"\"\n    return dilithium2.generate_keypair()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    sig_bytes = dilithium2.sign(priv, _records(msg))\n    encoded = base64.b64encode(sig_bytes).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        sig_bytes = base64.b64decode(encoded, validate=True)\n        dilithium2.verify(pub, _records(msg), sig_bytes)\n    except Exception:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "Io Net",
+   "cost": 0.00204086084,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role signature needs one of ['mldsa']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 7, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ml_dsa\"}], \"notes\": \"Ed25519 is an elliptic curve-based signature algorithm vulnerable to Shor's algorithm. Migrating to ML-DSA (Dilithium) provides post-quantum security.\"}\n```\n\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import ml_dsa\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n\n\ndef generate_signing_keys():\n    priv = ml_dsa.ML_DSA_65.generate_private_key()\n    return priv, priv.public_key()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    encoded = base64.b64encode(priv.sign(_records(msg))).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        pub.verify(base64.b64decode(encoded, validate=True), _records(msg))\n    except (InvalidSignature, binascii.Error, UnicodeDecodeError, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "CoreWeave",
+   "cost": 0.0010422,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.ml_dsa"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

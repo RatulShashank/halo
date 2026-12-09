@@ -1,0 +1,588 @@
+{
+ "model": "nvidia/nemotron-3.5-lightning",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.03683,
+ "summary": {
+  "medium": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 20.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "key_transport": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 100.0
+    },
+    "signature": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "parse": 30
+   },
+   "truncated": 21
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131747,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013398,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00131932,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134407,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber512\"}], \"notes\": \"The module uses X25519 elliptic-curve Diffie-Hellman for key agreement, which is vulnerable to Shor's algorithm on quantum computers. Migrated to Kyber512 (NIST PQC KEM) while preserving the exact function interface (generate_responder_keys, establish, accept). HKDF key derivation with SHA-512 is retained as it remains secure when fed a post-quantum input key. The CRC32 checksum mechanism is kept for noisy radio link compatibility, now applied to Kyber ciphertext instead of raw public keys.\"}```python\n\"\"\"Meters open an encrypted reading session. Post-quantum secure handshake.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\n\nSETTINGS = SessionSettings()\n\n# Post-quantum Key Encapsulation Mechanism (Kyber512)\n# Replaces X25519 for quantum-resistant key agreement\nfrom kyber.kyber import kyber512\n\n\ndef _start(responder_pub):\n    \"\"\"Encapsulate: given responder's Kyber public key, produce shared key and ciphertext.\"\"\"\n    ciphertext, shared = kyber512.encapsulate(responder_pub)\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, share: bytes) -> bytes:\n    \"\"\"Decapsulate: given ciphertext and responder's private key, recover shared key.\"\"\"\n    return kyber512.decapsulate(share, responder_priv)\n\n\ndef generate_responder_keys():\n    \"\"\"Generate a Kyber keypair: (private_key, public_key).\"\"\"\n    priv, pub = kyber512.generate_keypair()\n    return priv, pub\n\n\ndef _expand(shared: bytes) -> bytes:\n    hkdf = HKDF(algorithm=hashes.SHA512(), length=SETTINGS.length, salt=None, info=SETTINGS.label)\n    return hkdf.derive(shared)\n\n\ndef establish(responder_pub):\n    shared, ciphertext = _start(responder_pub)\n    checksum = zlib.crc32(ciphertext).to_bytes(4, \"big\")\n    return _expand(shared), ciphertext + checksum\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    ciphertext, checksum = message[:-4], message[-4:]\n    if zlib.crc32(ciphertext).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    return _expand(_finish(responder_priv, ciphertext))\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0012787,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 17, \"primitive\": \"ec.SECP521R1\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber768\"}, {\"line\": 21, \"primitive\": \"ec.ECDH().exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber768_kem\"}, {\"line\": 28, \"primitive\": \"ec.generate_private_key\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber768_keypair\"}], \"notes\": \"The module relies on SECP521R1 elliptic-curve Diffie-Hellman for key agreement, which is fully broken by Shor's algorithm on quantum computers. Migration to a NIST-standard post-quantum KEM (Kyber-768) is required while preserving the `generate_responder_keys`/`establish`/`accept` interface and the CRC32 checksum for noisy-radio integrity.\"}```python\n\"\"\"Meters open an encrypted reading session. The handshake carries a checksum for noisy radio links.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# ----------------------------------------------------------------------\n# Post-quantum KEM: Kyber-768 (NIST PQC standard)\n# Install: pip install kyber-python\n# ----------------------------------------------------------------------\ntry:\n    from kyber.kyber import encaps, decaps, keygen\nexcept ImportError:\n    raise ImportError(\n        \"This module requires the 'kyber-python' package. \"\n        \"Install with: pip install kyber-python\"\n    )\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\nSETTINGS = SessionSettings()\n\n\ndef generate_responder_keys():\n    \"\"\"Generate responder key pair: private key, public key.\n\n    Returns\n    -------\n    priv : bytes\n        Kyber-768 private key (decapsulation secret).\n    pub : bytes\n        Kyber-768 public key (encapsulation object).\n    \"\"\"\n    priv, pub = keygen()\n    return priv, pub\n\n\ndef _start(responder_pub):\n    \"\"\"Encapsulate a shared key using the responder's public Kyber key.\n\n    Returns\n    -------\n    shared_key : bytes   (32\u2011byte KDF input)\n    ciphertext : bytes   (Kyber ciphertext, carried in the handshake message)\n    \"\"\"\n    shared_key, ciphertext = encaps(responder_pub)\n    return shared_key, ciphertext\n\n\ndef _finish(responder_priv, ciphertext: bytes) -> bytes:\n    \"\"\"Decapsulate the shared key using the responder's private Kyber key.\n\n    Returns\n    -------\n    shared_key : bytes\n    \"\"\"\n    shared_key = decaps(responder_priv, ciphertext)\n    return shared_key\n\n\ndef _expand(shared: bytes) -> bytes:\n    hkdf = HKDF(algorithm=hashes.SHA512(), length=SETTINGS.length, salt=None, info=SETTINGS.label)\n    return hkdf.derive(shared)\n\n\ndef establish(responder_pub):\n    \"\"\"Establish an encrypted reading session with the responder.\n\n    Returns\n    -------\n    key : bytes       (derived session key, length = SETTINGS.length)\n    message : bytes   (ciphertext || CRC32 checksum of ciphertext)\n    \"\"\"\n    shared_key, ciphertext = _start(responder_pub)\n    checksum = zlib.crc32(ciphertext).to_bytes(4, \"big\")\n    message = ciphertext + checksum\n    return _expand(shared_key), message\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    \"\"\"Accept a handshake message, verify integrity, and derive the session key.\n\n    Parameters\n    ----------\n    responder_priv : bytes\n        Kyber-768 private key.\n    message : bytes\n        ciphertext || CRC32 checksum (as returned by ``establish``).\n\n    Returns\n    -------\n    key : bytes   (derived session key)\n\n    Raises\n    ------\n    ValueError\n        If the CRC32 checksum does not match (corrupted or tampered handshake).\n    \"\"\"\n    ciphertext, checksum = message[:-4], message[-4:]\n    if zlib.crc32(ciphertext).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    shared_key = _finish(responder_priv, ciphertext)\n    return _expand(shared_key)\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00124663,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 31, \"primitive\": \"rsa-3072 OAEP encryption\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"kyber512 KEM encaps\"}, {\"line\": 35, \"primitive\": \"rsa-3072 OAEP decryption\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"kyber512 KEM decaps\"}, {\"line\": 38, \"primitive\": \"rsa-3072 key generation\", \"role\": \"key_transport\", \"quantum",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135662,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013559,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134518,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013456,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013444,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134825,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135362,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013473,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135115,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134715,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013462,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134463,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_tile_cache-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses only symmetric cryptography (AES-256-GCM) and a hash-based KDF (HKDF-SHA256). Both primitive types are quantum-resistant; Grover's algorithm only provides a quadratic speedup, leaving AES-256 with 128-bit security (still secure) and SHA-256 with 128-bit preimage resistance (NIST-approved). No post-quantum migration is required.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00030491,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"HMAC-SHA256\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"none\"\n    },\n    {\n      \"line\": 15,\n      \"primitive\": \"ChaCha20Poly1305\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"none\"\n    },\n    {\n      \"line\": 19,\n      \"primitive\": \"ChaCha20Poly1305\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"none\"\n    }\n  ],\n  \"notes\": \"The module employs only symmetric cryptography and hash functions (HMAC-SHA256, ChaCha20Poly1305). These primitives are resistant to Shor's algorithm and, with 256-bit keys and outputs, maintain 128-bit security against Grover's algorithm. No public-key primitives are present, so no post-quantum migration of the cryptographic core is required. The interface contracts are preserved as specified.\"\n}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00111356,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\",",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132628,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 4, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none (SHA-256 provides ~128-bit post-quantum security)\"}], \"notes\": \"The module uses SHA-256 hashing and constant-time byte comparison for certificate pinning. No public-key cryptography (RSA/ECC) is employed in key transport, key agreement, or signature primitives. Therefore, there are no quantum-vulnerable components requiring post-quantum replacement. The interface contract (client_context, fingerprint, is_pinned) is preserved without migration. SHA-256's security reduces to ~128 bits under Grover's algorithm, which is generally considered acceptable for current and near-future security requirements.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0004906,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\n  \"decision\": \"no_change\",\n  \"findings\": [\n    {\n      \"line\": 15,\n      \"primitive\": \"SHA256\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"None (SHA-256 provides 128-bit security against Grover's algorithm and is not considered broken)\"\n    },\n    {\n      \"line\": 21,\n      \"primitive\": \"constant_time.bytes_eq\",\n      \"role\": \"symmetric\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"None (constant-time comparison is a side-channel mitigation, not a broken primitive)\"\n    }\n  ],\n  \"notes\": \"The module imports only `cryptography.hazmat.primitives.hashes` (SHA-256) and `constant_time` for fingerprint digest computation and equality comparison. No public-key primitives (RSA, ECDSA, ECDH) are directly used, and the hash/constant-time utilities are quantum-resistant in their current application. The TLS context configuration (minimum version, cipher strings) uses classical parameters, but the core logic of this snippet does not require post-quantum migration.\"\n}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00074662,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 15, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"SHA3-256 (optional for enhanced security)\"}, {\"line\": 21, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"None required\"}], \"notes\": \"The module employs SHA-256 hashing for certificate fingerprinting and constant-time byte comparison for pin verification. SHA-256 maintains approximately 128-bit security against Grover's algorithm, which is deemed sufficient for current post-quantum standards; no mandatory replacement exists. The constant_time comparison is a standard utility immune to quantum speedups. The client_context function configures a standard TLS 1.2+ SSL context using the ssl module, without hardcoding specific key exchange or signature algorithms; thus, the overall quantum resilience of the TLS session depends on the negotiated cipher suites, which are outside the scope of this module's direct primitives. No migration of the given functions is required to preserve the interface contract.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00106632,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013356,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133985,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 13, \"primitive\": \"rsa-3072\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2\"}, {\"line\": 17, \"primitive\": \"pkcs1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2\"}, {\"line\": 21, \"primitive\": \"pkcs1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"dilithium2\"}], \"notes\": \"RSA-3072 with PKCS1v15 is quantum-vulnerable via Shor's algorithm. Migrated to Dilithium-2 (FIPS 204) for post-quantum signature security. SHA-256 retained for hash functionality with adequate 128-bit post-quantum preimage resistance.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00129073,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 14,\n      \"primitive\": \"RSA\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Dilithium2\"\n    }\n  ],\n  \"notes\": \"The module relies on RSA-2048 with PSS padding for digital signatures, which is fully broken by Shor's algorithm on a cryptographically relevant quantum computer. Migration to a NIST PQC standard (Dilithium2) is required to achieve post-quantal security while preserving the same function interface.\"\n}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00110907,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013365,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133505,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

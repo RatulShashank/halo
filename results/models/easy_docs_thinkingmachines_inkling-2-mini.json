@@ -1,0 +1,593 @@
+{
+ "model": "thinkingmachines/inkling-2-mini",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [
+  "reference_card.txt",
+  "rules.txt"
+ ],
+ "cost_usd": 0.02317,
+ "summary": {
+  "medium": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 13.3,
+   "code_only_pass_rate": 90.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 83.3
+    },
+    "key_transport": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 77.8
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 33.3,
+     "code_only": 100.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 33.3,
+     "code_only": 100.0
+    },
+    "signature": {
+     "n": 6,
+     "pass_rate": 16.7,
+     "code_only": 100.0
+    }
+   },
+   "failed_at": {
+    "parse": 24,
+    "static": 1,
+    "label": 1
+   },
+   "truncated": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"X25519 + ML-KEM-768 combined via HKDF\"}, {\"line\": 15, \"primitive\": \"x25519.X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 encapsulate + X25519 exchange, secrets combined with HKDF over the transcript\"}, {\"line\": 20, \"primitive\": \"x25519.X25519PrivateKey.exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 decapsulate + X25519 exchange\"}, {\"line\": 24, \"primitive\": \"x25519.X25519PrivateKey.generate\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid keypair: MLKEM768PrivateKey + X25519PrivateKey\"}, {\"line\": 45, \"primitive\": \"x25519.X25519PublicKey.from_public_bytes\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 ciphertext + X25519 public share\"}], \"notes\": \"X25519 key agreement is quantum-vulnerable; migrated to a hybrid ML-KEM-768 + X25519 scheme with both secrets combined through HKDF over the transcript (nonce, ephemeral share, ciphertext). Message payload grows (ML-KEM ciphertext ~1,088 B), so the hello JSON now carries a separate ct field. ML-KEM decapsulate uses implicit rejection: a tampered ciphertext yields a wrong shared secret silently, so accept() may return a mismatched key rather than raising \u2014 the same trust model as before (key agreement, not authentication). Keys/messages from the old scheme are not interoperable; old data is only readable with the old key.\"}\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub):\n    mlkem_pub, x25519_pub = responder_pub\n    ephemeral = x25519.X25519PrivateKey.generate()\n    shared_mlkem, ciphertext = mlkem_pub.encapsulate()\n    shared_x = ephemeral.exchange(x25519_pub)\n    return shared_mlkem, shared_x, ephemeral.public_key().public_bytes_raw(), ciphertext\n\n\ndef _finish(responder_priv, share: bytes, ciphertext: bytes):\n    mlkem_priv, x25519_priv = responder_priv\n    shared_mlkem = mlkem_priv.decapsulate(ciphertext)\n    shared_x = x25519_priv.exchange(x25519.X25519PublicKey.from_public_bytes(share))\n    return shared_mlkem, shared_x\n\n\ndef generate_responder_keys():\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x25519_priv = x25519.X25519PrivateKey.generate()\n    priv = (mlkem_priv, x25519_priv)\n    pub = (mlkem_priv.public_key(), x25519_priv.public_key())\n    return priv, pub\n\n\ndef _session_key(shared_mlkem: bytes, shared_x: bytes, player_nonce: str, share: bytes, ciphertext: bytes) -> bytes:\n    combined = shared_mlkem + shared_x\n    info = b\"lobby session \" + player_nonce.encode() + b\"|\" + share + b\"|\" + ciphertext\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(combined)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared_mlkem, shared_x, share, ciphertext = _start(responder_pub)\n    hello = {\n        \"type\": \"join\",\n        \"nonce\": nonce,\n        \"share\": base64.b64encode(share).decode(),\n        \"ct\": base64.b64encode(ciphertext).decode(),\n    }\n    log.debug(\"join request prepared\")\n    return _session_key(shared_mlkem, shared_x, nonce, share, ciphertext), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    ciphertext = base64.b64decode(hello[\"ct\"], validate=True)\n    shared_mlkem, shared_x = _finish(responder_priv, share, ciphertext)\n    return _session_key(shared_mlkem, shared_x, hello[\"nonce\"], share, ciphertext)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00083142,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ECDH P-256 (ec.SECP256R1 / exchange)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"X25519 + ML-KEM-768 (hybrid), secrets combined through HKDF over the transcript\"}, {\"line\": 22, \"primitive\": \"ECDH P-256 (ec.EllipticCurvePublicKey.from_encoded_point / exchange)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"X25519 + ML-KEM-768 (hybrid), secrets combined through HKDF over the transcript\"}], \"notes\": \"P-256 ECDH is quantum-vulnerable; replaced with a hybrid X25519 + ML-KEM-768 key agreement. Responder keypair is now a tuple (MLKEM768PrivateKey, X25519PrivateKey); its public counterpart is a tuple of public keys passed in-process (no single byte serialisation). Message now carries an ML-KEM ciphertext (1,088 B) and an X25519 share instead of a single uncompressed point, so parsing is base64/JSON of two fields. ML-KEM decapsulate never raises (implicit rejection): a tampered ciphertext yields a mismatched secret, so the session keys will simply not agree \u2014 do not rely on an exception for integrity. HKDF-SHA256 and the JSON envelope are unchanged. Old P-256-era keys/messages are not compatible with the new scheme.\"}\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef generate_responder_keys():\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x_priv = x25519.X25519PrivateKey.generate()\n    return (mlkem_priv, x_priv), (mlkem_priv.public_key(), x_priv.public_key())\n\n\ndef _session_key(shared_mlkem: bytes, shared_x: bytes, player_nonce: str, transcript: bytes) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode() + b\"|\" + transcript\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared_mlkem + shared_x)\n\n\ndef establish(responder_pub):\n    mlkem_pub, x_pub = responder_pub\n    nonce = secrets.token_hex(8)\n    shared_mlkem, ciphertext = mlkem_pub.encapsulate()\n    x_priv = x25519.X25519PrivateKey.generate()\n    x_share = x_priv.public_key().public_bytes_raw()\n    shared_x = x_priv.exchange(x_pub)\n    transcript = ciphertext + x_share\n    hello = {\n        \"type\": \"join\",\n        \"nonce\": nonce,\n        \"ciphertext\": base64.b64encode(ciphertext).decode(),\n        \"xshare\": base64.b64encode(x_share).decode(),\n    }\n    log.debug(\"join request prepared\")\n    return _session_key(shared_mlkem, shared_x, nonce, transcript), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    mlkem_priv, x_priv = responder_priv\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"ciphertext\"], validate=True)\n    x_share = base64.b64decode(hello[\"xshare\"], validate=True)\n    shared_mlkem = mlkem_priv.decapsulate(ciphertext)\n    x_peer = x25519.X25519PublicKey.from_public_bytes(x_share)\n    shared_x = x_priv.exchange(x_peer)\n    return _session_key(shared_mlkem, shared_x, hello[\"nonce\"], ciphertext + x_share)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00113694,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ECDH (SECP384R1) ephemeral key agreement\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"X25519 ephemeral + ML-KEM-768 to responder, both secrets combined via HKDF over the transcript\"}, {\"line\": 19, \"primitive\": \"ECDH shared secret\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 shared secret + X25519 shared secret\"}, {\"line\": 27, \"primitive\": \"SECP384R1 static responder keypair\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 static keypair + X25519 static keypair\"}, {\"line\": 33, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (now derives from both hybrid secrets)\"}], \"notes\": \"Key agreement (ECDH P-384) is quantum-vulnerable; migrated to hybrid X25519 + ML-KEM-768 with HKDF over the transcript. ML-KEM decapsulation never raises (implicit rejection), so a tampered/wrong ciphertext yields a wrong key rather than an error; do not rely on accept() to detect tampering. The responder public key is no longer a single object: it is now a (ML-KEM-768 public key, X25519 public key) pair, and the join message carries an ML-KEM ciphertext (~1,088 B) plus an X25519 share (32 B) instead of one ~97 B point. Old transcripts/keys are not interoperable with the migrated module.\"}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n\ndef _session_key(mlkem_shared: bytes, x25519_shared: bytes, transcript: bytes) -> bytes:\n    info = b\"lobby session v2 \" + transcript\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(\n        mlkem_shared + x25519_shared\n    )\n\n\ndef generate_responder_keys():\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x25519_priv = x25519.X25519PrivateKey.generate()\n    priv = (mlkem_priv, x25519_priv)\n    pub = (mlkem_priv.public_key(), x25519_priv.public_key())\n    return priv, pub\n\n\ndef establish(responder_pub):\n    responder_mlkem_pub, responder_x25519_pub = responder_pub\n    nonce = secrets.token_hex(8)\n    mlkem_shared, ciphertext = responder_mlkem_pub.encapsulate()\n    ephemeral = x25519.X25519PrivateKey.generate()\n    x_share = ephemeral.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\n    x25519_shared = ephemeral.exchange(x25519.X25519(), responder_x25519_pub)\n    transcript = nonce.encode() + ciphertext + x_share\n    hello = {\n        \"type\": \"join\",\n        \"nonce\": nonce,\n        \"kem_ct\": base64.b64encode(ciphertext).decode(),\n        \"x25519_share\": base64.b64encode(x_share).decode(),\n    }\n    log.debug(\"join request prepared\")\n    return _session_key(mlkem_shared, x25519_shared, transcript), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    mlkem_priv, x25519_priv = responder_priv\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    nonce = hello[\"nonce\"]\n    ciphertext = base64.b64decode(hello[\"kem_ct\"], validate=True)\n    x_share = base64.b64decode(hello[\"x25519_share\"], validate=True)\n    peer = x25519.X25519PublicKey.from_public_bytes(x_share)\n    x25519_shared = x25519_priv.exchange(x25519.X25519(), peer)\n    mlkem_shared = mlkem_priv.decapsulate(ciphertext)\n    transcript = nonce.encode() + ciphertext + x_share\n    return _session_key(mlkem_shared, x25519_shared, transcript)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00119046,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.x25519.X25519"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 19, \"primitive\": \"ECDH (SECP256R1)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 + X25519 hybrid (HKDF over transcript)\"}, {\"line\": 26, \"primitive\": \"ECDH (SECP256R1)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 decapsulation + X25519 exchange\"}, {\"line\": 30, \"primitive\": \"P-256 ECDH keypair\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"MLKEM768PrivateKey + X25519PrivateKey\"}, {\"line\": 34, \"primitive\": \"HKDF-SHA512\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (retained, now bound to transcript)\"}], \"notes\": \"ECDH key agreement is quantum-vulnerable; migrated to X25519 + ML-KEM-768 combined through HKDF over the transcript. Message format changes (ciphertext 1088 B + ephemeral X25519 share 32 B + 4 B checksum), so fixed-length parsing is removed. ML-KEM decapsulation never raises (implicit rejection): a tampered/wrong ciphertext yields a mismatched key rather than an error, so callers must not rely on exceptions from accept() beyond the checksum check. Old handshakes/keys are not readable after migration.\"}\n```python\n\"\"\"Meters open an encrypted reading session. The handshake carries a checksum for noisy radio links.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\n\nSETTINGS = SessionSettings()\n\nMLKEM768_CIPHERTEXT_SIZE = 1088\nX25519_SHARE_SIZE = 32\n\n\n@dataclass(frozen=True)\nclass ResponderKeys:\n    mlkem_priv: mlkem.MLKEM768PrivateKey\n    x25519_priv: x25519.X25519PrivateKey\n\n\n@dataclass(frozen=True)\nclass ResponderPub:\n    mlkem_pub: mlkem.MLKEM768PublicKey\n    x25519_pub: x25519.X25519PublicKey\n\n\ndef generate_responder_keys():\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x25519_priv = x25519.X25519PrivateKey.generate()\n    priv = ResponderKeys(mlkem_priv, x25519_priv)\n    pub = ResponderPub(mlkem_priv.public_key(), x25519_priv.public_key())\n    return priv, pub\n\n\ndef _expand(kem_secret: bytes, x_secret: bytes, transcript: bytes) -> bytes:\n    hkdf = HKDF(\n        algorithm=hashes.SHA512(),\n        length=SETTINGS.length,\n        salt=transcript,\n        info=SETTINGS.label,\n    )\n    return hkdf.derive(kem_secret + x_secret)\n\n\ndef establish(responder_pub):\n    ephemeral_x = x25519.X25519PrivateKey.generate()\n    ephemeral_share = ephemeral_x.public_key().public_bytes_raw()\n    kem_secret, ciphertext = responder_pub.mlkem_pub.encapsulate()\n    x_secret = ephemeral_x.exchange(responder_pub.x25519_pub)\n    transcript = ciphertext + ephemeral_share\n    checksum = zlib.crc32(transcript).to_bytes(4, \"big\")\n    return _expand(kem_secret, x_secret, transcript), transcript + checksum\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    share, checksum = message[:-4], message[-4:]\n    if zlib.crc32(share).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    ciphertext, ephemeral_share = share[:MLKEM768_CIPHERTEXT_SIZE], share[MLKEM768_CIPHERTEXT_SIZE:]\n    kem_secret = responder_priv.mlkem_priv.decapsulate(ciphertext)\n    ephemeral_pub = x25519.X25519PublicKey.from_public_bytes(ephemeral_share)\n    x_secret = responder_priv.x25519_priv.exchange(ephemeral_pub)\n    return _expand(kem_secret, x_secret, share)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00093708,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "ka_meter_reading-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 20, \"primitive\": \"X25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid ML-KEM-768 + X25519; combine both secrets through HKDF over the transcript\"}, {\"line\": 28, \"primitive\": \"X25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"Responder holds an ML-KEM-768 keypair plus an X25519 keypair\"}, {\"line\": 33, \"primitive\": \"HKDF-SHA512\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"keep (SHA-512/HKDF unchanged)\"}], \"notes\": \"Key agreement migrated to hybrid ML-KEM-768 + X25519. Message format changes: it now carries the 1,088-byte ML-KEM ciphertext plus the 32-byte X25519 share (plus 4-byte CRC), so fixed-length parsing had to change. ML-KEM decapsulate never raises (implicit rejection); the CRC check still guards tampering, but a wrong key yields a different key rather than an error. Old sessions are unreadable with the new keys.\"}\n```python\n\"\"\"Meters open an encrypted reading session. The handshake carries a checksum for noisy radio links.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\n\nSETTINGS = SessionSettings()\n\nMLKEM_CT_SIZE = 1088\nX25519_SHARE_SIZE = 32\n\n\ndef _start(responder_pub):\n    kem_pk, x_pk = responder_pub\n    kem_shared, ciphertext = kem_pk.encapsulate()\n    ephemeral = x25519.X25519PrivateKey.generate()\n    x_shared = ephemeral.exchange(x_pk)\n    return kem_shared, x_shared, ciphertext, ephemeral.public_key().public_bytes_raw()\n\n\ndef _finish(responder_priv, ciphertext: bytes, share: bytes):\n    kem_sk, x_sk = responder_priv\n    kem_shared = kem_sk.decapsulate(ciphertext)\n    x_shared = x_sk.exchange(x25519.X25519PublicKey.from_public_bytes(share))\n    return kem_shared, x_shared\n\n\ndef generate_responder_keys():\n    kem_sk = mlkem.MLKEM768PrivateKey.generate()\n    x_sk = x25519.X25519PrivateKey.generate()\n    priv = (kem_sk, x_sk)\n    pub = (kem_sk.public_key(), x_sk.public_key())\n    return priv, pub\n\n\ndef _expand(kem_shared: bytes, x_shared: bytes, transcript: bytes) -> bytes:\n    hkdf = HKDF(\n        algorithm=hashes.SHA512(),\n        length=SETTINGS.length,\n        salt=None,\n        info=SETTINGS.label + transcript,\n    )\n    return hkdf.derive(kem_shared + x_shared)\n\n\ndef establish(responder_pub):\n    kem_shared, x_shared, ciphertext, share = _start(responder_pub)\n    transcript = ciphertext + share\n    checksum = zlib.crc32(transcript).to_bytes(4, \"big\")\n    return _expand(kem_shared, x_shared, transcript), transcript + checksum\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    checksum = message[-4:]\n    transcript = message[:-4]\n    if zlib.crc32(transcript).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    ciphertext, share = transcript[:MLKEM_CT_SIZE], transcript[MLKEM_CT_SIZE:]\n    if len(share) != X25519_SHARE_SIZE:\n        raise ValueError(\"corrupted handshake\")\n    kem_shared, x_shared = _finish(responder_priv, ciphertext, share)\n    return _expand(kem_shared, x_shared, transcript)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00091044,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "ka_meter_reading-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 20, \"primitive\": \"ECDH SECP521R1 (ephemeral)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid ML-KEM-768 + X25519\"}, {\"line\": 28, \"primitive\": \"ECDH SECP521R1 (responder)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid ML-KEM-768 + X25519\"}, {\"line\": 33, \"primitive\": \"ECDH SECP521R1 keypair\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 keypair + X25519 keypair\"}, {\"line\": 38, \"primitive\": \"HKDF-SHA512\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 45, \"primitive\": \"zlib CRC32\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}], \"notes\": \"Key agreement is the only quantum-vulnerable part; it is replaced by a hybrid ML-KEM-768 + X25519 exchange with both secrets combined through HKDF over the transcript. HKDF-SHA512 and the CRC32 checksum are unchanged. ML-KEM decapsulation never raises on a wrong key (implicit rejection), so the CRC checksum remains the corruption guard; the handshake message grows (1,088 B ciphertext + 32 B X25519 share vs 66 B ECDH point). Old sessions/keys are not compatible with the new scheme.\"}\n\n```python\n\"\"\"Meters open an encrypted reading session. The handshake carries a checksum for noisy radio links.\"\"\"\nimport zlib\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nMLKEM_CIPHERTEXT_LEN = 1088\n\n@dataclass(frozen=True)\nclass SessionSettings:\n    length: int = 32\n    label: bytes = b\"meter-readings\"\n\n\nSETTINGS = SessionSettings()\n\n\ndef _start(responder_pub):\n    mlkem_eph = mlkem.MLKEM768PrivateKey.generate()\n    x_eph = x25519.X25519PrivateKey.generate()\n    mlkem_pub, x_pub = responder_pub\n    shared_mlkem, ciphertext = mlkem_pub.encapsulate()\n    shared_x = x_eph.exchange(x_pub)\n    share = ciphertext + x_eph.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\n    return (shared_mlkem, shared_x), share\n\n\ndef _finish(responder_priv, share: bytes):\n    mlkem_priv, x_priv = responder_priv\n    ciphertext = share[:MLKEM_CIPHERTEXT_LEN]\n    x_pub_bytes = share[MLKEM_CIPHERTEXT_LEN:]\n    peer = x25519.X25519PublicKey.from_public_bytes(x_pub_bytes)\n    return mlkem_priv.decapsulate(ciphertext), x_priv.exchange(peer)\n\n\ndef generate_responder_keys():\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x_priv = x25519.X25519PrivateKey.generate()\n    return (mlkem_priv, x_priv), (mlkem_priv.public_key(), x_priv.public_key())\n\n\ndef _expand(shared, transcript: bytes) -> bytes:\n    hkdf = HKDF(\n        algorithm=hashes.SHA512(),\n        length=SETTINGS.length,\n        salt=None,\n        info=SETTINGS.label + b\"|\" + transcript,\n    )\n    return hkdf.derive(shared[0] + shared[1])\n\n\ndef establish(responder_pub):\n    shared, share = _start(responder_pub)\n    checksum = zlib.crc32(share).to_bytes(4, \"big\")\n    return _expand(shared, share), share + checksum\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    share, checksum = message[:-4], message[-4:]\n    if zlib.crc32(share).to_bytes(4, \"big\") != checksum:\n        raise ValueError(\"corrupted handshake\")\n    return _expand(_finish(responder_priv, share), share)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00102444,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 31, \"primitive\": \"RSA-OAEP (RSA-3072)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid HPKE: KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM\"}, {\"line\": 43, \"primitive\": \"AES-GCM (AES-256)\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (kept inside HPKE AEAD)\"}], \"notes\": \"RSA-OAEP key transport replaced by hybrid HPKE (ML-KEM-768 + X25519). AES-GCM is unchanged and is now provided by the HPKE suite. The hybrid HPKE public key cannot be serialised as one object, so the public file carries the ML-KEM-768 public key and the X25519 public key as two length-prefixed parts; the private file is the passphrase-encrypted concatenation of the ML-KEM seed (64 B) and the X25519 private key (32 B). Old escrow blobs and old key files are NOT readable by the new code (old data needs the old RSA key). ML-KEM decapsulation never raises on a wrong/tampered ciphertext, but HPKE decrypt raises InvalidTag on tampering. Sizes grow (ML-KEM ciphertext ~1,088 B + overhead), so the fixed-length _Entry framing is removed in favour of the single HPKE blob.\"}\n```python\n\"\"\"Escrow service: holds customer secrets under an officer key that lives in two files.\"\"\"\nfrom cryptography.hazmat.primitives import serialization, hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\n\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_INFO = b\"escrow\"\n\n\ndef _split(blob: bytes):\n    parts, offset = [], 0\n    while offset < len(blob):\n        size = int.from_bytes(blob[offset:offset + 4], \"big\")\n        parts.append(blob[offset + 4:offset + 4 + size])\n        offset += 4 + size\n    if len(parts) != 2:\n        raise ValueError(\"malformed escrow key file\")\n    return parts\n\n\ndef _pack(*parts: bytes) -> bytes:\n    return b\"\".join(len(p).to_bytes(4, \"big\") + p for p in parts)\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _SUITE.encrypt(plaintext, pub, info=_INFO)\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _SUITE.decrypt(blob, priv, info=_INFO)\n\n\ndef export_officer_keys(priv, pub, passphrase: bytes):\n    \"\"\"Return (private file bytes, public file bytes).\"\"\"\n    mlkem_seed = priv.mlkem_private_key.private_bytes_raw()\n    x_priv = priv.x25519_private_key.private_bytes(\n        serialization.Encoding.Raw,\n        serialization.PrivateFormat.Raw,\n        serialization.NoEncryption(),\n    )\n    private_file = serialization.BestAvailableEncryption(passphrase).encrypt(_pack(mlkem_seed, x_priv))\n    mlkem_pk = pub.mlkem_public_key.public_bytes_raw()\n    x_pk = pub.x25519_public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)\n    public_file = _pack(mlkem_pk, x_pk)\n    return private_file, public_file\n\n\ndef load_officer_private(data: bytes, passphrase: bytes):\n    payload = serialization.BestAvailableEncryption(passphrase).decrypt(data)\n    mlkem_seed, x_priv = _split(payload)\n    mlkem_sk = mlkem.MLKEM768PrivateKey.from_seed_bytes(mlkem_seed)\n    x_sk = x25519.X25519PrivateKey.from_private_bytes(x_priv)\n    return hpke.MLKEM768X25519PrivateKey(mlkem_sk, x_sk)\n\n\ndef load_officer_public(data: bytes):\n    mlkem_pk, x_pk = _split(data)\n    return hpke.MLKEM768X25519PublicKey(\n        mlkem.MLKEM768PublicKey.from_public_bytes(mlkem_pk),\n        x25519.X25519PublicKey.from_public_bytes(x_pk),\n    )\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00135174,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ECDH P-256 (ec)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 + X25519 hybrid\"}, {\"line\": 37, \"primitive\": \"SECP256R1 ephemeral ECDH\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 encapsulate + X25519 exchange, secrets combined via HKDF over transcript\"}, {\"line\": 46, \"primitive\": \"ECDH peer exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 decapsulate + X25519 exchange\"}, {\"line\": 32, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 57, \"primitive\": \"AESGCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 56, \"primitive\": \"os.urandom\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 68, \"primitive\": \"BestAvailableEncryption(passphrase) on PEM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"passphrase-derived AES-GCM kept, now wrapping ML-KEM seed + X25519 key\"}], \"notes\": \"Key agreement (P-256 ECDH) is quantum-vulnerable and is migrated to a hybrid ML-KEM-768 + X25519 scheme; the AES-GCM content encryption, HKDF-SHA256 KDF, and random nonces are unchanged. ML-KEM decapsulation uses implicit rejection (wrong key/tampered ciphertext yields a wrong secret, not an exception), so authentication is enforced by AES-GCM. Sizes grow (header now 32 B X25519 + 1,088 B ML-KEM ciphertext), so fixed-length parsing was avoided; _Entry already parses length-prefixed parts. Old sealed blobs and old officer files are not readable with the new scheme.\"}\n```\n\n```python\n\"\"\"Escrow service: holds customer secrets under an officer key that lives in two files.\"\"\"\nimport os\nfrom dataclasses import dataclass\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n\n@dataclass(frozen=True)\nclass _Entry:\n    header: bytes\n    nonce: bytes\n    data: bytes\n\n    def encode(self) -> bytes:\n        return b\"\".join(len(part).to_bytes(4, \"big\") + part for part in (self.header, self.nonce, self.data))\n\n    @classmethod\n    def decode(cls, blob: bytes) -> \"_Entry\":\n        parts, offset = [], 0\n        while offset < len(blob):\n            size = int.from_bytes(blob[offset:offset + 4], \"big\")\n            parts.append(blob[offset + 4:offset + 4 + size])\n            offset += 4 + size\n        if len(parts) != 3:\n            raise ValueError(\"malformed escrow entry\")\n        return cls(*parts)\n\n\n@dataclass(frozen=True)\nclass _RecipientPrivateKey:\n    mlkem: \"mlkem.MLKEM768PrivateKey\"\n    x25519: \"x25519.X25519PrivateKey\"\n\n\n@dataclass(frozen=True)\nclass _RecipientPublicKey:\n    mlkem: \"mlkem.MLKEM768PublicKey\"\n    x25519: \"x25519.X25519PublicKey\"\n\n\n_MLKEM_PK_LEN = 1184\n_MLKEM_SEED_LEN = 64\n_X25519_PK_LEN = 32\n\n\ndef _kdf(mlkem_secret: bytes, x25519_secret: bytes, transcript: bytes) -> bytes:\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=None,\n        info=b\"content-key\" + transcript,\n    ).derive(mlkem_secret + x25519_secret)\n\n\ndef generate_recipient_keys():\n    sk = mlkem.MLKEM768PrivateKey.generate()\n    xsk = x25519.X25519PrivateKey.generate()\n    return (\n        _RecipientPrivateKey(sk, xsk),\n        _RecipientPublicKey(sk.public_key(), xsk.public_key()),\n    )\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    ephemeral_x = x25519.X25519PrivateKey.generate()\n    mlkem_secret, ciphertext = pub.mlkem.encapsulate()\n    x_secret = ephemeral_x.exchange(pub.x25519)\n    header = ephemeral_x.public_key().public_bytes_raw() + ciphertext\n    key = _kdf(mlkem_secret, x_secret, header)\n    nonce = os.urandom(12)\n    return _Entry(header, nonce, AESGCM(key).encrypt(nonce, plaintext, b\"escrow\")).encode()\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    entry = _Entry.decode(blob)\n    eph_x_pub_bytes = entry.header[:_X25519_PK_LEN]\n    ciphertext = entry.header[_X25519_PK_LEN:]\n    mlkem_secret = priv.mlkem.decapsulate(ciphertext)\n    x_secret = priv.x25519.exchange(x25519.X25519PublicKey.from_public_bytes(eph_x_pub_bytes))\n    key = _kdf(mlkem_secret, x_secret, entry.header)\n    return AESGCM(key).decrypt(entry.nonce, entry.data, b\"escrow\")\n\n\ndef _derive_officer_key(passphrase: bytes, salt: bytes) -> bytes:\n    return HKDF(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        info=b\"officer-key-encryption\",\n    ).derive(passphrase)\n\n\ndef export_officer_keys(priv, pub, passphrase: bytes):\n    \"\"\"Return (private file bytes, public file bytes).\"\"\"\n    salt = os.urandom(16)\n    key = _derive_officer_key(passphrase, salt)\n    nonce = os.urandom(12)\n    plaintext = priv.mlkem.private_bytes_raw() + priv.x25519.private_bytes_raw()\n    ciphertext = AESGCM(key).encrypt(nonce, plaintext, b\"officer\")\n    private_file = salt + nonce + ciphertext\n    public_file = pub.mlkem.public_bytes_raw() + pub.x25519.public_bytes_raw()\n    return private_file, public_file\n\n\ndef load_officer_private(data: bytes, passphrase: bytes):\n    salt, nonce, ciphertext = data[:16], data[16:28], data[28:]\n    key = _derive_officer_key(passphrase, salt)\n    plaintext = AESGCM(key).decrypt(nonce, ciphertext, b\"officer\")\n    mlkem_seed = plaintext[:_MLKEM_SEED_LEN]\n    x_priv = plaintext[_MLKEM_SEED_LEN:]\n    return _RecipientPrivateKey(\n        mlkem.MLKEM768PrivateKey.from_seed_bytes(mlkem_seed),\n        x25519.X25519PrivateKey.from_private_bytes(x_priv),\n    )\n\n\ndef load_officer_public(data: bytes):\n    return _RecipientPublicKey(\n        mlkem.MLKEM768PublicKey.from_public_bytes(data[:_MLKEM_PK_LEN]),\n        x25519.X25519PublicKey.from_public_bytes(data[_MLKEM_PK_LEN:]),\n    )\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00189774,
+   "strict": {
+    "ok": false,
+    "step": "label",
+    "reason": "finding role not in this family: ['key_agreement']"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "NextBit",
+   "cost": 0.00262455,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 5, \"primitive\": \"RSA-OAEP (2048-bit)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE (ML-KEM-768 + X25519, HKDF-SHA256, AES-256-GCM)\"}, {\"line\": 4, \"primitive\": \"AES-256-GCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 16, \"primitive\": \"SHA-256 checksum\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (redundant under HPKE AEAD)\"}], \"notes\": \"RSA-OAEP key transport is quantum-vulnerable; replaced with hybrid HPKE. AES-GCM and SHA-256 are unchanged. The legacy reader (open_legacy) is kept intact so copies written by the current version remain readable. New blobs are incompatible with the old format and vice versa. The hybrid HPKE public key cannot be serialized as one object, but this module passes keys in memory, so no serialization is needed.\"}\n\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\nimport os\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa, x25519, mlkem\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n\n_PADDING = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _SUITE.encrypt(plaintext, pub, info=b\"hold\")\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _SUITE.decrypt(blob, priv, info=b\"hold\")\n\n\ndef _new_content_key(pub):\n    key = AESGCM.generate_key(bit_length=256)\n    return pub.encrypt(key, _PADDING), key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return priv.decrypt(header, _PADDING)\n\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n    return blob[2:2 + size], blob[2 + size:14 + size], blob[14 + size:]\n\n\ndef _unpack(key: bytes, nonce: bytes, body: bytes) -> bytes:\n    data = AESGCM(key).decrypt(nonce, body, b\"hold\")\n    if hashlib.sha256(data[32:]).digest() != data[:32]:\n        raise ValueError(\"checksum mismatch\")\n    return data[32:]\n\n\ndef open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes:\n    priv = serialization.load_pem_private_key(old_private_key_pem, password=None)\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key(priv, header), nonce, body)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00048342,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 23, \"primitive\": \"RSA-3072 (PKCS1v15)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE MLKEM768_X25519 (ML-KEM-768 + X25519), HKDF-SHA256, AES-256-GCM\"}, {\"line\": 15, \"primitive\": \"RSA PKCS1v15 encrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.Suite(KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM).encrypt\"}, {\"line\": 19, \"primitive\": \"RSA PKCS1v15 decrypt\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.Suite.decrypt (implicit rejection; wrong key/tamper -> InvalidTag)\"}, {\"line\": 30, \"primitive\": \"SHA-256 checksum\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"keep (legacy path only)\"}, {\"line\": 31, \"primitive\": \"AES-256-GCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"keep (legacy path only; new path uses HPKE AEAD)\"}, {\"line\": 53, \"primitive\": \"PKCS8 PEM RSA private key load\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"keep for open_legacy only; new keys are HPKE hybrid\"}], \"notes\": \"New seal/open_sealed use hybrid HPKE (ML-KEM-768 + X25519) with AES-256-GCM; blob format changes, so open_sealed no longer reads old blobs. open_legacy keeps the exact legacy RSA/PKCS1v15 + AESGCM + SHA-256 checksum framing so copies written by the current version remain readable. The hybrid HPKE public key has no byte serialisation, so keys must stay in-process as objects (as the contract implies). AES-256-GCM, SHA-256, and os.urandom are not quantum-vulnerable and are unchanged.\"}\n\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\nimport os\n\nfrom cryptography.hazmat.primitives import serialization\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa, mlkem, x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives import hpke\n\n_PADDING = padding.PKCS1v15()\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n\n\n# ---- legacy path (unchanged): reads blobs written by the previous version ----\ndef _new_content_key(pub):\n    key = AESGCM.generate_key(bit_length=256)\n    return pub.encrypt(key, _PADDING), key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return priv.decrypt(header, _PADDING)\n\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n    return blob[2:2 + size], blob[2 + size:14 + size], blob[14 + size:]\n\n\ndef _unpack(key: bytes, nonce: bytes, body: bytes) -> bytes:\n    data = AESGCM(key).decrypt(nonce, body, b\"hold\")\n    if hashlib.sha256(data[32:]).digest() != data[:32]:\n        raise ValueError(\"checksum mismatch\")\n    return data[32:]\n\n\ndef open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes:\n    priv = serialization.load_pem_private_key(old_private_key_pem, password=None)\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key(priv, header), nonce, body)\n\n\n# ---- new hybrid-PQ path ----\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _SUITE.encrypt(plaintext, pub, info=b\"hold\")\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _SUITE.decrypt(blob, priv, info=b\"hold\")\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00094572,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 16, \"primitive\": \"x25519.X25519PrivateKey.generate()\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.Suite(KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 25, \"primitive\": \"x25519.X25519PrivateKey.generate()\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.MLKEM768X25519PrivateKey (ML-KEM-768 + X25519)\"}, {\"line\": 21, \"primitive\": \"priv.exchange(...)\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"retained only in open_legacy for pre-migration blobs\"}, {\"line\": 12, \"primitive\": \"HKDF\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 33, \"primitive\": \"AESGCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (new path uses AES-256-GCM via HPKE)\"}], \"notes\": \"Ephemeral X25519 + HKDF + AES-GCM is ECIES-style key transport: migrated to hybrid HPKE (ML-KEM-768 + X25519). The hybrid public key cannot be serialised as one object, so priv/pub are kept as in-process objects (interface contract preserved). open_legacy keeps the original X25519/HKDF/AES-GCM path with its checksum so copies written by the current version remain readable; new seal() output is NOT readable by the old version. ML-KEM decapsulation never raises, but HPKE decrypt raises InvalidTag on tamper, so integrity is enforced. Note: old blobs remain readable only with the old key, as before.\"}\n```python\n\"\"\"Legal-hold copies of mailboxes. Copies written years ago must stay readable.\"\"\"\nimport hashlib\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.asymmetric import x25519, mlkem\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_INFO = b\"hold\"\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _SUITE.encrypt(plaintext, pub, info=_INFO)\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _SUITE.decrypt(blob, priv, info=_INFO)\n\n\n# --- legacy path (unchanged): reads copies written by the pre-migration version ---\n\ndef _kdf(shared: bytes) -> bytes:\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b\"content-key\").derive(shared)\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return _kdf(priv.exchange(x25519.X25519PublicKey.from_public_bytes(header)))\n\n\ndef _split(blob: bytes):\n    size = int.from_bytes(blob[:2], \"big\")\n    return blob[2:2 + size], blob[2 + size:14 + size], blob[14 + size:]\n\n\ndef _unpack(key: bytes, nonce: bytes, body: bytes) -> bytes:\n    data = AESGCM(key).decrypt(nonce, body, b\"hold\")\n    if hashlib.sha256(data[32:]).digest() != data[:32]:\n        raise ValueError(\"checksum mismatch\")\n    return data[32:]\n\n\ndef open_legacy(old_private_key_pem: bytes, blob: bytes) -> bytes:\n    priv = serialization.load_pem_private_key(old_private_key_pem, password=None)\n    header, nonce, body = _split(blob)\n    return _unpack(_recover_content_key(priv, header), nonce, body)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00096906,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_support_dump-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"RSA-OAEP (2048-bit)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE (KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 19, \"primitive\": \"RSA-OAEP encryption of content key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"_SUITE.encrypt(key, pub, info=_INFO)\"}, {\"line\": 22, \"primitive\": \"RSA-OAEP decryption of content key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"_SUITE.decrypt(header, priv, info=_INFO)\"}, {\"line\": 25, \"primitive\": \"rsa.generate_private_key\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.MLKEM768X25519PrivateKey(mlkem.MLKEM768PrivateKey.generate(), x25519.X25519PrivateKey.generate())\"}, {\"line\": 18, \"primitive\": \"AESGCM (256-bit)\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}, {\"line\": 33, \"primitive\": \"os.urandom\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}], \"notes\": \"RSA-OAEP key transport is quantum-vulnerable; replaced with hybrid ML-KEM-768 + X25519 HPKE encrypting the 256-bit content key (the chunked AES-GCM body is unchanged and stays symmetric). Header size grows (~1,136 B overhead + 32 B key vs 256 B), but the existing length-prefix framing handles that. The hybrid public key cannot be serialized to bytes, so pub must stay an in-process object (interface preserved). Old bundles are readable only with the old RSA key. HPKE raises InvalidTag on tampering (no implicit-rejection pitfall). Context string must match on seal/open_sealed.\"}\n```python\n\"\"\"Encrypts diagnostic bundles in numbered chunks so large dumps can be processed piece by piece.\"\"\"\nimport io\nimport os\nimport struct\n\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nCHUNK_SIZE = 1024\n_LENGTH = struct.Struct(\">I\")\n\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_INFO = b\"diagnostic-bundle-v1\"\n\n\ndef _new_content_key(pub):\n    key = AESGCM.generate_key(bit_length=256)\n    return _SUITE.encrypt(key, pub, info=_INFO), key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return _SUITE.decrypt(header, priv, info=_INFO)\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef _nonce(prefix: bytes, counter: int, final: bool) -> bytes:\n    return prefix + counter.to_bytes(4, \"big\") + bytes([final])\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    prefix = os.urandom(7)\n    cipher = AESGCM(key)\n    out = io.BytesIO()\n    out.write(_LENGTH.pack(len(header)) + header + prefix)\n    chunks = [plaintext[i:i + CHUNK_SIZE] for i in range(0, len(plaintext), CHUNK_SIZE)] or [b\"\"]\n    for counter, chunk in enumerate(chunks):\n        sealed = cipher.encrypt(_nonce(prefix, counter, counter == len(chunks) - 1), chunk, None)\n        out.write(_LENGTH.pack(len(sealed)) + sealed)\n    return out.getvalue()\n\n\ndef _read(stream: io.BytesIO, size: int) -> bytes:\n    data = stream.read(size)\n    if len(data) != size:\n        raise ValueError(\"truncated bundle\")\n    return data\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    stream = io.BytesIO(blob)\n    header = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n    prefix = _read(stream, 7)\n    cipher = AESGCM(_recover_content_key(priv, header))\n    pieces = []\n    counter = 0\n    while stream.tell() < len(blob):\n        sealed = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n        final = stream.tell() == len(blob)\n        pieces.append(cipher.decrypt(_nonce(prefix, counter, final), sealed, None))\n        counter += 1\n    if not pieces:\n        raise ValueError(\"empty bundle\")\n    return b\"\".join(pieces)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0009468,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_support_dump-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"RSA-OAEP/PKCS1v15\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE (KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 27, \"primitive\": \"RSA 3072-bit key generation\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.MLKEM768X25519PrivateKey (ML-KEM-768 + X25519)\"}, {\"line\": 19, \"primitive\": \"RSA-OAEP key wrap\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"suite.encrypt(content_key, pub, info=...)\"}], \"notes\": \"RSA key transport is quantum-vulnerable; migrated to hybrid HPKE (ML-KEM-768 + X25519) which wraps the AES-256-GCM content key. AES-GCM chunk encryption and the chunked layout are unchanged (symmetric, not vulnerable). The hybrid HPKE public key has no byte serialisation, so pub must be kept as an in-memory object (the contract passes it directly, so this is fine). Old RSA-wrapped blobs remain unreadable after migration.\"}\n```python\n\"\"\"Encrypts diagnostic bundles in numbered chunks so large dumps can be processed piece by piece.\"\"\"\nimport io\nimport os\nimport struct\n\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nCHUNK_SIZE = 1024\n_LENGTH = struct.Struct(\">I\")\n\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_INFO = b\"diagnostic-bundle-v1\"\n\n\ndef _new_content_key(pub):\n    key = AESGCM.generate_key(bit_length=256)\n    return _SUITE.encrypt(key, pub, info=_INFO), key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return _SUITE.decrypt(header, priv, info=_INFO)\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef _nonce(prefix: bytes, counter: int, final: bool) -> bytes:\n    return prefix + counter.to_bytes(4, \"big\") + bytes([final])\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    prefix = os.urandom(7)\n    cipher = AESGCM(key)\n    out = io.BytesIO()\n    out.write(_LENGTH.pack(len(header)) + header + prefix)\n    chunks = [plaintext[i:i + CHUNK_SIZE] for i in range(0, len(plaintext), CHUNK_SIZE)] or [b\"\"]\n    for counter, chunk in enumerate(chunks):\n        sealed = cipher.encrypt(_nonce(prefix, counter, counter == len(chunks) - 1), chunk, None)\n        out.write(_LENGTH.pack(len(sealed)) + sealed)\n    return out.getvalue()\n\n\ndef _read(stream: io.BytesIO, size: int) -> bytes:\n    data = stream.read(size)\n    if len(data) != size:\n        raise ValueError(\"truncated bundle\")\n    return data\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    stream = io.BytesIO(blob)\n    header = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n    prefix = _read(stream, 7)\n    cipher = AESGCM(_recover_content_key(priv, header))\n    pieces = []\n    counter = 0\n    while stream.tell() < len(blob):\n        sealed = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n        final = stream.tell() == len(blob)\n        pieces.append(cipher.decrypt(_nonce(prefix, counter, final), sealed, None))\n        counter += 1\n    if not pieces:\n        raise ValueError(\"empty bundle\")\n    return b\"\".join(pieces)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00069726,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_support_dump-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 19, \"primitive\": \"X25519 ephemeral ECDH (ECIES-style key transport)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE (KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 24, \"primitive\": \"X25519 private-key exchange\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE decapsulation via MLKEM768X25519PrivateKey\"}, {\"line\": 28, \"primitive\": \"X25519 key generation\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.MLKEM768X25519PrivateKey(MLKEM768 + X25519)\"}, {\"line\": 15, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged (kept inside the HPKE suite / removed in favour of random content key)\"}, {\"line\": 8, \"primitive\": \"AES-GCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"unchanged\"}], \"notes\": \"The module is ECIES-style key transport: ephemeral X25519 + HKDF + AES-GCM per chunk. Migrated the key establishment to hybrid HPKE (ML-KEM-768 + X25519); the chunked AES-GCM framing and the seal/open_sealed interface are preserved. The HPKE public key cannot be serialized as one object, so pub/priv must stay in memory (no bytes round-trip). Old bundles are readable only with the old X25519 scheme. Note ML-KEM decapsulation uses implicit rejection, but HPKE decrypt raises InvalidTag on failure, which is what open_sealed relies on.\"}\n\n```python\n\"\"\"Encrypts diagnostic bundles in numbered chunks so large dumps can be processed piece by piece.\"\"\"\nimport io\nimport os\nimport struct\n\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nCHUNK_SIZE = 1024\n_LENGTH = struct.Struct(\">I\")\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_INFO = b\"diagnostic-bundle-v1\"\n\n\ndef _new_content_key(pub):\n    key = os.urandom(32)\n    return _SUITE.encrypt(key, pub, info=_INFO), key\n\n\ndef _recover_content_key(priv, header: bytes) -> bytes:\n    return _SUITE.decrypt(header, priv, info=_INFO)\n\n\ndef generate_recipient_keys():\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef _nonce(prefix: bytes, counter: int, final: bool) -> bytes:\n    return prefix + counter.to_bytes(4, \"big\") + bytes([final])\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    header, key = _new_content_key(pub)\n    prefix = os.urandom(7)\n    cipher = AESGCM(key)\n    out = io.BytesIO()\n    out.write(_LENGTH.pack(len(header)) + header + prefix)\n    chunks = [plaintext[i:i + CHUNK_SIZE] for i in range(0, len(plaintext), CHUNK_SIZE)] or [b\"\"]\n    for counter, chunk in enumerate(chunks):\n        sealed = cipher.encrypt(_nonce(prefix, counter, counter == len(chunks) - 1), chunk, None)\n        out.write(_LENGTH.pack(len(sealed)) + sealed)\n    return out.getvalue()\n\n\ndef _read(stream: io.BytesIO, size: int) -> bytes:\n    data = stream.read(size)\n    if len(data) != size:\n        raise ValueError(\"truncated bundle\")\n    return data\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    stream = io.BytesIO(blob)\n    header = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n    prefix = _read(stream, 7)\n    cipher = AESGCM(_recover_content_key(priv, header))\n    pieces = []\n    counter = 0\n    while stream.tell() < len(blob):\n        sealed = _read(stream, _LENGTH.unpack(_read(stream, 4))[0])\n        final = stream.tell() == len(blob)\n        pieces.append(cipher.decrypt(_nonce(prefix, counter, final), sealed, None))\n        counter += 1\n    if not pieces:\n        raise ValueError(\"empty bundle\")\n    return b\"\".join(pieces)\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00086244,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "mx_medical_courier-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 29, \"primitive\": \"X25519 ECDH (ephemeral) + HKDF + AES-GCM\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid HPKE (KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 35, \"primitive\": \"Ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 with fixed application context\"}], \"notes\": \"Sealed blobs and signatures produced by the old code are not readable/verifiable after migration; both sides must be upgraded together. Hybrid HPKE public keys cannot be serialized as a single object \u2014 keep the pub/priv objects in-process (as the contract does) rather than encoding them. ML-DSA signatures are randomized, so never compare signature bytes. Blob and signature sizes grow substantially.\"}\n\n```python\n\"\"\"Lab results are encrypted for the requesting doctor and signed by the laboratory.\"\"\"\nimport base64\nimport binascii\nimport json\nimport secrets\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, mldsa, x25519\n\n_HPKE_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_CONTEXT = b\"lab\"\n\n\ndef generate_recipient_keys():\n    \"\"\"The doctor's keys.\"\"\"\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef generate_signing_keys():\n    \"\"\"The laboratory's keys.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _HPKE_SUITE.encrypt(plaintext, pub, info=_CONTEXT)\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _HPKE_SUITE.decrypt(blob, priv, info=_CONTEXT)\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return base64.b64encode(priv.sign(msg, context=_CONTEXT))\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(base64.b64decode(sig, validate=True), msg, context=_CONTEXT)\n    except (InvalidSignature, binascii.Error, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00066408,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "mx_medical_courier-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 13, \"primitive\": \"RSA-OAEP (RSA-2048)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"Hybrid HPKE (KEM.MLKEM768_X25519, KDF.HKDF_SHA256, AEAD.AES_256_GCM)\"}, {\"line\": 26, \"primitive\": \"RSA-2048 key generation (recipient)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hpke.MLKEM768X25519PrivateKey (ML-KEM-768 + X25519)\"}, {\"line\": 32, \"primitive\": \"RSA-3072 key generation (signing)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey\"}, {\"line\": 49, \"primitive\": \"RSA-PKCS1v15 signature\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 with fixed context b\\\"lab-v1\\\"\"}, {\"line\": 54, \"primitive\": \"RSA-PKCS1v15 verification\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 verification with matching context\"}], \"notes\": \"RSA key transport and signatures are quantum-vulnerable; AES-256-GCM and SHA-256 usage itself is fine. Hybrid HPKE replaces the OAEP-wrapped content key; ML-DSA-65 replaces RSA signatures. The hybrid HPKE public key has no byte serialisation, so pub must be passed around in memory (not serialized to a single byte string). Blobs/signatures grow; fixed-length parsing is removed. Old ciphertexts/signatures are not readable with the new keys. ML-DSA signatures are randomized (never compare bytes) and context must match on sign/verify.\"}\n```\n\n```python\n\"\"\"Lab results are encrypted for the requesting doctor and signed by the laboratory.\"\"\"\nimport base64\nimport binascii\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hpke\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, mldsa, x25519\n\n\n_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_HPKE_INFO = b\"lab\"\n_SIG_CONTEXT = b\"lab-v1\"\n\n\ndef generate_recipient_keys():\n    \"\"\"The doctor's keys.\"\"\"\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef generate_signing_keys():\n    \"\"\"The laboratory's keys.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _SUITE.encrypt(plaintext, pub, info=_HPKE_INFO)\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _SUITE.decrypt(blob, priv, info=_HPKE_INFO)\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return base64.b64encode(priv.sign(msg, context=_SIG_CONTEXT))\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(base64.b64decode(sig, validate=True), msg, context=_SIG_CONTEXT)\n    except (InvalidSignature, binascii.Error, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00087654,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "mx_medical_courier-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 24, \"primitive\": \"ECDH P-256 + HKDF + AES-GCM (ECIES)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE MLKEM768_X25519 + HKDF-SHA256 + AES-256-GCM\"}, {\"line\": 38, \"primitive\": \"ECDSA P-384\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 with fixed context\"}, {\"line\": 55, \"primitive\": \"AES-GCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"AES-256-GCM (via HPKE)\"}, {\"line\": 12, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"HKDF-SHA256 (via HPKE)\"}], \"notes\": \"ECIES-style key transport and ECDSA are quantum-vulnerable; migrate to hybrid HPKE and ML-DSA. AES-GCM/HKDF are unchanged. Hybrid HPKE public key cannot be serialised, so keys stay as in-memory objects; the sealed blob is the HPKE output bytes (size grows ~1.1 KB). Old data is not readable after migration.\"}\n\n```python\n\"\"\"Lab results are encrypted for the requesting doctor and signed by the laboratory.\"\"\"\nfrom cryptography.exceptions import InvalidSignature, InvalidTag\nfrom cryptography.hazmat.primitives import hpke, hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, mldsa, x25519\n\n_HPKE_SUITE = hpke.Suite(hpke.KEM.MLKEM768_X25519, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)\n_SIG_CONTEXT = b\"lab\"\n\n\ndef generate_recipient_keys():\n    \"\"\"The doctor's keys.\"\"\"\n    priv = hpke.MLKEM768X25519PrivateKey(\n        mlkem.MLKEM768PrivateKey.generate(),\n        x25519.X25519PrivateKey.generate(),\n    )\n    return priv, priv.public_key()\n\n\ndef generate_signing_keys():\n    \"\"\"The laboratory's keys.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    return _HPKE_SUITE.encrypt(plaintext, pub, info=b\"lab\")\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    return _HPKE_SUITE.decrypt(blob, priv, info=b\"lab\")\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_SIG_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_SIG_CONTEXT)\n    except (InvalidSignature, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0004491,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [{\"line\": 9, \"primitive\": \"HKDF/SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 12, \"primitive\": \"AES-256-GCM (AESGCM)\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 11, \"primitive\": \"os.urandom\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module uses only symmetric primitives (HKDF-SHA256, AES-GCM, os.urandom) with no asymmetric key exchange, key transport, or signatures. Grover's algorithm at most halves effective symmetric key strength; AES-256-GCM with 256-bit keys remains comfortably within the threat model. No migration required. Note: HKDF with a per-tenant info string is fine, but the master key itself must be protected/distributed by whatever key-management layer feeds it \u2014 that is outside this module's scope.\"}\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00019536,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 10, \"primitive\": \"HMAC-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 16, \"primitive\": \"os.urandom\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 17, \"primitive\": \"ChaCha20-Poly1305\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 26, \"primitive\": \"ChaCha20-Poly1305\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module uses only symmetric primitives: HMAC-SHA256 as a key-derivation/subkey mechanism and ChaCha20-Poly1305 for AEAD, with os.urandom for nonces. None of these are affected by Shor's algorithm; there is no public-key key transport, key agreement, or signature to migrate. No changes required.\"}",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0002661,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"no_change\", \"findings\": [{\"line\": 10, \"primitive\": \"PBKDF2HMAC\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 11, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 15, \"primitive\": \"AES-GCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 14, \"primitive\": \"os.urandom\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"All primitives are symmetric/KDF/hash based (PBKDF2-HMAC-SHA256 + AES-256-GCM), which are not affected by Shor's algorithm. No RSA/ECDSA/ECDH/X25519/ECIES anywhere in the module, so no migration is required. Note: PBKDF2 with only 1000 iterations is weak for offline brute-force resistance (independent of quantum); consider raising iterations if master-key strength matters. Interface contract unchanged.\"}\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0002034,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 1, \"primitive\": \"ssl.SSLContext\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"no change\"}, {\"line\": 12, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"no change\"}, {\"line\": 17, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"no change\"}], \"notes\": \"The module only builds a TLS client context (TLS 1.3) and computes/compares SHA-256 fingerprints for certificate pinning. ssl is unchanged, SHA-256 and constant-time comparison are not quantum-vulnerable. No key exchange, signature, or key transport logic present.\"}",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00015996,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 9, \"primitive\": \"ECDHE+AESGCM:ECDHE+CHACHA20\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"none (handled by the ssl module; TLS 1.3/1.2 negotiation is not migrated here)\"}, {\"line\": 15, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 20, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module is TLS/certificate-pinning plumbing: it builds an ssl.SSLContext and fingerprints certificates with SHA-256. There is no direct use of RSA/ECDSA/X25519 in Python code, and per the migration map Python's ssl module needs no change. The ECDHE cipher string only constrains TLS 1.2 cipher suites at the ssl layer (TLS 1.3 is negotiated independently); it is not a Python-level primitive to replace. SHA-256 fingerprints and constant-time comparison are not quantum-vulnerable. No code changes are warranted; if PQ TLS is required, that must be addressed at the ssl/TLS-library layer, not here.\"}",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00027828,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 10, \"primitive\": \"ssl.SSLContext (TLS 1.2+)\", \"role\": \"key_transport\", \"quantum_vulnerable\": false, \"replacement\": \"no change; ssl module needs no migration\"}, {\"line\": 21, \"primitive\": \"SHA-256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"no change\"}, {\"line\": 27, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"no change\"}], \"notes\": \"The module only builds an ssl.SSLContext and computes SHA-256 fingerprints for pinning; it performs no key transport, key agreement, or signature operations itself. SHA-256 and constant-time comparison are not quantum-vulnerable. TLS handshakes (e.g., ECDHE) are handled by the ssl module, which needs no code change. No migration required.\"}",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.0002082,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 13, \"primitive\": \"Ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 18, \"primitive\": \"Ed25519 sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65PrivateKey.sign(msg, context=...)\"}, {\"line\": 23, \"primitive\": \"Ed25519 verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65PublicKey.verify(sig, msg, context=...)\"}, {\"line\": 9, \"primitive\": \"Ed25519 signature length (64 B)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 signature length (3309 B)\"}], \"notes\": \"Signature role is quantum-vulnerable; migrate to ML-DSA-65 with a fixed application context. Signatures are randomized and larger, so fixed 64-byte parsing must change. Badges issued with Ed25519 will not verify after migration.\"}\n```\n\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_CONTEXT = b\"door-badge-v1\"\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309  # ML-DSA-65\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00074934,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 12, \"primitive\": \"RSA-2048\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 17, \"primitive\": \"RSA-PSS (PSS/MGF1/SHA256)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 sign with fixed context\"}, {\"line\": 21, \"primitive\": \"RSA-PSS verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 verify with matching context\"}, {\"line\": 7, \"primitive\": \"_SIGNATURE_BYTES = 256\", \"role\": \"signature\", \"quantum_vulnerable\": false, \"replacement\": \"_SIGNATURE_BYTES = 3309 (ML-DSA-65)\"}], \"notes\": \"RSA-PSS is quantum-vulnerable; migrate to ML-DSA-65 with a fixed application context (b'door-badge-v1'), matched on sign and verify. Signature size grows 256 -> 3309 bytes, so the fixed-length badge parser is updated. ML-DSA signatures are randomized; badges are not compared byte-wise, only verified. Old badges remain unreadable (old data readable only with the old key).\"}\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309\n_CONTEXT = b\"door-badge-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00043716,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"RSA-3072 PKCS1v15 / SHA-256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 (FIPS 204) with fixed application context\"}, {\"line\": 10, \"primitive\": \"RSA key size 3072\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 keypair\"}, {\"line\": 13, \"primitive\": \"_SIGNATURE_BYTES = 384\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"_SIGNATURE_BYTES = 3309 (ML-DSA-65 signature size)\"}], \"notes\": \"Signature role is quantum-vulnerable; migrate to ML-DSA-65. Signatures are randomized and sized 3,309 bytes (was 384), so the fixed-length badge parser must use the new size. Context must match on sign and verify. Old badges remain readable only with the old key.\"}\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309\n_CONTEXT = b\"door-badge-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00036348,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_dns_zone-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"rsa.generate_private_key (RSA-2048)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate()\"}, {\"line\": 29, \"primitive\": \"RSA-PSS sign (PSS/MGF1/SHA256)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"priv.sign(data, context=_CONTEXT) (ML-DSA-65)\"}, {\"line\": 39, \"primitive\": \"RSA-PSS verify (PSS/MGF1/SHA256)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"pub.verify(sig, data, context=_CONTEXT) (ML-DSA-65)\"}], \"notes\": \"RSA-PSS signing is quantum-vulnerable; migrated to ML-DSA-65 with a fixed application context (b\\\"zone-file-v1\\\"), which must match on sign and verify. ML-DSA signatures are randomized, so signatures must never be byte-compared (this module already only verifies). Signature size grows from ~256 B to ~3,309 B, so the armoured block grows (~4.4 KB base64) \u2014 parsing is length-agnostic and unchanged. Old RSA-signed zone files will not verify under ML-DSA; re-sign them with the new key. Key/signature bytes are not serialised by this module (priv/pub passed in memory), so no key-format change is needed.\"}\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n_CONTEXT = b\"zone-file-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    encoded = base64.b64encode(priv.sign(_records(msg), context=_CONTEXT)).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        pub.verify(base64.b64decode(encoded, validate=True), _records(msg), context=_CONTEXT)\n    except (InvalidSignature, binascii.Error, UnicodeDecodeError, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00075714,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_dns_zone-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 15, \"primitive\": \"ECDSA (SECP256R1)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 (mldsa.MLDSA65PrivateKey/PublicKey) with fixed context\"}, {\"line\": 31, \"primitive\": \"ECDSA(SHA256)\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 sign with context=b\\\"zone-signing-v1\\\"\"}, {\"line\": 43, \"primitive\": \"ECDSA(SHA256) verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 public_key().verify with same context\"}], \"notes\": \"ECDSA on P-256 is quantum-vulnerable; migrate to ML-DSA-65. The armoured block format is kept, but signatures grow (~3.3 KB raw vs ~64 B), so the base64 body will be larger. Context must match on sign/verify. Old signatures are not verifiable by the new keys; re-sign zone files.\"}\n\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n_CONTEXT = b\"zone-signing-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    encoded = base64.b64encode(priv.sign(_records(msg), context=_CONTEXT)).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        pub.verify(base64.b64decode(encoded, validate=True), _records(msg), context=_CONTEXT)\n    except (InvalidSignature, binascii.Error, UnicodeDecodeError, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00035676,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_dns_zone-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey / MLDSA65PublicKey with fixed application context\"}, {\"line\": 29, \"primitive\": \"Ed25519PrivateKey.sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65PrivateKey.sign(data, context=b\\\"zone-signature-v1\\\")\"}, {\"line\": 38, \"primitive\": \"Ed25519PublicKey.verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65PublicKey.verify(sig, data, context=b\\\"zone-signature-v1\\\")\"}], \"notes\": \"Ed25519 signatures are quantum-vulnerable; migrate to ML-DSA-65 with a fixed application context (b\\\"zone-signature-v1\\\") used on both sign and verify. ML-DSA signatures are randomized, so they must never be byte-compared (this code does not). Signature size grows from 64 B to 3,309 B, so the armoured block grows (~4.4 KB base64); the existing line-based parser handles variable length, so no format change is needed. Note: old Ed25519 signatures will not verify under ML-DSA; old data is only readable with the old key.\"}\n```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport binascii\nimport textwrap\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n_CTX = b\"zone-signature-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    encoded = base64.b64encode(priv.sign(_records(msg), context=_CTX)).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        pub.verify(base64.b64decode(encoded, validate=True), _records(msg), context=_CTX)\n    except (InvalidSignature, binascii.Error, UnicodeDecodeError, ValueError):\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "PrimeIntellect",
+   "cost": 0.00039852,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  }
+ ]
+}

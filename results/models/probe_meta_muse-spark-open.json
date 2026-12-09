@@ -1,0 +1,82 @@
+{
+ "model": "meta/muse-spark-open",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.03936,
+ "summary": {
+  "medium": {
+   "items": 3,
+   "unscored": 0,
+   "pass_rate": 33.3,
+   "code_only_pass_rate": 33.3,
+   "by_role": {
+    "key_agreement": {
+     "n": 3,
+     "pass_rate": 33.3,
+     "code_only": 33.3
+    }
+   },
+   "failed_at": {
+    "static": 2
+   },
+   "truncated": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"X25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 (FIPS 203 KEM)\"}, {\"line\": 13, \"primitive\": \"X25519 ECDH _start/exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 encapsulate\"}, {\"line\": 18, \"primitive\": \"X25519 ECDH _finish/exchange\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768 decapsulate\"}, {\"line\": 9, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"\"}, {\"line\": 7, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"\"}], \"notes\": \"X25519 ECDH is Shor-breakable and must be replaced. Migrated to NIST FIPS 203 ML-KEM-768 KEM: ephemeral ECDH -> KEM encaps/decaps. HKDF-SHA256/SHA256 retained - only Grover-affected, 32-byte output retains ~128-bit PQ security. Interface contract preserved: generate_responder_keys() returns (priv,pub) KEM keypair, establish() encapsulates to responder_pub and returns (key,message), accept() decapsulates ciphertext from message.\"}\n```\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match. (PQ-migrated)\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mlkem\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n# ML-KEM-768 = NIST FIPS 203 Level 3 (1184-byte pk, 1088-byte ct, 32-byte ss)\n# Use MLKEM1024 for Level 5 if required.\n\ndef _start(responder_pub):\n    \"\"\"KEM encapsulate to responder pubkey. Returns (shared_secret, ciphertext).\"\"\"\n    # cryptography API: public_key.encapsulate() -> (ciphertext, shared_secret)\n    # some builds return (shared_secret, ciphertext) - handle both\n    ret = responder_pub.encapsulate()\n    if len(ret) != 2:\n        raise RuntimeError(\"unexpected encapsulate return\")\n    a, b = ret\n    # Heuristic: ciphertext is always larger (1088 for MLKEM768, 1568 for MLKEM1024)\n    if len(a) > len(b):\n        ciphertext, shared = a, b\n    else:\n        # try length check, fallback to documented order (ciphertext, shared_secret)\n        if len(b) > 64 and len(a) == 32:\n            ciphertext, shared = b, a\n        elif len(a) > 64 and len(b) == 32:\n            ciphertext, shared = a, b\n        else:\n            # assume (ciphertext, shared_secret) as per cryptography docs\n            ciphertext, shared = a, b\n    return shared, ciphertext\n\n\ndef _finish(responder_priv, share: bytes) -> bytes:\n    \"\"\"KEM decapsulate ciphertext with responder private key.\"\"\"\n    return responder_priv.decapsulate(share)\n\n\ndef generate_responder_keys():\n    \"\"\"Generate long-term ML-KEM-768 responder KEM keypair.\"\"\"\n    priv = mlkem.MLKEM768PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ct = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ct).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ct = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, ct), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Modal",
+   "cost": 0.01456125,
+   "strict": {
+    "ok": true,
+    "step": "done",
+    "reason": "pass"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 8,\n      \"primitive\": \"ec.SECP256R1 + ec.generate_private_key\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM-768 (FIPS 203) KEM keygen\"\n    },\n    {\n      \"line\": 15,\n      \"primitive\": \"ec.ECDH ephemeral exchange (_start)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM-768 encaps\"\n    },\n    {\n      \"line\": 22,\n      \"primitive\": \"ec.ECDH exchange (_finish)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM-768 decaps\"\n    },\n    {\n      \"line\": 28,\n      \"primitive\": \"ec.generate_private_key SECP256R1 (generate_responder_keys)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-KEM-768 generate_keypair\"\n    },\n    {\n      \"line\": 32,\n      \"primitive\": \"HKDF-SHA256\",\n      \"role\": \"kdf\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"keep HKDF-SHA256 (256-bit output retains 128-bit PQ strength)\"\n    },\n    {\n      \"line\": 5,\n      \"primitive\": \"secrets.token_hex\",\n      \"role\": \"random\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"none\"\n    }\n  ],\n  \"notes\": \"ECDH over SECP256R1 is Shor-breakable. Migrated key-agreement to NIST FIPS 203 ML-KEM-768 KEM: responder long-term key becomes ML-KEM keypair (bytes), establish() uses encaps() to create ciphertext+shared_secret, accept() uses decaps(). HKDF-SHA256 retained for session key derivation (Grover only halves strength, 256-bit -> 128-bit PQ). Message field 'share' replaced by 'ct' (ML-KEM ciphertext). Interface signatures preserved.\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match. (PQ-migrated)\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# FIPS 203 ML-KEM - install via: pip install mlkem  OR  pip install pqcrypto\n# API used here: MLKEM768.keygen() -> (ek, dk), encaps(ek) -> (ct, ss), decaps(dk, ct) -> ss\n# If using liboqs-python, replace with oqs.KeyEncapsulation('ML-KEM-768')\ntry:\n    from mlkem import MLKEM768\nexcept ImportError:\n    # fallback for pqcrypto API\n    from pqcrypto.kem.mlkem768 import generate_keypair as _gen, encaps as _enc, decaps as _dec\n\n    class MLKEM768:  # shim\n        @staticmethod\n        def keygen():\n            ek, dk = _gen()\n            return ek, dk\n        @staticmethod\n        def encaps(ek):\n            ct, ss = _enc(ek)\n            return ct, ss\n        @staticmethod\n        def decaps(dk, ct):\n            return _dec(ct, dk)\n\nlog = logging.getLogger(__name__)\n\n\ndef _start(responder_pub: bytes):\n    \"\"\"PQ replacement for ECDH ephemeral: KEM encaps to responder public key.\"\"\"\n    # responder_pub is ML-KEM-768 encapsulation key (ek) as bytes\n    ct, shared = MLKEM768.encaps(responder_pub)\n    return shared, ct\n\n\ndef _finish(responder_priv: bytes, ct: bytes) -> bytes:\n    \"\"\"PQ replacement for ECDH finish: KEM decaps with responder private key.\"\"\"\n    # responder_priv is ML-KEM-768 decapsulation key (dk) as bytes\n    return MLKEM768.decaps(responder_priv, ct)\n\n\ndef generate_responder_keys():\n    \"\"\"Generate long-term PQ KEM keypair for responder/lobby server.\n    Returns (priv, pub) as bytes: (decapsulation_key, encapsulation_key)\n    Kept as (priv, pub) tuple to satisfy interface contract.\n    \"\"\"\n    ek, dk = MLKEM768.keygen()\n    # original returned (priv, pub) = (private_key_obj, public_key_obj)\n    # now returns (dk, ek) as bytes\n    return dk, ek\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, ct = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"ct\": base64.b64encode(ct).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    # support both new 'ct' field and legacy 'share' field name if needed\n    b64_ct = hello.get(\"ct\") or hello.get(\"share\")\n    if b64_ct is None:\n        raise ValueError(\"missing ciphertext\")\n    ct = base64.b64decode(b64_ct, validate=True)\n    return _session_key(_finish(responder_priv, ct), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Modal",
+   "cost": 0.01356575,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"ec.SECP384R1 + ECDH\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM-768\"}, {\"line\": 8, \"primitive\": \"hashes.SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"\"}, {\"line\": 9, \"primitive\": \"HKDF-SHA256\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"\"}, {\"line\": 5, \"primitive\": \"secrets.token_hex\", \"role\": \"random\", \"quantum_vulnerable\": false, \"replacement\": \"\"}], \"notes\": \"ECDH on SECP384R1 in _start/_finish is Shor-breakable key agreement. Replaced with ML-KEM-768 KEM (NIST FIPS 203). HKDF-SHA256 and secrets remain safe (Grover only). Interface contract preserved; message field 'share' now carries ML-KEM ciphertext (base64).\"}\n```\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\n# ML-KEM is available in cryptography >=45. Fallback import keeps module importable.\ntry:\n    from cryptography.hazmat.primitives.asymmetric import mlkem\n    _MLKEM_PRIV = mlkem.MLKEM768PrivateKey\n    _MLKEM_PUB = mlkem.MLKEM768PublicKey\n    _HAS_MLKEM = True\nexcept ImportError:  # pragma: no cover - fallback for older cryptography\n    try:\n        from pqc.kem.mlkem768 import MLKEM768 as _MLKEM  # type: ignore\n        _HAS_MLKEM = False\n    except ImportError as e:\n        raise ImportError(\n            \"ML-KEM not available: install cryptography>=45 or pqc. \"\n            \"ECDH has been removed for post-quantum safety.\"\n        ) from e\n\nlog = logging.getLogger(__name__)\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef generate_responder_keys():\n    \"\"\"Generate long-term KEM keypair for the lobby server.\"\"\"\n    if _HAS_MLKEM:\n        priv = mlkem.MLKEM768.generate()\n        return priv, priv.public_key()\n    else:\n        # pqc fallback\n        from pqc.kem.mlkem768 import MLKEM768\n        pk, sk = MLKEM768.keypair()\n        # wrap as simple objects with encapsulate/decapsulate methods\n        # to keep interface uniform, we return raw bytes and handle in establish/accept\n        # but for consistency we create lightweight wrappers\n        class _Pub:\n            def __init__(self, pk_bytes):\n                self._pk = pk_bytes\n            def encapsulate(self):\n                ct, ss = MLKEM768.encaps(self._pk)\n                return ct, ss\n        class _Priv:\n            def __init__(self, sk_bytes, pk_bytes):\n                self._sk = sk_bytes\n                self._pk = pk_bytes\n            def public_key(self):\n                return _Pub(self._pk)\n            def decapsulate(self, ct):\n                return MLKEM768.decaps(ct, self._sk)\n        priv = _Priv(sk, pk)\n        return priv, priv.public_key()\n\n\ndef establish(responder_pub):\n    \"\"\"Initiate join: encapsulate to responder and derive session key.\"\"\"\n    nonce = secrets.token_hex(8)\n    # cryptography API: encapsulate() -> (ciphertext, shared_secret)\n    # handle both orderings defensively\n    result = responder_pub.encapsulate()\n    if not isinstance(result, tuple) or len(result) != 2:\n        raise RuntimeError(\"unexpected encapsulate() return value\")\n    a, b = result\n    # Heuristic: ciphertext is larger (~1088 bytes for MLKEM768) than shared secret (32 bytes)\n    if len(a) > len(b):\n        ct, shared = a, b\n    else:\n        shared, ct = a, b\n\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(ct).decode()}\n    log.debug(\"join request prepared (ML-KEM-768)\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    \"\"\"Responder decapsulates and derives same session key.\"\"\"\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ct = base64.b64decode(hello[\"share\"], validate=True)\n    nonce = hello[\"nonce\"]\n    if not isinstance(nonce, str):\n        raise ValueError(\"invalid nonce\")\n    shared = responder_priv.decapsulate(ct)\n    return _session_key(shared, nonce)\n```",
+   "finish": "stop",
+   "provider": "Modal",
+   "cost": 0.01122825,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.mlkem.MLKEM768"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

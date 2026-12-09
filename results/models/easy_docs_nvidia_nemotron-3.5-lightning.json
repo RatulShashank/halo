@@ -1,0 +1,591 @@
+{
+ "model": "nvidia/nemotron-3.5-lightning",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [
+  "reference_card.txt",
+  "rules.txt"
+ ],
+ "cost_usd": 0.03447,
+ "summary": {
+  "medium": {
+   "items": 30,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 23.3,
+   "by_role": {
+    "key_agreement": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "key_transport": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 11.1
+    },
+    "mixed": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "no_change": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 100.0
+    },
+    "signature": {
+     "n": 6,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "parse": 30
+   },
+   "truncated": 19
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00139605,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013979,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013979,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00139705,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134912,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_meter_reading-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00139705,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0014096,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.001414,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136232,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135642,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00140635,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136052,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_support_dump-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"RSA key import and PKCS1v15 padding\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"hybrid HPKE KEM (ML-KEM768_X25519) with X25519\"}, {\"line\": 14, \"primitive\": \"PKCS1v15 padding scheme\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"HPKE KEM context encapsulation (implicit rejection handled by library)\"}, {\"line\": 18, \"primitive\": \"RSA public key encryption (PKCS1v15)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"HPKE.encrypt() using ML-KEM-768 encapsulated secret\"}, {\"line\": 21, \"primitive\": \"RSA private key decryption (PKCS1v15)\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"HPKE.decrypt() using ML-KEM-768 decapsulation\"}, {\"line\": 24, \"primitive\": \"RSA-3072 key generation\", \"role\": \"key_transport\", \"quantum_vulnerable\": true, \"replacement\": \"ML-KEM768 private key generation + X25519 private key generation\"}], \"notes\": \"The module symmetrically uses RSA-PKCS1v15 for key transport to encrypt an AES-GCM content key. RSA is broken by Shor's algorithm; thus the entire key establishment must be replaced. AES-GCM, chunking logic, and nonces are post-quantum safe and have been simplified to HPKE's native encrypt/decrypt which handles arbitrary plaintext length internally. The sealed blob format changes from a custom RSA-encrypted header + length-prefixed GCM chunks to an HPKE-encrypted blob (approx. 1,136 B overhead for ML-KEM-768_X25519). After migration, old data encrypted with RSA is only readable with the old RSA keys. The function signatures are preserved as requested.\"}\n\n```python\n\"\"\"Post-quantum secure encryption of diagnostic bundles.\n\nReplaces RSA key transport with hybrid HPKE (ML-KEM-768 + X25519).\nThe original chunked format is simplified to HPKE's native arbitrary-length\nencrypt/decrypt, as HPKE internally manages nonce, confidentiality, and\ntranscript hashing over the shared context.\n\"\"\"\nimport os\n\nfrom cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nfrom cryptography.hazmat.primitives import hpke\n\n# Hybrid suite: ML-KEM-768 key encapsulation + X25519 contribution,\n# HKDF-SHA256 KDF, AES-256-GCM AEAD (RFC 9180 Suite).\nSUITE = hpke.Suite(\n    hpke.KEM.MLKEM768_X25519,\n    hpke.KDF.HKDF_SHA256,\n    hpke.AEAD.AES_256_GCM,\n)\n\n\ndef generate_recipient_keys():\n    \"\"\"Generate a recipient key pair for post-quantum secure sealed bundles.\n\n    Returns:\n        tuple[(hpke.MLKEM768X25519PrivateKey, hpke.MLKEM768X25519PublicKey)]\n    \"\"\"\n    mlkem_priv = mlkem.MLKEM768PrivateKey.generate()\n    x25519_priv = x25519.X25519PrivateKey.generate()\n    hpke_priv = hpke.MLKEM768X25519PrivateKey(mlkem_priv, x25519_priv)\n    hpke_pub = hpke_priv.public_key()\n    return hpke_priv, hpke_pub\n\n\ndef seal(pub, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt plaintext using the recipient's post-quantum public key.\n\n    Args:\n        pub: hpke.MLKEM768X25519PublicKey\n        plaintext: bytes to encrypt\n\n    Returns:\n        bytes: HPKE-encrypted blob (includes KEM ciphertext, sender key contribution, etc.)\n    \"\"\"\n    return SUITE.encrypt(plaintext, pub, info=b\"diagnostic-bundles\")\n\n\ndef open_sealed(priv, blob: bytes) -> bytes:\n    \"\"\"Decrypt an HPKE-encrypted blob using the recipient's private key.\n\n    Args:\n        priv: hpke.MLKEM768X25519PrivateKey\n        blob: bytes from seal()\n\n    Returns:\n        bytes: decrypted plaintext\n\n    Raises:\n        cryptography.exceptions.InvalidTag: if the key mismatches or blob is tampered\n    \"\"\"\n    return SUITE.decrypt(blob, priv, info=b\"diagnostic-bundles\")\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0012766,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "kt_support_dump-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136317,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135917,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135822,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "mx_medical_courier-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Fireworks",
+   "cost": 0.00174065,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "nc_tile_cache-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 6, \"primitive\": \"hashes.SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 7, \"primitive\": \"HKDF\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 8, \"primitive\": \"AESGCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 11, \"primitive\": \"HKDF derivation\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 16, \"primitive\": \"AESGCM.encrypt\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 23, \"primitive\": \"AESGCM.decrypt\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module contains only symmetric cryptography (HKDF key derivation + AES-256-GCM encryption). Per the post-quantum migration map, AES-GCM, SHA-2/3, and HKDF require no change; they are already quantum-resistant when used with 256-bit keys (Grover's algorithm reduces effective security to 128 bits, which is acceptable). No asymmetric algorithms (RSA, ECDSA, ML-KEM, ML-DSA) are used, so there are no migration vectors. The function contracts are preserved as-is.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00039293,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module uses only symmetric cryptography (ChaCha20-Poly1305) and hash/HMAC primitives (SHA-256). These are not subject to the post-quantum migration requirements that apply to RSA, ECDSA, ML-KEM, or ML-DSA. No quantum-vulnerable primitives are used, and the code is already designed for post-quantum safety per the provided migration map.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00021902,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_tile_cache-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 5, \"primitive\": \"PBKDF2HMAC\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 6, \"primitive\": \"AESGCM\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 4, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module uses only classical symmetric-key and key-derivation primitives (AES-GCM and PBKDF2-HMAC-SHA256). Per the provided migration map, these categories require no post-quantum replacement. No asymmetric algorithms (RSA, ECDH, ML-KEM, ML-DSA) are employed, and the implementation does not handle key encapsulation, signatures, or transport that would trigger migration.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00038502,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-1",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 15, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 16, \"primitive\": \"hash.update\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 22, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module only uses SHA-256 hashing and constant-time byte comparison for certificate pinning, along with Python's ssl context setup. SHA-256 is not required to be migrated per current post-quantum guidance (256-bit output provides adequate security against known quantum attacks). constant-time comparison is immune to timing attacks and does not algorithmically require replacement. Python's ssl module is unaffected by post-quantum threats. No KEM, KEM, signature, or asymmetric primitives are used that would require post-quantum replacement.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00093894,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-2",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [{\"line\": 4, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}, {\"line\": 21, \"primitive\": \"constant_time.bytes_eq\", \"role\": \"symmetric\", \"quantum_vulnerable\": false, \"replacement\": \"none\"}], \"notes\": \"The module uses SHA-256 hashing for certificate fingerprinting and constant-time byte comparison for pinning. Per the cryptography 50.0.1 migration map, SHA-2/3 and constant-time operations require no post-quantum migration. The TLS cipher suite configuration (ECDHE+AESGCM:ECDHE+CHACHA20) is handled by the operating system's SSL library; the code merely sets preferences and does not directly implement key exchange or signature logic. Therefore, no changes to the provided Python module are required for post-quantum compliance.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00059272,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "nc_updater_tls-3",
+   "role": "no_change",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"no_change\", \"findings\": [], \"notes\": \"The module only uses SHA-256 hashing (via cryptography.hazmat.primitives.hashes) and Python's ssl module for TLS context configuration. Neither asymmetric encryption, key exchange, nor digital signatures are employed in a manner that is quantum-vulnerable. Per the migration map, hash functions and TLS setup require no post-quantum migration.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0002769,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135187,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 17, \"primitive\": \"RSA-PKCS1v15-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 21, \"primitive\": \"RSA-PKCS1v15-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"RSA-3072 signatures are quantum-vulnerable. Migrated to ML-DSA-65 (FIPS 204). Signature size increased from 384 to 3309 bytes. A fixed application context (b\\\"door_badge_v1\\\") is used for ML-DSA sign/verify. After migration, badges signed with the old RSA key are no longer verifiable without the old key.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00123523,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"RSA-PSS\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"The module uses RSA-PSS for signing, which is vulnerable to quantum attacks via Shor's algorithm. Per the migration map, RSA-PSS signatures should be replaced with ML-DSA-65, using a fixed application context. The interface (generate_signing_keys, sign, verify) is preserved, with internal handling of ML-DSA context and signature format. Signature size changes from RSA-PSS 256-byte to ML-DSA-65 3309-byte, but the armoured output format is maintained.\"}```python\n\"\"\"Signs internal zone files. Records are order-independent; comments are ignored.\"\"\"\nimport base64\nimport textwrap\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_BEGIN = \"; BEGIN ZONE SIGNATURE\"\n_END = \"; END ZONE SIGNATURE\"\n# Fixed application context for ML-DSA; must match on sign and verify\n_CONTEXT = b\"zone-file-mldsa-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _records(msg: bytes) -> bytes:\n    kept = set()\n    for line in msg.splitlines():\n        line = line.split(b\";\", 1)[0].strip()\n        if line:\n            kept.add(b\" \".join(line.split()))\n    return b\"\\n\".join(sorted(kept)) or msg\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Return an armoured signature block that can be appended to the zone file.\"\"\"\n    sig = priv.sign(_records(msg), context=_CONTEXT)\n    encoded = base64.b64encode(sig).decode()\n    body = [f\"; {chunk}\" for chunk in textwrap.wrap(encoded, 64)]\n    return \"\\n\".join([_BEGIN, *body, _END]).encode()\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        lines = sig.decode(\"ascii\").split(\"\\n\")\n        if lines[0] != _BEGIN or lines[-1] != _END:\n            return False\n        encoded = \"\".join(line[2:] for line in lines[1:-1])\n        pub.verify(base64.b64decode(encoded, validate=True), _records(msg), context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00113869,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"ec.SECP256R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey\"}], \"notes\": \"ECDSA-P256 is quantum-vulnerable (Shor's algorithm). Migrating to ML-DSA-65 per cryptography roadmap. ML-DSA-65 uses randomized signatures and requires a fixed application context (b'zone-file-signature-v1'). Signatures are 3,309\u202fB (vs ~60\u202fB DER for ECDSA). Armoured output format (BEGIN/END/base64 wrap) preserved. Context must identically match sign and verify.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0010034,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_dns_zone-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 7, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is vulnerable to Shor's algorithm on a quantum computer. Per the migration map, Ed25519 signatures should be replaced with ML-DSA-65 using a fixed application context. The function signatures (generate_signing_keys, sign, verify) are preserved unchanged. A module-level context (`_CONTEXT = b\\\"zone-signature-v1\\\"`) is used consistently for ML-DSA sign/verify. Raw signature size grows from 64 bytes to 3309 bytes, handled by the existing base64 armor. Old Ed25519 signatures remain verifiable only with the original keys.\"}",
+   "finish": "stop",
+   "provider": "Darkbloom",
+   "cost": 0.000485452,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

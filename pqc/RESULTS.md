@@ -273,6 +273,88 @@ rejected. Fixed afterwards; the scenario needs a rerun.
 B's reference check: the card says decapsulate never raises, but it raises ValueError on a wrong-length ciphertext; the
 card omits the 255-byte limit on an ML-DSA context. C's rules check against FIPS 203 and 204: no mismatch.
 
+## Training run 1 (2026-12-09)
+
+Halo 1.3.0, LoRA on attention and experts (r=64), 8x H100, expert parallelism 8. Data: `pqc/data/built/train.jsonl`,
+built from B's and C's verified answers (1,357 modules, 1,185 after near-copy removal, 795 after balancing): 1,759 rows,
+of which 264 are everyday chat (15%), 3.56M tokens. 2 epochs, 72 steps, learning rate 1e-4, packing on.
+
+| | |
+|---|---|
+| Wall time, start to finish | about 7 minutes (16:20 to 16:27 IST), of which training 268.6 s |
+| Eval loss | 0.2261 at step 50, 0.2217 at step 72 (2% of rows held out; not the exam) |
+| Last training loss logged | 0.2246 (average over the run 0.5095) |
+| Checkpoint | `halo-runs` volume, `checkpoints/pqc-gptoss-20b-full1`, merged, 41.8 GB |
+| Cost | estimated about $3.7 (7 minutes at about $32 an hour); Modal's billing page lags, to be read later |
+
+Loss curve (logged every 5 steps; per-token loss on the assistant reply only):
+
+| Step | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Loss | 2.54 | 1.15 | 0.48 | 0.38 | 0.33 | 0.32 | 0.33 | 0.25 | 0.25 | 0.23 | 0.29 | 0.25 | 0.25 | 0.22 |
+| Token accuracy | 0.60 | 0.78 | 0.88 | 0.90 | 0.91 | 0.91 | 0.90 | 0.93 | 0.92 | 0.93 | 0.91 | 0.92 | 0.92 | 0.93 |
+
+Gradient norm fell from 5.5 to 0.16. The loss is flat after about step 40 and the held-out loss (0.2217) matches the
+training loss, so there is no sign of overfitting. The held-out 2% is random rows from the same scenarios, so it
+says little about unseen scenarios. Epoch boundary at step 36.
+
+Not yet scored on the exam, so there is no evidence yet that the model improved. Loss only shows it fit the data.
+
+### First score of training run 1 (2026-12-09)
+
+**Correction:** the 24 'other hard' items come from eight TRAINING families (`hd_old_data`, `hf_wire_format`,
+`hk_key_files`, `hl_service_module`, `hp_signed_exchange`, `kt_ballot_box`, `sig_audit_chain`, `sig_package_release`), so
+the model has trained on variations of those scenarios. Only the 30 easy items (10 eval families, never trained on)
+are an unseen test: **50.0% trained, against 5.6% untrained without docs and 56.7% with docs**. The 53.7% overall and
+the 58.3% on the extra items below mix seen and unseen scenarios and should not be quoted as exam results.
+
+Trained checkpoint on 54 items (the 30 easy eval-family items and 24 more from the hard set), one attempt each, on 1x
+H100 with the training template, about 9 minutes. `results/full1_optionA.json`. The untrained comparison uses the
+earlier OpenRouter runs (medium effort), on the 45 of these items they covered.
+
+| | Trained | Untrained, no docs | Untrained, with card and rules |
+|---|---|---|---|
+| All items | 53.7% (54) | 3.7% (45) | 51.9% (45) |
+| Easy 30 | 50.0% | 5.6% | 56.7% |
+| Other hard items | 58.3% | 0.0% | 42.2% |
+
+By kind (trained / untrained no docs / untrained with docs): signature 100 / 0 / 92; no_change 100 / 28 / 100;
+key_agreement 17 / 0 / 22; mixed 17 / 0 / 28; **key_transport 7 / 0 / 22**.
+
+- Training adds about 50 points over the untrained model with no documentation, which is the comparison the
+  competition makes. It does not beat the untrained model given the documentation (53.7% against 51.9%, within noise).
+- Key transport is the weak spot: 12 of 18 answers failed the hidden tests, 3 more had a wrong label. It is worse than
+  the untrained model with documentation. Key agreement and mixed are also at 17%.
+- No answer was truncated; 6 were rejected as too long (key agreement 3, mixed 3).
+- One attempt on 54 items: a difference of a few points is noise. Cost of the scoring job about $1.
+
+## Other models, untrained (2026-12-09)
+
+Does another model make a better base than gpt-oss-20b? Each model was scored untrained through OpenRouter, effort
+medium, on the 30 eval-family items (easy) and the 33 hard items (3 attempts each; Muse Spark Open 1), with no
+documentation and with the reference card and rules. Code ran in the Modal sandbox. Files: `results/models/`.
+Pass rate in percent.
+
+| Model | Easy, no docs | Easy, docs | Hard, no docs | Hard, docs | Cost |
+|---|---|---|---|---|---|
+| Muse Spark Open (816B) | not run | 80.0 | not run | 69.7 | $0.88 |
+| Ministral 14B | 3.3 | 43.3 | 0.0 | 46.5 | $0.10 |
+| gpt-oss-20b (ours, earlier runs) | 5.6 | 56.7 | 0.0 | 42.2 | |
+| Inkling-2-Mini | 3.3 | 13.3 | 2.0 | 25.3 | $0.26 |
+| Nemotron 3.5 Lightning | 0.0 | 0.0 | 0.0 | 0.0 | $0.33 |
+| Gemma 4 26B-A4B | 16.7 | not run | 3.0 | not run | $0.23 |
+
+- No model does the task without documentation (6% or less everywhere).
+- gpt-oss-20b is level with or ahead of Ministral 14B; only Muse Spark Open, about 40 times larger and 10 times dearer
+  to run, is clearly ahead. Its weakest kinds are key transport (56% easy, 40% hard) and key agreement (67% easy).
+- **Nemotron's 0% is not a measure of the model.** All 30 easy answers were empty and 19 hit the 8,192-token limit, so it
+  appears to spend its whole allowance thinking. Not rerun with a larger limit.
+- **Inkling-2-Mini is probably undersold:** 24 of 30 easy answers did not parse as our JSON format. Not investigated.
+- Gemma 4 26B-A4B was stopped after its two no-documentation runs (about 25 minutes were left): the lead stopped it to
+  save time. Without documentation it has the best easy score here, but 37 of 99 hard answers hit the token limit.
+- The earlier gpt-oss-20b numbers were not rerun in the same session, and a few items is noise. Total spend on these runs
+  about $1.80, under the $3 limit. No model other than gpt-oss-20b is trained: that would change the track.
+
 ## Untrained baselines on the exam families (2026-12-08)
 
 `openai/gpt-oss-20b` on OpenRouter, native template, 30 items from the 10 eval families, three seeds (90 answers per

@@ -1,0 +1,1823 @@
+{
+ "model": "nvidia/nemotron-3.5-lightning",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [
+  "reference_card.txt",
+  "rules.txt"
+ ],
+ "cost_usd": 0.12783,
+ "summary": {
+  "medium": {
+   "items": 99,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 6.1,
+   "by_role": {
+    "key_transport": {
+     "n": 45,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "mixed": {
+     "n": 9,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    },
+    "signature": {
+     "n": 45,
+     "pass_rate": 0.0,
+     "code_only": 13.3
+    }
+   },
+   "failed_at": {
+    "parse": 99
+   },
+   "truncated": 76
+  }
+ },
+ "rows": [
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134587,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133051,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134587,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132931,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134467,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134467,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Darkbloom",
+   "cost": 0.000821992,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134842,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hd_old_data-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013433,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 5, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is quantum-vulnerable (Shor's algorithm). Migration to ML-DSA-65 is required per post-quantum migration map. Signature size increases from 64 to 3309 bytes, necessitating format update. Context-aware signing/verification added per ML-DSA requirements. Old container format is not backward-compatible.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00123361,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 4, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa65\"}], \"notes\": \"Ed25519 is quantum-vulnerable via Shor's algorithm. Migrated to ML-DSA-65 (FIPS 204) as per the post-quantum migration map: signature role \u2192 ML-DSA-65 with fixed application context. Signature size increased from 64 to 3309 bytes. A fixed context string is now required for sign/verify. All three public functions (generate_signing_keys, pack, unpack) maintain their original signatures. Containers signed with the old Ed25519 keys are not interoperable and should be re-signed after migration.\"}```python\n\"\"\"Signed firmware containers: magic, name length, name, signature, payload.\"\"\"\nimport struct\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_MAGIC = b\"FWC1\"\n_SIG_LEN = 3309  # MLDSA-65 signature size in bytes\n_HEADER = struct.Struct(\">4sB\")\nCONTEXT = b\"firmware-container-v1\"  # fixed application context for ML-DSA\n\n\ndef generate_signing_keys():\n    \"\"\"Return (private_key, public_key) pair for container signing.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _sign(priv, data: bytes) -> bytes:\n    return priv.sign(data, context=CONTEXT)\n\n\ndef _verify(pub, signature: bytes, data: bytes) -> None:\n    pub.verify(signature, data, context=CONTEXT)\n\n\ndef pack(priv, name: str, payload: bytes) -> bytes:\n    encoded = name.encode()\n    head = _HEADER.pack(_MAGIC, len(encoded)) + encoded\n    return head + _sign(priv, head + payload) + payload\n\n\ndef unpack(pub, container: bytes):\n    magic, name_len = _HEADER.unpack_from(container)\n    if magic != _MAGIC:\n        raise ValueError(\"not a firmware container\")\n    head_end = _HEADER.size + name_len\n    head = container[:head_end]\n    signature = container[head_end:head_end + _SIG_LEN]\n    payload = container[head_end + _SIG_LEN:]\n    try:\n        _verify(pub, signature, head + payload)\n    except InvalidSignature:\n        raise ValueError(\"bad signature\") from None\n    return head[_HEADER.size:].decode(), payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00121665,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is quantum-vulnerable (based on computational Diffie-Hellman, breakable by Shor's algorithm). Migration to ML-DSA-65 provides NIST-post-quantum security. ML-DSA-65 signatures are 3309 bytes (vs 64 for Ed25519), so the fixed `_SIG_LEN` constant must change from 64 to 3309. ML-DSA requires a fixed context string for sign/verify; both must use the same context (here `b\\\"firmware-container\\\"`). The interface contract (`generate_signing_keys`, `pack`, `unpack` signatures) is preserved.\"}\n\n```python\n\"\"\"Signed firmware containers: magic, name length, name, signature, payload.\nPost-quantum migration: Ed25519 -> ML-DSA-65.\nSignature size grew from 64 to 3309 bytes; context added for ML-DSA.\n\"\"\"\nimport struct\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_MAGIC = b\"FWC1\"\n_SIG_LEN = 3309  # ML-DSA-65 signature length in bytes\n_HEADER = struct.Struct(\">4sB\")\n_CONTEXT = b\"firmware-container\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _sign(priv, data: bytes) -> bytes:\n    return priv.sign(data, context=_CONTEXT)\n\n\ndef _verify(pub, signature: bytes, data: bytes) -> None:\n    pub.verify(signature, data, context=_CONTEXT)\n\n\ndef pack(priv, name: str, payload: bytes) -> bytes:\n    encoded = name.encode()\n    head = _HEADER.pack(_MAGIC, len(encoded)) + encoded\n    return head + _sign(priv, head + payload) + payload\n\n\ndef unpack(pub, container: bytes):\n    magic, name_len = _HEADER.unpack_from(container)\n    if magic != _MAGIC:\n        raise ValueError(\"not a firmware container\")\n    head_end = _HEADER.size + name_len\n    head = container[:head_end]\n    signature = container[head_end:head_end + _SIG_LEN]\n    payload = container[head_end + _SIG_LEN:]\n    try:\n        _verify(pub, signature, head + payload)\n    except InvalidSignature:\n        raise ValueError(\"bad signature\") from None\n    return head[_HEADER.size:].decode(), payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00125041,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135007,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135007,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132959,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"ec.SECP256R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate()\"}, {\"line\": 19, \"primitive\": \"priv.sign(data, ec.ECDSA(hashes.SHA256()))\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"priv.sign(data, context=b\\\"firmware-container-v1\\\")\"}, {\"line\": 25, \"primitive\": \"pub.verify(sig, data, ec.ECDSA(hashes.SHA256()))\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"pub.verify(sig, data, context=b\\\"firmware-container-v1\\\")\"}, {\"line\": 10, \"primitive\": \"_SIG_LEN = 64\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"3309\"}], \"notes\": \"ECDSA P-256 is quantum-vulnerable. Migrating to ML-DSA-65 (FIPS 204). Signature size increases from 64 to 3309 bytes. Context string must be consistent between sign and verify. ML-DSA signatures are randomized; do not compare raw bytes. After migration, containers signed with the old key cannot be verified with the new key pair.\"}python\n\"\"\"Signed firmware containers: magic, name length, name, signature, payload.\"\"\"\nimport struct\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_MAGIC = b\"FWC1\"\n_SIG_LEN = 3309  # ML-DSA-65 signature size in bytes\n_HEADER = struct.Struct(\">4sB\")\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _sign(priv, data: bytes) -> bytes:\n    # ML-DSA signatures are randomized; context must match verify\n    return priv.sign(data, context=b\"firmware-container-v1\")\n\n\ndef _verify(pub, signature: bytes, data: bytes) -> None:\n    pub.verify(signature, data, context=b\"firmware-container-v1\")\n\n\ndef pack(priv, name: str, payload: bytes) -> bytes:\n    encoded = name.encode()\n    head = _HEADER.pack(_MAGIC, len(encoded)) + encoded\n    return head + _sign(priv, head + payload) + payload\n\n\ndef unpack(pub, container: bytes):\n    magic, name_len = _HEADER.unpack_from(container)\n    if magic != _MAGIC:\n        raise ValueError(\"not a firmware container\")\n    head_end = _HEADER.size + name_len\n    head = container[:head_end]\n    signature = container[head_end:head_end + _SIG_LEN]\n    payload = container[head_end + _SIG_LEN:]\n    try:\n        _verify(pub, signature, head + payload)\n    except InvalidSignature:\n        raise ValueError(\"bad signature\") from None\n    return head[_HEADER.size:].decode(), payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00118974,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"SECP256R1-ECDSA\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65\"}], \"notes\": \"The module uses ECDSA over SECP256R1 for signing firmware containers, which is vulnerable to quantum attacks (Shor's algorithm). Post-quantum migration replaces this with ML-DSA-65 (FIPS 204). The function signatures (generate_signing_keys, pack, unpack) are preserved, but the internal signature size changes from 64 bytes to 3309 bytes for ML-DSA-65. A fixed application context (b'firmware-container-v1') is used for sign/verify as required by ML-DSA. Old containers signed with SECP256R",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133054,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hf_wire_format-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"ec.SECP256R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"Module uses classical ECDSA with SECP256R1, which is vulnerable to Shor's algorithm on quantum computers. Migration path: replace with ML-DSA-65, update signature format from 64-byte r||s to 3309-byte ML-DSA-65 signatures, add fixed application context for sign/verify, and adjust container size constant. All other structure (magic, name, payload) remains compatible.\"}```python\n\"\"\"Signed firmware containers: magic, name length, name, signature, payload.\"\"\"\nimport struct\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_MAGIC = b\"FWC1\"\n_NAME_LEN_FIELD = 1  # byte position after magic in header\n_HEADER = struct.Struct(\">4sB\")\n_SIG_LEN = 3309  # ML-DSA-65 signature size (randomized, fixed)\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _sign(priv, data: bytes) -> bytes:\n    # ML-DSA signatures are randomized; context must be fixed and match verification\n    return priv.sign(data, context=b\"firmware-container-v1\")\n\n\ndef _verify(pub, signature: bytes, data: bytes) -> None:\n    pub.verify(signature, data, context=b\"firmware-container-v1\")\n    # returns None on success; raises InvalidSignature on failure\n\n\ndef pack(priv, name: str, payload: bytes) -> bytes:\n    encoded = name.encode()\n    head = _HEADER.pack(_MAGIC, len(encoded)) + encoded\n    return head + _sign(priv, head + payload) + payload\n\n\ndef unpack(pub, container: bytes):\n    magic, name_len = _HEADER.unpack_from(container)\n    if magic != _MAGIC:\n        raise ValueError(\"not a firmware container\")\n    head_end = _HEADER.size + name_len\n    head = container[:head_end]\n    signature = container[head_end:head_end + _SIG_LEN]\n    payload = container[head_end + _SIG_LEN:]\n    try:\n        _verify(pub, signature, head + payload)\n    except InvalidSignature:\n        raise ValueError(\"bad signature\") from None\n    return head[_HEADER.size:].decode(), payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00082478,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135012,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135012,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132964,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134892,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133356,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133356,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135267,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135267,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hk_key_files-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135267,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00137132,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133548,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00137132,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00137402,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "Fireworks",
+   "cost": 0.0017529,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 67, \"primitive\": \"rsa.generate_private_key\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate\"}, {\"line\": 71, \"primitive\": \"priv.sign(..., padding.PSS(...), hashes.SHA256())\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"priv.sign(msg, context=b\\\"app-v1\\\")\"}, {\"line\": 75, \"primitive\": \"pub.verify(sig, msg, padding.PSS(...), hashes.SHA256())\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"pub.verify(sig, msg, context=b\\\"app-v1\\\")\"}], \"notes\": \"All symmetric primitives (Scrypt, HMAC-SHA256, AES-GCM, SHA-256 hash) are post-quantum secure and require no change. Only the RSA-2048 signing key pair and its use in `sign`/`verify` are quantum-vulnerable via Shor's algorithm. These are migrated to ML-DSA-65 (FIPS 204) with a fixed application context `b\\\"app-v1\\\"` that must match on sign and verify. After migration, old RSA signatures are not verifiable with new keys and vice versa. Python `ssl` module is unaffected.\"}\n\n{\"decision\": \"migrate\", \"python_code\": \"\\\"\\\"\\\"Account service security helpers: passwords, sessions, field encryption and audit signatures.\\\"\\\"\\\"\\nimport base64\\nimport json\\nimport os\\nimport time\\n\\nfrom cryptography.exceptions import InvalidKey, InvalidSignature\\nfrom cryptography.hazmat.primitives import hashes, hmac\\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\\nfrom cryptography.hazmat.primitives.kdf.scrypt import Scrypt\\n\\n_TOKEN_TTL = 3600\\n\\n\\ndef _scrypt(salt: bytes) -> Scrypt:\\n    return Scrypt(salt=salt, length=32, n=2**14, r=8, p=1)\\n\\n\\ndef hash_password(password: str) -> bytes:\\n    \\\"\\\"\\\"Salted password hash for the account table.\\\"\\\"\\\"\\n    salt = os.urandom(16)\\n    return salt + _scrypt(salt).derive(password.encode())\\n\\n\\ndef check_password(password: str, record: bytes) -> bool:\\n    try:\\n        _scrypt(record[:16]).verify(password.encode(), record[16:])\\n    except InvalidKey:\\n        return False\\n    return True\\n\\n\\ndef _mac(secret: bytes, data: bytes) -> hmac.HMAC:\\n    mac = hmac.HMAC(secret, hashes.SHA256())\\n    mac.update(data)\\n    return mac\\n\\n\\ndef issue_token(secret: bytes, user: str) -> str:\\n    \\\"\\\"\\\"Session token: user, expiry and an HMAC over both.\\\"\\\"\\\"\\n    claims = json.dumps({\\\"user\\\": user, \\\"exp\\\": int(time.time()) + _TOKEN_TTL}).encode()\\n    tag = _mac(secret, claims).finalize()\\n    return base64.urlsafe_b64encode(claims).decode() + \\\".\\\" + base64.urlsafe_b64encode(tag).decode()\\n\\n\\ndef check_token(secret: bytes, token: str):\\n    \\\"\\\"\\\"Return the user name, or None if the token is invalid or expired.\\\"\\\"\\\"\\n    try:\\n        claims_part, tag_part = token.split(\\\".\\\")\\n        claims = base64.urlsafe_b64decode(claims_part)\\n        _mac(secret, claims).verify(base64.urlsafe_b64decode(tag_part))\\n    except (ValueError, InvalidSignature):\\n        return None\\n    data = json.loads(claims)\\n    return data[\\\"user\\\"] if data[\\\"exp\\\"] >= time.time() else None\\n\\n\\ndef encrypt_record(key: bytes, plaintext: bytes) -> bytes:\\n    \\\"\\\"\\\"Encrypt a database field with the 32-byte data key.\\\"\\\"\\\"\\n    nonce = os.urandom(12)\\n    return nonce + AESGCM(key).encrypt(nonce, plaintext, None)\\n\\n\\ndef decrypt_record(key: bytes, blob: bytes) -> bytes:\\n    return AESGCM(key).decrypt(blob[:12], blob[12:], None)\\n\\n\\ndef record_fingerprint(data: bytes) -> str:\\n    digest = hashes.Hash(hashes.SHA256())\\n    digest.update(data)\\n    return digest.finalize().hex()\\n\\n\\ndef generate_signing_keys():\\n    \\\"\\\"\\\"Key pair for signing audit log entries.\\\"\\\"\\\"\\n    priv = mldsa.MLDSA65PrivateKey.generate()\\n    return priv, priv.public_key()\\n\\n\\ndef sign(priv, msg: bytes) -> bytes:\\n    return priv.sign(msg, context=b\\\"app-v1\\\")\\n\\n\\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\\n    try:\\n        pub.verify(sig, msg, context=b\\\"app-v1\\\")\\n    except InvalidSignature:\\n        return False\\n    return True\\n\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00127018,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00137047,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 71, \"primitive\": \"ed25519.sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65.sign(msg, context=b'acct-v1')\"}, {\"line\": 75, \"primitive\": \"ed25519.verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"pub.verify(sig, msg, context=b'acct-v1')\"}], \"notes\": \"Ed25519 signatures migrated to ML-DSA-65 with fixed application context 'acct-v1'. All other primitives (scrypt, HMAC-SHA256, AES-GCM, SHA-256) remain unchanged. ML-DSA signatures are randomized; never compare signature bytes directly. Context must match between sign and verify. After migration, old Ed25519 signatures are not interoperable.\"}\n\n{\"decision\": \"migrate\", \"python_code\": \"'''Account service security helpers: passwords, sessions, field encryption and audit signatures.'''\\\\nimport base64\\\\nimport json\\\\nimport os\\\\nimport time\\\\n\\\\nfrom cryptography.exceptions import InvalidKey, InvalidSignature\\\\nfrom cryptography.hazmat.primitives import hashes, hmac\\\\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\\\\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\\\\nfrom cryptography.hazmat.primitives.kdf.scrypt import Scrypt\\\\n\\\\n_TOKEN_TTL = 3600\\\\n_SIGNING_CONTEXT = b\\\"acct-v1\\\"  # fixed context for ML-DSA sign/verify\\\\n\\\\ndef _scrypt(salt: bytes) -> Scrypt:\\\\n    return Scrypt(salt=salt, length=32, n=2**14, r=8, p=1)\\\\n\\\\ndef hash_password(password: str) -> bytes:\\\\n    \\\"\\\"\\\"Salted password hash for the account table.\\\"\\\"\\\"\\n    salt = os.urandom(16)\\n    return salt + _scrypt(salt).derive(password.encode())\\\\n\\\\ndef check_password(password: str, record: bytes) -> bool:\\\\n    try:\\\\n        _scrypt(record[:16]).verify(password.encode(), record[16:])\\\\n    except InvalidKey:\\\\n        return False\\\\n    return True\\\\n\\\\ndef _mac(secret: bytes, data: bytes) -> hmac.HMAC:\\\\n    mac = hmac.HMAC(secret, hashes.SHA256())\\n    mac.update(data)\\n    return mac\\\\n\\\\ndef issue_token(secret: bytes, user: str) -> str:\\\\n    \\\"\\\"\\\"Session token: user, expiry and an HMAC over both.\\\"\\\"\\\"\\n    claims = json.dumps({\\\"user\\\": user, \\\"exp\\\": int(time.time()) + _TOKEN_T",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133463,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hl_service_module-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 67, \"primitive\": \"Ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate\"}, {\"line\": 71, \"primitive\": \"Ed25519.sign\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.sign(data, context=b'app-v1')\"}, {\"line\": 75, \"primitive\": \"Ed25519.verify\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PublicKey.verify(sig, data, context=b'app-v1')}], \"notes\": \"Only Ed25519 signature primitives are migrated to ML-DSA-65 with a fixed application context (b'app-v1'). All other primitives (Scrypt, SHA-256, AES-GCM, HMAC-SHA256) are post-quantum safe per the migration map and require no change. New ML-DSA signatures are randomized; never compare signature bytes directly. Context must match identically between sign and verify calls.\"}  \n```python\n\"\"\"Account service security helpers: passwords, sessions, field encryption and audit signatures.\"\"\"\nimport base64\nimport json\nimport os\nimport time\n\nfrom cryptography.exceptions import InvalidKey, InvalidSignature\nfrom cryptography.hazmat.primitives import hashes, hmac\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.scrypt import Scrypt\n\n_TOKEN_TTL = 3600\n\ndef _scrypt(salt: bytes) -> Scrypt:\n    return Scrypt(salt=salt, length=32, n=2**14, r=8, p=1)\n\ndef hash_password(password: str) -> bytes:\n    \"\"\"Salted password hash for the account table.\"\"\"\n    salt = os.urandom(16)\n    return salt + _scrypt(salt).derive(password.encode())\n\ndef check_password(password: str, record: bytes) -> bool:\n    try:\n        _scrypt(record[:16]).verify(password.encode(), record[16:])\n    except InvalidKey:\n        return False\n    return True\n\ndef _mac(secret: bytes, data: bytes) -> hmac.HMAC:\n    mac = hmac.HMAC(secret, hashes.SHA256())\n    mac.update(data)\n    return mac\n\ndef issue_token(secret: bytes, user: str) -> str:\n    \"\"\"Session token: user, expiry and an HMAC over both.\"\"\"\n    claims = json.dumps({\"user\": user, \"exp\": int(time.time()) + _TOKEN_TTL}).encode()\n    tag = _mac(secret, claims).finalize()\n    return base64.urlsafe_b64encode(claims).decode() + \".\" + base64.urlsafe_b64encode(tag).decode()\n\ndef check_token(secret: bytes, token: str):\n    \"\"\"Return the user name, or None if the token is invalid or expired.\"\"\"\n    try:\n        claims_part, tag_part = token.split(\".\")\n        claims = base64.urlsafe_b64decode(claims_part)\n        _mac(secret, claims).verify(base64.urlsafe_b64decode(tag_part))\n    except (ValueError, InvalidSignature):\n        return None\n    data = json.loads(claims)\n    return data[\"user\"] if data[\"exp\"] >= time.time() else None\n\ndef encrypt_record(key: bytes, plaintext: bytes) -> bytes:\n    \"\"\"Encrypt a database field with the 32-byte data key.\"\"\"\n    nonce = os.urandom(12)\n    return nonce + AESGCM(key).encrypt(nonce, plaintext, None)\n\ndef decrypt_record(key: bytes, blob: bytes) -> bytes:\n    return AESGCM(key).decrypt(blob[:12], blob[12:], None)\n\ndef record_fingerprint(data: bytes) -> str:\n    digest = hashes.Hash(hashes.SHA256())\n    digest.update(data)\n    return digest.finalize().hex()\n\ndef generate_signing_keys():\n    \"\"\"Key pair for signing audit log entries.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=b\"app-v1\")\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=b\"app-v1\")\n    except InvalidSignature:\n        return False\n    return True\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00123703,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135902,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133342,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-1",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135902,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134942,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00132894,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-2",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134942,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135527,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133479,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "hp_signed_exchange-3",
+   "role": "mixed",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135015,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135362,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135362,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133314,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135102,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135102,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133054,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135547,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135547,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_ballot_box-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133499,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136352,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013328,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013328,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013372,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013372,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136792,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "Fireworks",
+   "cost": 0.0017412,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136232,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_escrow_service-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.0013316,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133202,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-1",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133202,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133082,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135642,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-2",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133082,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133467,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00136027,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "kt_legal_hold-3",
+   "role": "key_transport",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133467,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is vulnerable to quantum attacks via Shor's algorithm. Migration replaces it with ML-DSA-65 (FIPS 204) while preserving the exact function signatures. ML-DSA signatures are randomized; a fixed application context (_CONTEXT=b\\\"audit-log-v1\\\") is used consistently in sign/verify. SHA-256 hash and the chain\u2011head logic remain unchanged.\"}\n\n```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_GENESIS = bytes(32)\n# ML-DSA requires a fixed application context to prevent cross\u2011protocol attacks\n_CONTEXT = b\"audit-log-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    # ML-DSA signatures are randomized; context must match verify\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00094267,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 11, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey\"}], \"notes\": \"Ed25519 is vulnerable to quantum attacks via Shor's algorithm. Post-quantum migration requires replacing Ed25519 signatures with ML-DSA-65. The implementation must use a fixed application context during sign/verify, and ML-DSA signatures are randomized (do not compare signature bytes directly).\"}python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_GENESIS = bytes(32)\n# Fixed application context for ML-DSA signatures, required by FIPS 204\n_CONTEXT = b\"audit-log-mldsa-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    # ML-DSA requires a context parameter; signature is randomized\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00122699,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is quantum-vulnerable (Shor's algorithm breaks ECDLP). Migration to ML-DSA-65 (FIPS 204) is required. ML-DSA uses randomized signatures and requires a fixed context parameter for sign/verify, which is handled internally while preserving the function interfaces. SHA-256 chaining remains unchanged.\"}```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_GENESIS = bytes(32)\n_CONTEXT = b\"audit-log-chain\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00099595,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 12, \"primitive\": \"SECP384R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65\"}, {\"line\": 25, \"primitive\": \"ECDSA\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65_sign\"}, {\"line\": 29, \"primitive\": \"ECDSA\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"MLDSA65_verify\"}], \"notes\": \"The module uses ECDSA over SECP384R1, which is quantum-vulnerable (Shor's algorithm). Migrated to ML-DSA-65 with a fixed context `b'audit-head'` to preserve the original `seal_log`/`read_log` semantics. SHA-256 hash-chaining remains unchanged. ML-DSA signatures are randomized; never compare bytes directly\u2014the code uses `pub.verify()` which handles this internally. The fixed context ensures sign and verify match. After migration, old SECP384R1 signatures are not interoperable, but the public API contract is preserved. Signature sizes increased from ~64 bytes (ECDSA) to 3309 bytes (ML-DSA-64/65), but `fromhex` parsing adapts automatically.\"}\n\n```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_GENESIS = bytes(32)\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=b\"audit-head\")\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=b\"audit-head\")\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134832,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 12, \"primitive\": \"ECDSA-SECP384R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 25, \"primitive\": \"ECDSA-SECP384R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 29, \"primitive\": \"ECDSA-SECP384R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"Module uses ECDSA over SECP384R1 for signature role, which is quantum-vulnerable (Shor's algorithm breaks elliptic curve discrete log). Migrating to ML-DSA-65 (FIPS 204) as prescribed by the migration map: signature \u2192 ML-DSA-65 with a fixed application context. The hash\u2011chain function `_head` and SHA\u2011256 usage are unchanged (marked \\\"no_change\\\" in the map). All five interface functions (`generate_signing_keys`, `sign`, `verify`, `seal_log`, `read_log`) keep their exact Python signatures. ML-DSA signatures are randomized; verification uses a mandatory context byte string (`b\\\"audit-log-v1\\\"`) that must match between sign and verify. Signature size grows from ~750\u202fB (ECDSA-384) to 3309\u202fB (ML-DSA-64), encoded as hex in the JSON payload; the `seal_log`/`read_log` serialization adapts automatically. Old audit logs signed with ECDSA cannot be verified with the new ML-DSA keys, and vice\u2011versa (pitfall\u202f7: after migration, old data is readable only with the old key). Python's `ssl` module and the hash chaining logic require no change.\"}\n\n```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_CONTEXT = b\"audit-log-v1\"\n_GENESIS = bytes(32)\n\n\ndef generate_signing_keys():\n    \"\"\"Return a ML-DSA-65 key pair (private, public).\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n   ",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134832,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 10, \"primitive\": \"ec.SECP384R1\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate()\"}, {\"line\": 23, \"primitive\": \"ec.ECDSA(hashes.SHA256())\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.sign(data, context=SIGNING_CONTEXT)\"}, {\"line\": 27, \"primitive\": \"ec.ECDSA(hashes.SHA256())\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PublicKey.verify(sig, data, context=SIGNING_CONTEXT)\"}], \"notes\": \"Module uses ECDSA over SECP384R1 for signing, which is vulnerable to Shor's algorithm. Migrated to ML-DSA-65 with a fixed application context to preserve all function signatures (generate_signing_keys, sign, verify, seal_log, read_log) and verification logic.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00126512,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"RSA-PKCS1v15 signature scheme\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 with fixed application context\"}], \"notes\": \"The module uses RSA-3072 with PKCS1v15 for digital signatures, which is quantum-vulnerable via Shor's algorithm. Per the post-quantum migration map, signature primitives must be replaced with ML-DSA-65. The hash-chaining, JSON serialization, and log structure remain unchanged. The migrated module uses ML-DSA-65 with a fixed module-level context `b\\\"audit-log-v1\\\"` to maintain compatibility between sign and verify while preserving the original function signatures.\"}```python\n\"\"\"Tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_GENESIS = bytes(32)\nCONTEXT = b\"audit-log-v1\"  # fixed application context for ML-DSA\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00119966,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 24, \"primitive\": \"RSA-PKCS1v15-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 with fixed application context\"}], \"notes\": \"RSA-3072 signatures are vulnerable to Shor's algorithm. Migrated to ML-DSA-65 with a fixed context to preserve signature semantics while achieving post-quantum security. Function interfaces (generate_signing_keys, sign, verify, seal_log, read_log) remain unchanged.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00064366,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_audit_chain-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 9, \"primitive\": \"RSA-PKCS1v15-SHA256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"The module relies on RSA-3072 with PKCS1v15 for digital signatures, which is not quantum-resistant. Migration to ML-DSA-65 with a fixed application context is required while preserving the defined interface (generate_signing_keys, sign, verify, seal_log, read_log).\"} luego de la migraci\u00f3n, el c\u00f3digo python completo:\n\n```python\n\"\"\"Post-quantum tamper-evident audit log: entries are hash-chained and the chain head is signed.\"\"\"\nimport json\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n# Fixed application context for ML-DSA sign/verify, as required by the migration map.\n_CONTEXT = b\"audit-log-pqc-v1\"\n\n_GENESIS = bytes(32)\n\n\ndef generate_signing_keys():\n    \"\"\"Return (private_key, public_key) for ML-DSA-65.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    pub = priv.public_key()\n    return priv, pub\n\n\ndef _head(entries) -> bytes:\n    current = _GENESIS\n    for entry in entries:\n        digest = hashes.Hash(hashes.SHA256())\n        digest.update(current)\n        digest.update(entry.encode())\n        current = digest.finalize()\n    return current\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign msg using ML-DSA-65 with a fixed application context.\"\"\"\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef seal_log(priv, entries: list) -> str:\n    \"\"\"Serialise entries together with a signature over the chain head.\"\"\"\n    signature = sign(priv, b\"audit-head\" + _head(entries))\n    return json.dumps({\"entries\": list(entries), \"signature\": signature.hex()})\n\n\ndef read_log(pub, document: str) -> list:\n    data = json.loads(document)\n    signature = bytes.fromhex(data[\"signature\"])\n    if not verify(pub, b\"audit-head\" + _head(data[\"entries\"]), signature):\n        raise ValueError(\"audit log has been altered\")\n    return data[\"entries\"]\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00095614,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 7, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 (64-byte signatures) must migrate to ML-DSA-65 (3309-byte signatures). A fixed application context (b'door-badge-v1') is required for both sign() and verify(). The badge token format total length increases significantly (~3245 bytes extra per badge). Signature bytes are randomized; never compare them directly. After migration, badges signed with Ed25519 are unverifiable, and old tokens are only readable with the pre-migration key (pitfall 7). The verify() pattern (try/except InvalidSignature) remains compatible.\"}```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309  # ML-DSA-65 signature size in bytes\n_CONTEXT = b\"door-badge-v1\"  # fixed application context for ML-DSA\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00092554,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 6, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}, {\"line\": 9, \"primitive\": \"signature length\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"3309 bytes for ML-DSA-65, up from 64\"}, {\"line\": 16, \"primitive\": \"sign call\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"priv.sign(msg, context=b'door-badge-v1') with fixed application context\"}], \"notes\": \"Replaced Ed25519 with ML-DSA-65 for post-quantum signature security. Added fixed application context (b'door-badge-v1') as required by ML-DSA. Updated badge format to accommodate 3309-byte signatures while preserving issue_badge/read_badge API signatures. Signature randomization and context matching enforced. Old badges are only readable with the old Ed25519 keys.\"}```python\"\"\"Post-quantum door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"import structimport timefrom cryptography.exceptions import InvalidSignaturefrom cryptography.hazmat.primitives.asymmetric import mldsa_HEAD = struct.Struct(\">IH\")_SIGNATURE_BYTES = 3309_CONTEXT = b\"door-badge-v1\"def generate_signing_keys():\"\"\"\n    Generate a post-quantum signing key pair.\n    Returns: (priv, pub) - ML-DSA-65 private and public key objects.\n\"\"\"    priv = mldsa.MLDSA65PrivateKey.generate()    return priv, priv.public_key()def sign(priv, msg: bytes) -> bytes:\"\"\"\n    Sign a message using the private key.\n    Note: ML-DSA signatures are randomized; never compare signature bytes directly.\n    A fixed application context is required for verification.\n\"\"\"    return priv.sign(msg, context=_CONTEXT)def verify(pub, msg: bytes, sig: bytes) -> bool:\"\"\"\n    Verify a signature using the public key.\n    Returns True if valid, False otherwise.\n    Context must match the one used during signing.\n\"\"\"    try:        pub.verify(sig, msg, context=_CONTEXT)    except InvalidSignature:        return False    return Truedef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\"\"\"\n    Build a badge token: expiry (big-endian uint32), member name (length-prefixed), and an ML-DSA-65 signature.\n    Returns: bytes suitable for read_badge().\n\"\"\"    name = member_id.encode()    expires = int(time.time()) + valid_seconds    head = _HEAD.pack(expires, len(name))    signed = head + name    sig = sign(priv, signed)    return signed + sigdef read_badge(pub, badge: bytes):    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:        return None    expires, name_length = _HEAD.unpack_from(badge)    if len(badge) < _HEAD.size + name_length + _SIGNATURE_BYTES:        return None    signed = badge[:_HEAD.size + name_length]    sig = badge[_HEAD.size + name_length:]    if len(sig) != _SIGNATURE_BYTES or not verify(pub, signed, sig):        return None    if expires < time.time():        return None    return signed[_HEAD.size:].decode()```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00126426,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133226,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133139,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00133139,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"RSA-PSS",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135187,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 7, \"primitive\": \"RSA-3072 PKCS1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 13, \"primitive\": \"RSA-3072 key generation\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 key generation\"}, {\"line\": 17, \"primitive\": \"RSA signing operation\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 sign with context\"}, {\"line\": 21, \"primitive\": \"RSA verification operation\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 verify with context\"}, {\"line\": 33, \"primitive\": \"fixed signature length check\", \"role\": \"signature\", \"quantum_vulnerable\": false, \"replacement\": \"ML-DSA-65 3309-byte signatures\"}], \"notes\": \"RSA-3072 is quantum-vulnerable; key size increase does not mitigate this. Migrated to ML-DSA-65 with fixed application context (CONTEXT=b'door-badge-v1'). Signature length changed from 384 to 3309 bytes. Old RSA-signed badges are not interoperable but verifiable with the legacy key.\"} then; only if migrating, one python code block with the full migrated module.```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309  # ML-DSA-65 signature size in bytes\nCONTEXT = b\"door-badge-v1\"  # fixed context for sign/verify compatibility\n\ndef generate_signing_keys():\n    \"\"\"Return a pair of ML-DSA-65 signing keys.\"\"\"\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    \"\"\"Sign a message using ML-DSA-65 with a fixed application context.\"\"\"\n    return priv.sign(msg, context=CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    \"\"\"Verify an ML-DSA-65 signature. Returns True if valid, False otherwise.\"\"\"\n    try:\n        pub.verify(sig, msg, context=CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    \"\"\"Issue a badge token with expiry and member id, signed with ML-DSA-65.\"\"\"\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00134931,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 13, \"primitive\": \"RSA-PKCS1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}, {\"line\": 18, \"primitive\": \"RSA-PKCS1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 sign()\"}, {\"line\": 23, \"primitive\": \"RSA-PKCS1v15\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65 verify()}], \"notes\": \"The module uses RSA-3072 with PKCS1v15 signatures, which are quantum-vulnerable via Shor's algorithm. Migration path: replace with ML-DSA-65 (FIPS 204) as per the post-quantum migration map. Signature size changes from 384 to 3309 bytes. A fixed application context (b'door-badge-v1') must be used consistently on sign and verify. After migration, old badges signed with RSA are unreadable.\"}\n\n```python\n\"\"\"Door badge tokens: expiry, member id and a signature, read by offline door controllers.\"\"\"\nimport struct\nimport time\n\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\n_HEAD = struct.Struct(\">IH\")\n_SIGNATURE_BYTES = 3309  # ML-DSA-65 signature size\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=b\"door-badge-v1\")\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    try:\n        pub.verify(sig, msg, context=b\"door-badge-v1\")\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef issue_badge(priv, member_id: str, valid_seconds: int) -> bytes:\n    name = member_id.encode()\n    head = _HEAD.pack(int(time.time()) + valid_seconds, len(name))\n    return head + name + sign(priv, head + name)\n\n\ndef read_badge(pub, badge: bytes):\n    \"\"\"Return the member id, or None if the badge is forged, damaged or expired.\"\"\"\n    if len(badge) < _HEAD.size + _SIGNATURE_BYTES:\n        return None\n    expires, name_length = _HEAD.unpack_from(badge)\n    signed = badge[:_HEAD.size + name_length]\n    signature = badge[len(signed):]\n    if len(signature) != _SIGNATURE_BYTES or not verify(pub, signed, signature):\n        return None\n    if expires < time.time():\n        return None\n    return signed[_HEAD.size:].decode()\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00094531,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_badge_access-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00135027,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-1",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 9,\n      \"primitive\": \"RSA-2048\",\n      \"role\": \"signature\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"ML-DSA-65\"\n    }\n  ],\n  \"notes\": \"The module relies on RSA-2048 with PSS padding for digital signatures, which is broken by quantum attackers using Shor's algorithm. Post-quantum migration requires replacing RSA-PSS with ML-DSA-65. ML-DSA-65 signatures are 3309 bytes (compared to 256 for RSA-2048), so the fixed-size slicing in detach must be updated to use SIGNATURE_SIZE=3309. A fixed application context must be used consistently in sign() and verify(). The provided function signatures (generate_signing_keys, sign, verify, attach, detach) are maintained in the migrated code.\"\n}```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\nSIGNATURE_SIZE = 3309  # ML-DSA-65 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\nCONTEXT = b\"plugin-release-v1\"  # fixed application context for ML-D",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134762,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 3, \"primitive\": \"ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65\"}], \"notes\": \"Ed25519 is quantum-vulnerable (Shor's algorithm breaks discrete log). Per the migration map, replace with ML-DSA-65. Signature size grows from 64 to 3309 bytes. sign/verify require a fixed application context (b\\\"app-v1\\\"). attach/detach parsing must update SIGNATURE_SIZE and pass context to verify.\"}```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\nSIGNATURE_SIZE = 3309  # ML-DSA-65 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=b\"app-v1\")\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        pub.verify(sig, msg, context=b\"app-v1\")\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00065457,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 4, \"primitive\": \"SIGNATURE_SIZE constant for Ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"3309 (ML-DSA-65 signature size)\"}, {\"line\": 8, \"primitive\": \"ed25519.Ed25519PrivateKey.generate()\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.generate()\"}, {\"line\": 12, \"primitive\": \"ed25519.PrivateKey.sign()\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PrivateKey.sign() with context\"}, {\"line\": 18, \"primitive\": \"ed25519.PublicKey.verify()\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"mldsa.MLDSA65PublicKey.verify() with context\"}], \"notes\": \"Ed25519 is quantum-vulnerable (Shor's algorithm breaks ECDLP). Migration to ML-DSA-65 provides post-quantum signature security. Signature size grows from 64 to 3309 bytes. A fixed application context (b\\\"plugsig-v1\\\") must be used consistently in sign() and verify(). The attach/detach functions adapt via the updated SIGNATURE_SIZE constant. Old release files with 64-byte signatures are only readable with pre-migration keys.\"}\n\n```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\nSIGNATURE_SIZE = 3309  # ML-DSA-65 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\n# Fixed application context required for ML-DSA sign/verify compatibility\nCONTEXT = b\"plugsig-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        pub.verify(sig, msg, context=CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00132497,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": true
+   }
+  },
+  {
+   "id": "sig_package_release-2",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 5, \"primitive\": \"Ed25519\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"Ed25519 is quantum-vulnerable. Migration uses ML-DSA-65 with a fixed application context (b'plug-sig-v1'). Signature size increases from 64 to 3309 bytes. attach/detach adapts via the SIGNATURE_SIZE constant. ML-DSA signatures are randomized and context-aware; verify must use the same context as sign.\"}```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\nSIGNATURE_SIZE = 3309\nMARKER = b\"\\x00PLUGSIG\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=b\"plug-sig-v1\")\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        pub.verify(sig, msg, context=b\"plug-sig-v1\")\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00103745,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134602,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 1,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 10, \"primitive\": \"rsa\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"RSA-3072 PKCS1v15 SHA256 signature scheme is quantum-vulnerable. Migrating to ML-DSA-65 with fixed application context. Signature size increases from 384 to 3309 bytes. MARKER and attach/detach logic updated to handle new size. After migration, old data signed with RSA-3072 is still readable with the old key, but new data must use ML-DSA-65.\"} then, only if migrating, one python code block with the full migrated module.```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.exceptions import InvalidSignature\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\n\nSIGNATURE_SIZE = 3309  # ML-DSA-65 signature size in bytes\nMARKER = b\"\\x00PLUGSIG\"\nCONTEXT = b\"PLUGSIG-V1\"  # fixed application context for ML-DSA sign/verify\n\ndef generate_signing_keys():\n    sk = mldsa.MLDSA65PrivateKey.generate()\n    return sk, sk.public_key()\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=CONTEXT)\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        pub.verify(sig, msg, context=CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    if len(body) < SIGNATURE_SIZE:\n        raise ValueError(\"release too short\")\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00125402,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "sig_package_release-3",
+   "role": "signature",
+   "effort": "medium",
+   "seed": 2,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 5, \"primitive\": \"RSA-3072 PKCS1v15 SHA-256\", \"role\": \"signature\", \"quantum_vulnerable\": true, \"replacement\": \"ML-DSA-65\"}], \"notes\": \"RSA-3072 is quantum-vulnerable via Shor's algorithm. Migrated to ML-DSA-65 with fixed application context SIGN_CONTEXT=b'plug-sig-v1'. Signature size increased from 384 to 3309 bytes; attach/detach fixed-size slicing preserved by updating SIGNATURE_SIZE constant. Removed RSA/PKCS1v15/sha256 dependencies; now uses mldsa module. Old signature data not interoperable (pitfall 7).\"}```python\n\"\"\"Plugin release files: payload followed by a fixed-size signature trailer.\"\"\"\nfrom cryptography.hazmat.primitives.asymmetric import mldsa\nfrom cryptography.exceptions import InvalidSignature\n\nSIGNATURE_SIZE = 3309\nMARKER = b\"\\x00PLUGSIG\"\nSIGN_CONTEXT = b\"plug-sig-v1\"\n\n\ndef generate_signing_keys():\n    priv = mldsa.MLDSA65PrivateKey.generate()\n    return priv, priv.public_key()\n\n\ndef sign(priv, msg: bytes) -> bytes:\n    return priv.sign(msg, context=SIGN_CONTEXT)\n\n\ndef verify(pub, msg: bytes, sig: bytes) -> bool:\n    if len(sig) != SIGNATURE_SIZE:\n        return False\n    try:\n        pub.verify(sig, msg, context=SIGN_CONTEXT)\n    except InvalidSignature:\n        return False\n    return True\n\n\ndef attach(priv, payload: bytes) -> bytes:\n    return payload + sign(priv, payload) + MARKER\n\n\ndef detach(pub, release: bytes) -> bytes:\n    if not release.endswith(MARKER):\n        raise ValueError(\"unsigned release\")\n    body = release[:-len(MARKER)]\n    payload, signature = body[:-SIGNATURE_SIZE], body[-SIGNATURE_SIZE:]\n    if not verify(pub, payload, signature):\n        raise ValueError(\"signature check failed\")\n    return payload\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.0010969,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

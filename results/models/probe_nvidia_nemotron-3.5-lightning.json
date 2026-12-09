@@ -1,0 +1,82 @@
+{
+ "model": "nvidia/nemotron-3.5-lightning",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.00354,
+ "summary": {
+  "medium": {
+   "items": 3,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 0.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "parse": 3
+   },
+   "truncated": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 8, \"primitive\": \"x25519\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber-768\"}, {\"line\": 9, \"primitive\": \"HKDF\", \"role\": \"kdf\", \"quantum_vulnerable\": false, \"replacement\": \"HKDF (retain, quantum-safe for key derivation)\"}, {\"line\": 7, \"primitive\": \"SHA256\", \"role\": \"hash\", \"quantum_vulnerable\": false, \"replacement\": \"SHA256 (retain, consider SHA3-256 for enhanced post-quantum security)\"}], \"notes\": \"The module uses X25519 ECDH for key agreement, which is vulnerable to Shor's algorithm on quantum computers. Migration replaces the key exchange with NIST PQC KEM Kyber-768 while preserving the HKDF-based session key derivation. Function signatures are maintained.\"}",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00088659,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "",
+   "finish": "length",
+   "provider": "ModelRun",
+   "cost": 0.00134492,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "{\"decision\": \"migrate\", \"findings\": [{\"line\": 14, \"primitive\": \"ec.ECDH\", \"role\": \"key_agreement\", \"quantum_vulnerable\": true, \"replacement\": \"kyber768_kem\"}], \"notes\": \"Replaced SECP384R1 elliptic curve key exchange with Kyber-768 key encapsulation mechanism (KEM) to achieve post-quantum security. Interface functions (generate_responder_keys, establish, accept) are preserved with identical signatures. HKDF key derivation with nonce retained. The ephemeral public point (`share`) was replaced by a KEM ciphertext in the session message.\"}\n\n```python\n\"\"\"Post-quantum key agreement for lobby session establishment.\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n\nlog = logging.getLogger(__name__)\n\n# Kyber-768 is a NIST-standardized post-quantum KEM\nfrom kyber.kyber import kyber768\n\n\ndef _encapsulate(pub_key):\n    \"\"\"Encapsulate a shared key to the responder's public Kyber key.\"\"\"\n    shared_key, ciphertext = kyber768.encapsulate(pub_key)\n    return shared_key, ciphertext\n\n\ndef _decapsulate(priv_key, ciphertext):\n    \"\"\"Decapsulate a shared key using the responder's private Kyber key.\"\"\"\n    shared_key = kyber768.decapsulate(priv_key, ciphertext)\n    return shared_key\n\n\ndef generate_responder_keys():\n    \"\"\"Generate a responder's long-term post-quantum key pair.\n\n    Returns:\n        (priv, pub): Kyber private and public keys.\n    \"\"\"\n    priv = kyber768.generate_private_key()\n    pub = kyber768.public_key(priv)\n    return priv, pub\n\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    \"\"\"Derive a session key from a shared secret and player nonce via HKDF.\"\"\"\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info).derive(shared)\n\n\ndef establish(responder_pub):\n    \"\"\"Establish a session key with a responder using their long-term public key.\n\n    Args:\n        responder_pub: Responder's Kyber public key.\n\n    Returns:\n        (key: bytes, message: bytes): Derived session key and JSON-encoded handshake message.\n    \"\"\"\n    nonce = secrets.token_hex(8)\n    shared_key, ciphertext = _encapsulate(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"ciphertext\": base64.b64encode(ciphertext).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared_key, nonce), json.dumps(hello).encode()\n\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    \"\"\"Accept a join request and derive the session key.\n\n    Args:\n        responder_priv: Responder's Kyber private key.\n        message: JSON-encoded handshake message from the initiator.\n\n    Returns:\n        key: Derived session key as bytes.\n    \"\"\"\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    ciphertext = base64.b64decode(hello[\"ciphertext\"], validate=True)\n    shared_key = _decapsulate(responder_priv, ciphertext)\n    return _session_key(shared_key, hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "ModelRun",
+   "cost": 0.00131164,
+   "strict": {
+    "ok": false,
+    "step": "parse",
+    "reason": "need exactly one json block, got 0"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}

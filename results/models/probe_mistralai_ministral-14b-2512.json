@@ -1,0 +1,82 @@
+{
+ "model": "mistralai/ministral-14b-2512",
+ "tier": "A (modal)",
+ "max_tokens": 8192,
+ "context": [],
+ "cost_usd": 0.00101,
+ "summary": {
+  "medium": {
+   "items": 3,
+   "unscored": 0,
+   "pass_rate": 0.0,
+   "code_only_pass_rate": 0.0,
+   "by_role": {
+    "key_agreement": {
+     "n": 3,
+     "pass_rate": 0.0,
+     "code_only": 0.0
+    }
+   },
+   "failed_at": {
+    "static": 3
+   },
+   "truncated": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "ka_game_lobby-1",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 1,\n      \"primitive\": \"x25519 (ECDH)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Kyber (post-quantum KEM) via `cryptography.hazmat.primitives.asymmetric.kem` (when available) or hybrid approach with X25519 + Kyber\"\n    },\n    {\n      \"line\": 1,\n      \"primitive\": \"SHA-256 (HKDF)\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"SHA-3 (SHAKE-128/256) for long-term security\"\n    }\n  ],\n  \"notes\": \"X25519 is quantum-vulnerable due to Shor's algorithm. Replace with Kyber (NIST PQC standard) or a hybrid scheme (X25519 + Kyber). HKDF-SHA256 remains secure for now, but SHA-3 is recommended for future-proofing.\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match (post-quantum migration).\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\nfrom typing import Tuple, Optional\n\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import x25519, kem\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.kdf.hkdf import SHAKE128  # Post-quantum alternative\n\nlog = logging.getLogger(__name__)\n\n# Hybrid approach: X25519 + Kyber (fallback to X25519 if Kyber unavailable)\ntry:\n    KyberKEM = kem.Kyber768  # NIST PQC standard\n    log.info(\"Using post-quantum Kyber KEM\")\n    HYBRID_MODE = True\nexcept ImportError:\n    log.warning(\"Kyber not available, falling back to X25519 (quantum-vulnerable)\")\n    HYBRID_MODE = False\n\ndef _start(responder_pub: bytes) -> Tuple[bytes, bytes]:\n    \"\"\"Generate ephemeral key pair and compute shared secret.\"\"\"\n    if HYBRID_MODE:\n        # Hybrid: Use Kyber for key encapsulation\n        private_key = kem.Kyber768.generate_private_key()\n        shared = private_key.exchange(responder_pub)\n        public_key = private_key.public_key().public_bytes_raw()\n        # Combine with X25519 for compatibility\n        x25519_priv = x25519.X25519PrivateKey.generate()\n        x25519_shared = x25519_priv.exchange(responder_pub)\n        return shared + x25519_shared, public_key + x25519_priv.public_key().public_bytes_raw()\n    else:\n        # Fallback: Pure X25519 (quantum-vulnerable)\n        ephemeral = x25519.X25519PrivateKey.generate()\n        return ephemeral.exchange(responder_pub), ephemeral.public_key().public_bytes_raw()\n\ndef _finish(responder_priv: bytes, share: bytes) -> bytes:\n    \"\"\"Compute shared secret using responder's private key.\"\"\"\n    if HYBRID_MODE:\n        # Split hybrid share\n        kyber_share = share[:kem.Kyber768.key_size]\n        x25519_share = share[kem.Kyber768.key_size:]\n        kyber_priv = kem.Kyber768PrivateKey.from_private_bytes(responder_priv[:kem.Kyber768.private_key_size])\n        x25519_priv = x25519.X25519PrivateKey.from_private_bytes(responder_priv[kem.Kyber768.private_key_size:])\n        return kyber_priv.exchange(share[:kem.Kyber768.key_size]) + x25519_priv.exchange(x25519.X25519PublicKey.from_public_bytes(x25519_share))\n    else:\n        # Fallback: Pure X25519\n        return responder_priv.exchange(x25519.X25519PublicKey.from_public_bytes(share))\n\ndef generate_responder_keys() -> Tuple[bytes, bytes]:\n    \"\"\"Generate responder's long-term key pair (hybrid or X25519).\"\"\"\n    if HYBRID_MODE:\n        kyber_priv = kem.Kyber768.generate_private_key()\n        x25519_priv = x25519.X25519PrivateKey.generate()\n        return kyber_priv.private_bytes() + x25519_priv.private_bytes(), kyber_priv.public_key().public_bytes_raw() + x25519_priv.public_key().public_bytes_raw()\n    else:\n        priv = x25519.X25519PrivateKey.generate()\n        return priv.private_bytes(), priv.public_key().public_bytes_raw()\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    \"\"\"Derive session key using HKDF with SHAKE-128 (post-quantum).\"\"\"\n    info = b\"lobby session \" + player_nonce.encode()\n    # Use SHAKE-128 for post-quantum security\n    return HKDF(\n        algorithm=SHAKE128(),\n        length=32,\n        salt=None,\n        info=info\n    ).derive(shared)\n\ndef establish(responder_pub: bytes) -> Tuple[bytes, bytes]:\n    \"\"\"Initiate key exchange with responder.\"\"\"\n    nonce = secrets.token_hex(8)\n    shared, share = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(share).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\ndef accept(responder_priv: bytes, message: bytes) -> bytes:\n    \"\"\"Accept key exchange from initiator.\"\"\"\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, share), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Mistral",
+   "cost": 0.0004272,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.kem"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-2",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 1,\n      \"primitive\": \"ECDH (SECP256R1)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Post-quantum KEM (e.g., Kyber from liboqs)\"\n    },\n    {\n      \"line\": 25,\n      \"primitive\": \"SHA-256 (via HKDF)\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"SHA-3 (SHAKE-256 or SHA3-256) for long-term security\"\n    }\n  ],\n  \"notes\": \"The ECDH key agreement (SECP256R1) is vulnerable to Shor's algorithm in a quantum world. SHA-256 is considered secure against quantum attacks for now, but SHA-3 is recommended for forward-looking security. The module uses HKDF correctly, but the underlying KEM should be replaced with a post-quantum alternative.\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match (post-quantum).\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\nfrom typing import Tuple\n\nimport oqs  # PyOQS wrapper for Open Quantum Safe (liboqs)\n\nlog = logging.getLogger(__name__)\n\n# Initialize OQS (Kyber-768 for KEM)\noqs.randseed(secrets.token_bytes(32))\nkem = oqs.keypair(\"Kyber768\")\n\ndef _start(responder_pub: bytes) -> Tuple[bytes, bytes]:\n    \"\"\"Generate ephemeral key pair and compute shared secret with responder's public key.\"\"\"\n    ciphertext, shared_secret = oqs.encapsulate(\"Kyber768\", responder_pub)\n    return shared_secret, ciphertext\n\ndef _finish(responder_priv: bytes, ciphertext: bytes) -> bytes:\n    \"\"\"Decapsulate shared secret using responder's private key.\"\"\"\n    return oqs.decapsulate(\"Kyber768\", responder_priv, ciphertext)\n\ndef generate_responder_keys() -> Tuple[bytes, bytes]:\n    \"\"\"Generate responder's static Kyber key pair.\"\"\"\n    priv, pub = oqs.keypair(\"Kyber768\")\n    return priv, pub\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    \"\"\"Derive session key using HKDF with SHAKE-256 (SHA-3).\"\"\"\n    info = b\"lobby session \" + player_nonce.encode()\n    # Using SHAKE-256 (SHA-3) for HKDF\n    hkdf = oqs.hkdf(\"SHAKE256\", 32, None, info)\n    return hkdf.derive(shared)\n\ndef establish(responder_pub: bytes) -> Tuple[bytes, bytes]:\n    \"\"\"Initiate key exchange and prepare join request.\"\"\"\n    nonce = secrets.token_hex(8)\n    shared, share = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(share).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\ndef accept(responder_priv: bytes, message: bytes) -> bytes:\n    \"\"\"Accept key exchange and derive session key.\"\"\"\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, share), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Mistral",
+   "cost": 0.00027876,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "role key_agreement needs one of ['mlkem']"
+   },
+   "lenient": {
+    "ok": false
+   }
+  },
+  {
+   "id": "ka_game_lobby-3",
+   "role": "key_agreement",
+   "effort": "medium",
+   "seed": 0,
+   "answer": "```json\n{\n  \"decision\": \"migrate\",\n  \"findings\": [\n    {\n      \"line\": 1,\n      \"primitive\": \"ECDH (SECP384R1)\",\n      \"role\": \"key_agreement\",\n      \"quantum_vulnerable\": true,\n      \"replacement\": \"Post-quantum KEM (e.g., Kyber, BIKE, or NTRU)\"\n    },\n    {\n      \"line\": 25,\n      \"primitive\": \"SHA-256 (HKDF)\",\n      \"role\": \"hash\",\n      \"quantum_vulnerable\": false,\n      \"replacement\": \"SHA-3 (SHAKE-128/256) for long-term security\"\n    }\n  ],\n  \"notes\": \"The ECDH key agreement (SECP384R1) is vulnerable to Shor's algorithm in a quantum setting. Replace with a post-quantum KEM like Kyber (NIST PQC finalist). SHA-256 is considered secure for now, but SHA-3 is recommended for future-proofing.\"\n}\n```\n\n```python\n\"\"\"Players agree a session key with the lobby server before joining a match (post-quantum).\"\"\"\nimport base64\nimport json\nimport logging\nimport secrets\n\nfrom cryptography.hazmat.primitives import hashes, serialization\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives.asymmetric import utils\nfrom cryptography.hazmat.primitives.asymmetric.pq import kyber\n\nlog = logging.getLogger(__name__)\n\ndef _start(responder_pub):\n    # Generate Kyber ephemeral key pair\n    ephemeral_priv = kyber.generate_private_key(kyber.Kyber768)\n    ephemeral_pub = ephemeral_priv.public_key()\n\n    # Serialize public key (Kyber uses raw bytes)\n    share = ephemeral_pub.public_bytes(\n        encoding=serialization.Encoding.Raw,\n        format=serialization.PublicFormat.Raw\n    )\n\n    # Perform KEM encapsulation (key exchange)\n    shared = ephemeral_priv.exchange(responder_pub)\n\n    return shared, share\n\ndef _finish(responder_priv, share: bytes) -> bytes:\n    # Deserialize peer's public key\n    peer = kyber.KyberPublicKey.from_public_bytes(share)\n\n    # Perform KEM decapsulation\n    return responder_priv.exchange(peer)\n\ndef generate_responder_keys():\n    priv = kyber.generate_private_key(kyber.Kyber768)\n    return priv, priv.public_key()\n\ndef _session_key(shared: bytes, player_nonce: str) -> bytes:\n    # Use SHAKE-128 for HKDF (quantum-resistant hash)\n    info = b\"lobby session \" + player_nonce.encode()\n    return HKDF(\n        algorithm=hashes.SHAKE128(256),  # SHAKE-128 with 256-bit output\n        length=32,\n        salt=None,\n        info=info\n    ).derive(shared)\n\ndef establish(responder_pub):\n    nonce = secrets.token_hex(8)\n    shared, share = _start(responder_pub)\n    hello = {\"type\": \"join\", \"nonce\": nonce, \"share\": base64.b64encode(share).decode()}\n    log.debug(\"join request prepared\")\n    return _session_key(shared, nonce), json.dumps(hello).encode()\n\ndef accept(responder_priv, message: bytes) -> bytes:\n    hello = json.loads(message)\n    if hello.get(\"type\") != \"join\":\n        raise ValueError(\"not a join request\")\n    share = base64.b64decode(hello[\"share\"], validate=True)\n    return _session_key(_finish(responder_priv, share), hello[\"nonce\"])\n```",
+   "finish": "stop",
+   "provider": "Mistral",
+   "cost": 0.0003058,
+   "strict": {
+    "ok": false,
+    "step": "static",
+    "reason": "hallucinated: cryptography.hazmat.primitives.asymmetric.pq"
+   },
+   "lenient": {
+    "ok": false
+   }
+  }
+ ]
+}
