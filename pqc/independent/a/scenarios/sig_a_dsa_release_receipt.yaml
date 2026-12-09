@@ -1,0 +1,12 @@
+id: sig_a_dsa_release_receipt
+split: eval
+written_with: gpt-6-luna
+role: signature
+decision: migrate
+domain: "desktop software release receipts approved by a publisher's signing key"
+contract:
+  - "create_publisher_keys() -> (priv, pub)"
+  - "issue_release_receipt(priv, release: dict) -> bytes"
+  - "check_release_receipt(pub, release: dict, receipt: bytes) -> bool"
+hard: false
+legacy_data: false

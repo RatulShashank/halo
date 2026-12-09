@@ -1,0 +1,13 @@
+id: kt_a_flood_locker
+split: eval
+role: key_transport
+decision: migrate
+domain: "a flood-monitoring gateway seals maintenance bundles for offline storage"
+seed: 159b407b81
+written_with: gpt-6-luna
+contract:
+  - "SnapshotLocker.generate() -> SnapshotLocker"
+  - "SnapshotLocker.store_bundle(payload: bytes) -> bytes"
+  - "SnapshotLocker.retrieve_bundle(bundle: bytes) -> bytes (raises ValueError if not authentic)"
+hard: true
+legacy_data: false

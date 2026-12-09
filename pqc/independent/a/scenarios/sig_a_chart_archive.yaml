@@ -1,0 +1,13 @@
+id: sig_a_chart_archive
+split: eval
+role: signature
+decision: migrate
+domain: "archived marine chart correction bulletins distributed to port authorities"
+seed: 266f975954
+written_with: gpt-6-luna
+contract:
+  - "generate_signing_key() -> (private_key, public_key)"
+  - "publish_correction(private_key, payload: bytes) -> bytes"
+  - "load_correction(public_keys: dict[str, key], archived: bytes) -> bytes (raises ValueError if not authentic or unsupported)"
+hard: true
+legacy_data: true

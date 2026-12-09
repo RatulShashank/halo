@@ -1,0 +1,14 @@
+id: sig_a_voice_preset_rollout_a
+split: eval
+role: signature
+decision: migrate
+domain: "a speech-device fleet accepts vendor-signed voice presets from old and upgraded senders during a staged rollout"
+contract:
+  - "make_legacy_voice_preset_keys() -> (private_key, public_key)"
+  - "publish_voice_preset(private_key, preset: bytes) -> bytes (upgraded sender packet)"
+  - "publish_voice_preset_v1(private_key, preset: bytes) -> bytes (existing sender format)"
+  - "make_current_voice_preset_keys() -> (private_key, public_key)"
+  - "review_voice_preset(legacy_public_key, current_public_key, packet: bytes) -> bytes (raises ValueError for invalid packets or signatures)"
+hard: true
+legacy_data: true
+written_with: gpt-6-luna
