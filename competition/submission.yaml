@@ -31,7 +31,7 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Post-quantum migration advisor: gpt-oss-20b moves Python cryptography code to ML-KEM, ML-DSA and hybrid HPKE"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: ""
@@ -68,11 +68,11 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  metric: "pass rate on the 222-module exam, hidden behaviour tests in a sandbox"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "percent"
+  baseline: 9.8    # DRAFT: untrained, reasoning medium, 3 seeds per item. Headline number WITHOUT your change (base commit, or the base model)
+  value: 67.6       # DRAFT: the 3-epoch model, mean of two scorings (68.9, 66.2); see repeats. The same WITH it
+  repeats: 2     # DRAFT: judges need 3. how many times you measured each side. At least 3.
   seed: null
   conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
@@ -102,15 +102,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "pqc-migration-model/gpt-oss-20b-pqc-migration"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
+  recipe: "competition/pqc-sft.yaml"            # path of the Halo config you trained with
   command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  dataset: "pqc-migration-model/pqc-migration-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "pqc/datagen/pipeline.py"      # path of the code that generated it
+  generated_with: ["Nebius Token Factory: openai/gpt-oss-120b"]    # models that generated the data, each as "<service>: <model>"
   eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "pqc/exam.jsonl"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 

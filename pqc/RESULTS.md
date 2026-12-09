@@ -422,6 +422,93 @@ Against run 2, 23 items went from failing to passing and 19 the other way: a net
 the noise of one attempt. The key-transport gain (+8) and the mixed loss (-6) are the sizeable moves. Static failures
 fell from 7 to 4.
 
+## Training run 4: more key-transport data (2026-12-10)
+
+Data round: 193 new modules for 9 key-transport and 3 mixed training families (139 and 54), the teacher migrated each
+four times with the pitfalls list: 479 answers verified (4.2M tokens, about $1). The set builder holds key transport to
+25% of the rows, so a plain rebuild gave 511 key-transport rows (from 455); the shares were changed to key transport
+.32, signature .22, key agreement .15, mixed .11, no change .20 (`built3b`): 2,500 rows, key transport 669, mixed 229,
+signature 481, key agreement 294, no change 452. Same settings as run 2 (2 epochs). The first attempt trained to the
+last step and then failed at the checkpoint save (`NCCL Error 1: unhandled cuda error` in the gathered save; no weights
+written; about $4 lost); the retry saved normally (108 steps, 298 s, held-out loss 0.1635). Scored once on the 222 exam
+(`results/full4_exam222.json`).
+
+| | Run 2 (2 ep) | Run 3 (3 ep) | **Run 4 (more kt data, 2 ep)** |
+|---|---|---|---|
+| All 222 | 67.1% | **68.9%** | 64.4% (143) |
+| Our 10 / A's 9 | 70.8% / 62.0% | 72.3% / 64.1% | 68.5% / 58.7% |
+| Key transport | 26.2% | **39.3%** | 32.8% (20 of 61) |
+| Key agreement | 73.1% | **88.5%** | 65.4% (17 of 26) |
+| Mixed | **87.5%** | 62.5% | 66.7% (16 of 24) |
+| Signature | **71.4%** | 68.3% | 66.7% (42 of 63) |
+| No change | 100% | 100% | 100% |
+
+Against run 2, 16 items improved and 22 got worse. Key transport rose on our families (9 to 13 of 39) and not on A's
+(7 of 22, as run 2); `kt_escrow_service` is still 0 of 13. Reading: 214 more key-transport rows did not move the
+exam beyond what one-attempt noise allows (runs differ by 2 to 6 points with no change in the method), and the changed
+mix cost key agreement and signature. Run 3 remains the best score so far.
+
+## How noisy is one scoring? Run 3 scored twice (2026-12-10)
+
+The same checkpoint (run 3, 3 epochs), the same 222 items, sampling seed 0 then seed 1 (`results/full3_exam222.json`,
+`results/full3_exam222_seed1.json`; about $3 each).
+
+| | Seed 0 | Seed 1 |
+|---|---|---|
+| All 222 | 68.9% (153) | 66.2% (147) |
+| Our 10 / A's 9 | 72.3% / 64.1% | 71.5% / 58.7% |
+| Key transport | 39.3% (24 of 61) | 32.8% (20) |
+| Key agreement | 88.5% (23 of 26) | 73.1% (19) |
+| Mixed | 62.5% (15 of 24) | 62.5% (15) |
+| Signature | 68.3% (43 of 63) | 71.4% (45) |
+| No change | 100% | 100% |
+
+46 of 222 items changed between the two attempts (20 up, 26 down), 21%. The overall score moved 2.7 points with nothing
+changed but the seed, and by kind up to 15 points on key agreement (26 items). So:
+
+- The differences between runs 2 (67.1%), 3 (68.9% and 66.2%) and 4 (64.4%) are within what one scoring cannot resolve.
+  Three epochs against two, and the extra key-transport data, are not shown to differ in overall score.
+- Mixed was 15 of 24 on both attempts of run 3 and 16 of 24 on run 4, against 21 of 24 on one attempt of run 2:
+  the only difference that held on repeat. Run 2 has been scored once, so its 21 is not yet known to repeat.
+- A plan from here: pick the checkpoint by more than one attempt, and report the exam with its spread
+  (about plus or minus 3 points overall) instead of a single number.
+
+## Untrained and trained on the same 30 items (2026-12-10)
+
+The 30 hand-written modules of the ten original exam scenarios are inside the 222-item exam. Untrained numbers are the
+earlier baseline (`results/exam_gpt-oss-20b_{plain,card_rules}.json`, three seeds, two reasoning settings, graded with
+the 3-times length limit, unchanged by it); trained numbers are the same items from the 222-item runs.
+
+| | Pass rate on the 30 |
+|---|---|
+| Untrained, no help: low / medium | 14.4% / 5.6% |
+| Untrained with API reference and rules: low / medium | 33.3% / 56.7% |
+| Run 2 (2 epochs) | 80.0% |
+| Run 3 seed 0 / seed 1 | 76.7% / 70.0% |
+| Run 4 | 70.0% |
+
+Trained models are above the best untrained setting by 13 to 23 points. The same 2-epoch model scored 60% (after the
+length re-grade) on these 30 in the earlier 54-item scoring and 80% here, so one scoring on 30 items spreads about 10
+points; the comparison is clear in direction and rough in size. The untrained model on the full 222 items is handed to
+the team (plain: A; with reference: C).
+
+## Untrained baselines on the 222-item exam (2026-12-10)
+
+`openai/gpt-oss-20b` on OpenRouter, native template, 222 items, three seeds, reasoning low and medium (1,332 answers per
+row), graded with the 3-times length limit. Files: `results/base222_{plain,docs}.json`. Cost $0.46 and $0.52.
+
+| | All | Our 10 | A's 9 | Key transport | Key agreement | Mixed | Signature | No change |
+|---|---|---|---|---|---|---|---|---|
+| No help, low | 12.3% | 10.8% | 14.5% | 0% | 0% | 0% | 0% | 56.9% |
+| No help, medium | 9.8% | 8.2% | 12.0% | 0% | 0% | 0% | 0% | 45.1% |
+| With API reference and rules, low | 36.6% | 36.4% | 37.0% | 3.3% | 3.8% | 6.9% | 56.1% | 86.1% |
+| With API reference and rules, medium | 53.2% | 55.9% | 49.3% | 29.0% | 34.6% | 30.6% | 58.7% | 97.9% |
+| **Ours, run 3** (seed 0 / seed 1) | 68.9% / 66.2% | 72.3% / 71.5% | 64.1% / 58.7% | 39% / 33% | 88% / 73% | 63% / 63% | 68% / 71% | 100% |
+
+The trained model is 13 to 16 points above the untrained model given the reference at its best setting, and about 55
+above the untrained model with no help. Untrained without help it also changes code that needed no change in 43% to 55%
+of cases; ours did not once. Six answers of the plain run and eight of the with-reference run (all at medium effort) were cut off at the token limit.
+
 ## Other models, untrained (2026-12-09)
 
 Does another model make a better base than gpt-oss-20b? Each model was scored untrained through OpenRouter, effort

@@ -14,13 +14,14 @@ the migrated module passes the scenario's behaviour tests.
 
 | File | Holds | Rows |
 |---|---|---|
-| train | Chat examples with a verified answer | [ ] |
-| dpo | A verified and a rejected answer for the same module | [ ] |
-| eval | Modules from scenarios never trained on | [ ] |
-| seen | Held-back modules from training scenarios | [ ] |
+| train | Chat examples with a verified answer | [2,201 for the 3-epoch model; set to match the final model] |
+| dpo | A verified and a rejected answer for the same module | [371 for that set] |
+| eval | Modules from scenarios never trained on | [286 generated plus the exam's 154 more] |
+| seen | Held-back modules from training scenarios | [60] |
 
-The `eval` file here and the exam in the code repository (`pqc/exam.jsonl`, 315 modules) come from scenarios that
-no training row uses.
+The `eval` file here and the exam in the code repository (`pqc/exam.jsonl`, 222 modules from 19 scenarios) come from
+scenarios that no training row uses. Nine of those scenarios were written by a teammate whose agent could see part of
+the training pipeline; no training module is a near-copy of theirs (similarity 0.6).
 
 Duplicates and near-copies of exam modules are removed. Answers whose code logs a secret, uses a fixed nonce or checks
 with `assert` are removed. Diffie-Hellman modules use the RFC 3526 2048-bit group. All keys in the data are throwaway test keys.

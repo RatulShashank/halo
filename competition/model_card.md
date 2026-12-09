@@ -17,7 +17,8 @@ prompt in `pqc/datagen/prompts/student.txt`. Attention sinks are neutralised, as
 
 ## Results
 
-[Table from the writeup.]
+On our exam of 222 modules from 19 scenarios, scored twice: 68.9% and 66.2% [untrained: 9.8% to 12.3%, or 36.6% to 53.2% with the API reference in the prompt]. Key transport is the
+weakest kind (39% and 33%); modules that need no change pass 100%. Details and limits: the writeup.
 
 ## Limits
 

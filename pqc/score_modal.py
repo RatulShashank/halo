@@ -6,12 +6,16 @@ usage: python pqc/score_modal.py --out results/base.json                      un
 A checkpoint is a merged model on the `halo-runs` volume. It is asked in the format it was trained on
 (the training chat template); the untrained model gets its native template with a reasoning effort.
 Generation and items are the ones eval/score.py uses; only the place the code runs differs.
+
+The job runs detached and saves its replies on the volume as scores/<name of --out>.json, so a dropped connection
+loses nothing: rerun the same command with --collect to grade the saved replies.
 """
 
 import argparse
 import json
 import pathlib
 import sys
+import time
 
 import modal
 
@@ -30,12 +34,26 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 @app.function(image=image, gpu="H100", timeout=3 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
-def generate_remote(model_path, template, requests, batch_size):
+def generate_remote(model_path, template, requests, batch_size, name):
     sys.path.insert(0, "/root")
     import generate
 
     volume.reload()
-    return generate.generate(model_path, requests, template, batch_size)
+    replies = generate.generate(model_path, requests, template, batch_size)
+    saved = pathlib.Path(VOLUME) / "scores" / f"{name}.json"
+    saved.parent.mkdir(exist_ok=True)
+    saved.write_text(json.dumps(replies), encoding="utf-8")
+    volume.commit()
+    return replies
+
+
+def wait_for(call):
+    """The replies of a spawned call; a lost connection is waited out, as the job itself keeps running."""
+    while True:
+        try:
+            return call.get(timeout=60)
+        except (modal.exception.TimeoutError, modal.exception.ConnectionError, TimeoutError, OSError):
+            time.sleep(10)
 
 
 def main():
@@ -51,6 +69,7 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt (baselines)")
+    parser.add_argument("--collect", action="store_true", help="grade the replies a detached job saved on the volume")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
@@ -58,8 +77,13 @@ def main():
     jobs, requests = score.build_requests(items, args.seeds, args.effort, args.context)
     template = generate.TEMPLATE.read_text(encoding="utf-8") if args.checkpoint else None
     model = args.checkpoint or generate.BASE
-    with modal.enable_output(), app.run():
-        replies = generate_remote.remote(model, template, requests, args.batch_size)
+    name = pathlib.Path(args.out).stem
+    if args.collect:
+        replies = json.loads(b"".join(volume.read_file(f"scores/{name}.json")))
+    else:
+        with modal.enable_output(), app.run(detach=True):
+            call = generate_remote.spawn(model, template, requests, args.batch_size, name)
+            replies = wait_for(call)
 
     rows = score.build_rows(jobs, replies, "trained format" if args.checkpoint else args.effort)
     server = "transformers eager, Halo 1.3.0 image, 1x H100"
