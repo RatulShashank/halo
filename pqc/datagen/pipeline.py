@@ -425,6 +425,14 @@ def exam(args):
     """The frozen exam: the hand-written eval modules, then generated ones that are not near-copies of them."""
     written = [item for name, items in sorted(families("eval").items()) for item in items]
     generated = drop_near_copies(read_rows(args.eval_legacy), 0.8, against=[i["code"] for i in written])
+    if args.per_family:
+        taken = collections.Counter()
+        capped = []
+        for item in generated:
+            taken[item["family"]] += 1
+            if taken[item["family"]] <= args.per_family:
+                capped.append(item)
+        generated = capped
     rows = [{k: item[k] for k in ITEM_COLUMNS} for item in written + generated]
     out = pathlib.Path(args.out)
     out.unlink(missing_ok=True)
@@ -517,6 +525,7 @@ def main():
     p.add_argument("--out", required=True)
     p = commands.add_parser("exam")
     p.add_argument("--eval-legacy", nargs="+", required=True)
+    p.add_argument("--per-family", type=int, help="keep at most this many generated modules per family")
     p.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.command == "exam":

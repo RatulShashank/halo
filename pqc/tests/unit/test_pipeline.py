@@ -110,6 +110,22 @@ def test_build_holds_seen_modules_out_of_training(tmp_path):
     assert len(seen) == 3 and not seen & trained
 
 
+def test_exam_caps_generated_modules_per_family(tmp_path):
+    codes = [(ROOT / "legacy" / f"{name}.py").read_text(encoding="utf-8")
+             for name in ("sig_license_keys", "sig_firmware_manifest", "kt_file_vault", "kt_config_secrets",
+                          "ka_chat_session", "ka_vpn_tunnel")]
+    items = [{"id": f"x{n}", "family": "capped" if n < 4 else "other", "role": "signature", "roles": ["signature"],
+              "decision": "migrate", "legacy_data": False, "contract": ["f()"], "code": code, "tests": ""}
+             for n, code in enumerate(codes)]
+    pipeline.append_rows(tmp_path / "legacy.jsonl", items)
+    out = tmp_path / "exam.jsonl"
+    pipeline.exam(argparse.Namespace(eval_legacy=[tmp_path / "legacy.jsonl"], per_family=2, out=out))
+    kept = collections.Counter(r["family"] for r in pipeline.read_rows([out]) if r["id"].startswith("x"))
+    assert kept == {"capped": 2, "other": 2}
+    pipeline.exam(argparse.Namespace(eval_legacy=[tmp_path / "legacy.jsonl"], per_family=None, out=out))
+    assert sum(r["id"].startswith("x") for r in pipeline.read_rows([out])) == 6
+
+
 def test_role_hint_names_roles_only_for_modules_to_migrate():
     assert pipeline.role_hint({"decision": "no_change", "role": "no_change"}) == ""
     assert "key_transport, signature" in pipeline.role_hint({"decision": "migrate", "role": "mixed", "roles": None})

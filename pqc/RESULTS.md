@@ -379,6 +379,28 @@ On the 33 hard items the untrained model with documentation gained 1 answer (7 w
   must all use the new rule. Earlier files in `results/` were graded under the old rule.
 - Scores on 30 items from one attempt: 60.0% against 56.7% is one item.
 
+## Run 2 on the 222-item exam (2026-12-09)
+
+`exam.jsonl` is now 222 items over 19 families: our 10 (130 items) and A's 9 (92 items), 39 hand-written and at most
+10 generated per family; sha256 23f17199...f9f7. Run 2 (`checkpoint-92`) scored once, 3-times length limit, 20 minutes of
+generation plus grading, about $3 (`results/full2_exam222.json`).
+
+| | Pass rate |
+|---|---|
+| All 222 | **67.1%** (149) |
+| Our 10 families | 70.8% (92 of 130) |
+| A's 9 families | 62.0% (57 of 92) |
+| No change | 100% (48 of 48) |
+| Mixed | 87.5% (21 of 24) |
+| Key agreement | 73.1% (19 of 26) |
+| Signature | 71.4% (45 of 63): ours 26 of 26, A's 19 of 37 |
+| Key transport | **26.2%** (16 of 61): ours 9 of 39, A's 7 of 22 |
+
+Failures: 65 at the hidden tests, 7 at the static check, 1 label. Key transport is the weak kind on both sets of
+families. `kt_escrow_service` 0 of 13, `kt_a_dispatch_round` 1 of 11, `kt_legal_hold` 2 of 13, `sig_a_chart_archive` 0 of 7.
+A's signature families are well below ours (`sig_a_banking_ledger` 4 of 11, `sig_a_voice_preset_rollout_a` 4 of 8),
+which is the independent check working. A's side saw our training data when writing; see the disclosure item.
+
 ## Other models, untrained (2026-12-09)
 
 Does another model make a better base than gpt-oss-20b? Each model was scored untrained through OpenRouter, effort
