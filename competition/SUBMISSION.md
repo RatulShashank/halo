@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: openai/gpt-oss-20b
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: modal, nebius, openrouter
 - Team lead: @RatulShashank
 - Branch of the public fork that holds the final code: work
 
@@ -23,7 +23,7 @@ is in `pqc/` and the training config is `competition/pqc-sft.yaml`.
 
 ## Result
 
-<!-- DRAFT, 2026-12-10. The base-model number is still to be measured on this exam. -->
+<!-- DRAFT, 2026-12-10. The third scoring that the judges' three repeats need is still to run. -->
 
 Pass rate on the exam (222 modules, 19 scenarios; the migrated module must pass its hidden behaviour tests in a
 sandbox), 3-epoch model: 68.9% with sampling seed 0 and 66.2% with seed 1; the untrained model on the same 222 modules: 9.8% to 12.3% without help (three seeds per item) and 36.6% to 53.2% with the

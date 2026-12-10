@@ -66,6 +66,26 @@ The reference-in-the-prompt row matters. In an early test on easier, hand-writte
 model from 16.7% to 80%; on harder ones to 44.4% at most. A fine-tune has to be judged against that, not only against
 the bare model.
 
+## Other base models, untrained
+
+Before choosing gpt-oss-20b we scored four other partner-track models untrained, through OpenRouter at medium reasoning,
+on an earlier, smaller version of the exam: 30 easy items and 33 hard ones (three attempts each; Muse Spark Open one),
+with and without the API reference and rules in the prompt. None was trained, since that would change the track.
+This is an early comparison, not the 222-module exam, and the gpt-oss-20b row comes from earlier runs.
+
+| Model | Easy, no docs | Easy, docs | Hard, no docs | Hard, docs |
+|---|---|---|---|---|
+| Muse Spark Open (816B) | not run | 80.0% | not run | 69.7% |
+| Ministral 14B | 3.3% | 43.3% | 0.0% | 46.5% |
+| gpt-oss-20b | 5.6% | 56.7% | 0.0% | 42.2% |
+| Inkling-2-Mini | 3.3% | 13.3% | 2.0% | 25.3% |
+| Nemotron 3.5 Lightning | 0.0% | 0.0% | 0.0% | 0.0% |
+
+No model does the task without documentation. gpt-oss-20b is level with or ahead of Ministral 14B; only Muse Spark Open,
+about 40 times larger, is clearly ahead. Two rows undersell their model: all 30 of Nemotron's easy answers were empty
+(19 hit the 8,192-token limit, so it seems to spend its whole allowance thinking), and 24 of 30 Inkling-2-Mini answers did
+not parse as our JSON format. Neither was rerun with a larger limit or looked into further.
+
 ## Reproduce
 
 ```bash
@@ -97,7 +117,8 @@ Team lead: @RatulShashank
 
 | Platform | What we used it for |
 |---|---|
-| Modal | [Training on 8x H100, scoring on 1x H100, sandbox for model-written code: hours] |
-| Nebius Token Factory | [Number of modules and answers generated with gpt-oss-120b] |
-| OpenRouter | Early scores of the untrained model |
-| Hugging Face | Model, data, agent logs, this page |
+| Modal | All GPU work. Training: four SFT runs of 7 to 10 minutes each on 8x H100 (LoRA, expert parallelism), the best one three epochs. Scoring: about ten scorings of 54 to 222 items on 1x H100, roughly 40 minutes per full exam scoring. Sandbox: every model-written module, answer and test ran in Modal CPU sandboxes, never on a laptop. About $40 in total, counting runs that were lost to a dropped connection or a failed checkpoint save. |
+| Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`: new old-style modules, and migrated answers from a teacher that was told which role the cryptography plays. About 15 million tokens in the lead's runs (pilot, targeted key-transport rounds, exam modules, prompt tests), plus two teammates' generation shares. About $13 in total, estimated: Nebius reports tokens, not dollars. |
+| OpenRouter | Scored the untrained model: 2,664 answers on the 222-module exam (with and without the API reference in the prompt, reasoning low and medium, three seeds) for $0.98, earlier probes of the task difficulty, and early untrained runs of four other partner models ($1.57, plus $0.23 for a fifth that was stopped). About $3 of a $15 limit. |
+| Hugging Face | Hosted the trained model, the training data, the coding-agent session logs and this page. |
+| Halo | The training itself: `scripts/training/sft.py` with `competition/pqc-sft.yaml`. |
