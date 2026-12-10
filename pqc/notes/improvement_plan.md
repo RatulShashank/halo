@@ -1,0 +1,155 @@
+# Improving the model: plan and shared results (Dec 10 to 13)
+
+The one file all four of us read and update. It joins the lead's ideas with C's plan for hard cases.
+
+**Rules for this file**
+
+- Edit only your own section, on your own branch, then push and tell the lead. The lead merges and fills in "Results".
+- Write what you ran, the numbers, the cost, and what failed. Only numbers from a real run.
+- No exam scenario names, exam items or per-scenario exam results here. Role letters, no names, no keys.
+- All times are IST. Cutoff: Dec 14, 1:29 PM. We submit on Dec 12; Dec 13 is spare.
+
+## Where we are
+
+| | Score |
+|---|---|
+| Run 3, exam of 215 items, mean of three scorings | 70.3% (71.2, 68.4, 71.2) |
+| Run 3, `seen.jsonl` (60 items held back from training scenarios), one scoring | 81.7%, with the slip check |
+
+One exam scoring moves by about 3 points on its own, so smaller gains cannot be told from luck.
+
+**What limits us.** Run 3's training set has 1,871 code rows. Only 94 (5%) come from scenarios where the new code must
+still read old data or accept old signatures, and 49 of those 94 come from one scenario. The teacher rarely solved the
+others. Key files are not short of rows: three scenarios give 140.
+
+## Audit
+
+### Worth doing
+
+| Idea | From | Why | Cost |
+|---|---|---|---|
+| Slip check: ask again when an answer uses an undefined name or does not parse | Lead | Built. On `seen.jsonl` 3 of 4 retried answers then passed. Replaying saved exam answers suggests about +2.5 points | about $1 |
+| Fix training scenarios whose tests ask for something the contract never says | Both | `kt_c_mortgage`: 0 of 203 teacher answers passed, 164 of them with valid format and API use. One test encrypts new data to an old RSA key, which the contract does not mention and a good migration should refuse | free |
+| Practice set of hard scenarios the model has never trained on | C, changed | `seen.jsonl` comes from scenarios the model knows, so it cannot show whether a skill carries over | about $2 |
+| Compare teachers: `gpt-oss-120b` and `GLM-5.3-Flash` | C | Both on Nebius at about the same price | under $1 |
+| Show the teacher the training scenario's solution; let it retry with the test error | C | Goes at the cause: too few solved hard modules | a few hours |
+| Add only hard rows on top of run 3's exact set, retrain once | C | One change, so we can tell what helped | about $6 |
+
+### Not worth exploring
+
+| Idea | Why not |
+|---|---|
+| API reference in the model's prompt | Tested: 58.3% against 81.7%, key agreement 0 of 8 |
+| Lower temperature | Tested at 0.3: the same 81.7%. Not worth more runs |
+| More easy key-transport rows, or new role quotas | Run 4 scored lower than run 3 |
+| More DPO on the teacher's pairs | Done: a tie with run 3 |
+| A new "several recipients" training scenario | Chosen because of an exam weakness and built to match it. Too close to training on the exam |
+| Online RL, another base model, moving training to another provider | Too much setup for the days left |
+| Qwen3-Coder-480B as teacher | Not on Nebius (checked Dec 10) |
+| Muse Spark or MiniMax as teacher | Licence terms, according to C's check |
+
+### Last resorts (only if the retrain fails, and only before Dec 12 noon)
+
+| Idea | Why it is a maybe |
+|---|---|
+| DPO on run 3's own passing and failing answers | Better founded than the teacher's pairs, but our first DPO gave a tie. About $8 |
+| A third try for the slip check | Free to add, tiny effect |
+| Training with the teacher's reasoning | Could help hard cases most, but changes the template, the data and the scoring at once. $12 to $20. Otherwise "future work" |
+
+## Tasks
+
+Who does what follows from what each of us has seen and can run. A wrote exam scenarios, and C has reviewed exam
+answers, so neither chooses, writes or edits training examples for the hard skills. B cannot use Modal, and the data
+pipeline needs it, so the lead runs the pipeline with the fixed commands below. B has seen none of the exam, so B judges
+the scenarios and the answers.
+
+### B: checking by reading (no Modal, no model calls, free)
+
+Read code only; never run it. Do not open `exam.jsonl`, `independent/` or `RESULTS.md`.
+
+1. **Tonight, hidden requirements.** For `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control`, `sig_b_warranty`,
+   `sig_c_federation` and `hd_old_data`, read the contract, the old code and the tests. List every check that someone who
+   sees only the contract and the old code could not know about. `kt_c_mortgage` had one: a test encrypted new data to
+   an old RSA key. Report file, test name and why. Finish before Dec 11, 10:00, because C repairs what you find.
+2. **Tonight, licences.** Open the official model pages of `gpt-oss-120b` and `GLM-5.3-Flash`. Report the licence, the
+   link, and whether training on the model's output is allowed.
+3. **Dec 11, about 16:00, copies.** The lead sends you 10 passing teacher answers with the solution the teacher was
+   shown. Say for each: own work or copy? Also flag a logged secret, a fixed nonce, or a check made with `assert`.
+   This decides a stop point, so answer within the hour.
+4. Revoke the old token you pasted earlier, if that is not done.
+5. Dec 12: agent logs.
+
+### C: teacher code and scenario repair (free)
+
+1. **Tonight, `kt_c_mortgage`.** Remove the test that encrypts to an old RSA key, and make the solution refuse such a key.
+   Keep reading old packages. Run `check_family.py`.
+2. **As B reports them,** repair other hidden requirements in your scenarios: `sig_c_doping_control` (0 of 15 answers
+   passed), `sig_c_mdl` (4 of 48) and `sig_c_postage_indicia` (3 of 27) come first. Tell the lead before changing a test.
+3. **By Dec 11, 10:00, in `datagen/pipeline.py`,** both off by default, with unit tests:
+   - `teach --show-gold`: adds the training scenario's own solution to the teacher's prompt, with "do not copy it".
+     It must refuse any scenario whose split is `eval`.
+   - `teach --retries 2`: on a failed test, sends the teacher the last 40 lines of the error and asks again. The sandbox
+     must return that text. Only the final passing answer is kept, and no hint or error text may reach the training row.
+   - Also report how close each passing answer is to the shown solution (`signature_of` is already there).
+4. Do not write new scenarios or change the prompts' advice.
+5. Dec 12: agent logs.
+
+### A: judges' route and the documents (about $3 on A's own Modal)
+
+1. **Dec 11 morning, rehearsal.** From a clean clone, follow the steps a judge would: run `pqc/eval/score.py` on one GPU
+   with run 3. Time every step, including the model download. Judges allow 30 minutes, and a full scoring takes
+   about 40, so report how many items fit. Run the exam file through the command only; do not open it.
+2. Write down everything missing or unclear in the instructions.
+3. Tell the lead which project files your agent opened, and when your scenarios were written. The disclosure needs it.
+4. Read `competition/writeup.md` and `SUBMISSION.md` for anything wrong or hard to follow. Report, do not edit.
+5. Dec 12: agent logs.
+
+### Lead: data, training, scoring, submission (Modal about $15 to $25, Nebius up to $8)
+
+1. **Tonight, teacher test, under $1.** The first 4 modules by id of `sig_c_mdl`, `sig_c_postage_indicia`,
+   `sig_b_warranty`, `sig_c_federation` and `hd_old_data`, 2 answers each, from both teachers. Repeat with the better one
+   once C's upgrade is merged.
+2. **Dec 11 morning, after the first stop point.** 40 new modules for each of those five scenarios, then up to 8
+   answers per module. No teacher answers for `sig_c_doping_control` or `kt_c_mortgage`: they are never trained on.
+   Make new `sig_c_doping_control` modules until there are 20.
+3. Freeze the practice set: `seen.jsonl` (60) plus 20 modules each of `kt_c_mortgage` and `sig_c_doping_control`.
+   Score run 3 on the hard 40 with three seeds.
+4. Write the step that adds the new rows to run 3's exact training file: at most 4 answers per module, at most 20% of
+   the set, near-copies of the exam, the practice set and the shown solutions removed. The `build` command is not used:
+   it would draw a new `seen.jsonl` and new role quotas.
+5. Retrain from the untrained model with run 3's settings. Compare on the practice set.
+6. Score the exam once with the winner, three seeds, with the slip check. If run 3 wins, only its slipped answers need a
+   new try (about $1 instead of $9). Give the untrained model the same retry.
+7. Writeup, manifest, uploads, submission. State that the hard skills were chosen after seeing exam results, and that
+   the slip check is part of the system.
+
+## Stop points (fixed before any result)
+
+| When | Continue only if | Otherwise |
+|---|---|---|
+| Dec 11, 10:00 | The best teacher, with C's upgrade, solves at least 10 of the 20 test modules | No retrain. Submit run 3 with the slip check |
+| Dec 11, 16:00 | At least 120 new hard modules have a passing answer, and the 10 read by hand are not copies | Same |
+| Dec 11, 22:00 | The new model beats run 3 by 10 points or more on the hard 40 (three seeds), and is at most 3 points worse on `seen.jsonl` | Same |
+| Dec 12, 12:00 | The submission is ready except for the final numbers | Submit what we have |
+
+## Results
+
+Lead only.
+
+| Date | What | Result | Cost | Decision |
+|---|---|---|---|---|
+| Dec 10 | Run 3 on `seen.jsonl`, slip check, temperature 0.7 | 81.7% (49 of 60) | about $1.2 | Keep the slip check |
+| Dec 10 | Same, temperature 0.3 | 81.7% (49 of 60) | about $1.2 | Stay at 0.7 |
+| Dec 10 | Same at 0.7, API reference and rules in the prompt | 58.3% (35 of 60) | about $1.2 | Dropped |
+
+## Report: A
+
+Nothing yet.
+
+## Report: B
+
+Nothing yet.
+
+## Report: C
+
+Nothing yet.

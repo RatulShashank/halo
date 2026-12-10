@@ -28,18 +28,19 @@ image = (
     .entrypoint([])
     .env({"PYTHONPATH": "/workspace", "HF_HOME": f"{VOLUME}/hf"})
     .add_local_file(PQC / "eval" / "generate.py", "/root/generate.py")
+    .add_local_file(PQC / "eval" / "lint.py", "/root/lint.py")
 )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 @app.function(image=image, gpu="H100", timeout=3 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
-def generate_remote(model_path, template, requests, batch_size, name):
+def generate_remote(model_path, template, requests, batch_size, name, temperature, tries):
     sys.path.insert(0, "/root")
     import generate
 
     volume.reload()
-    replies = generate.generate(model_path, requests, template, batch_size)
+    replies = generate.generate(model_path, requests, template, batch_size, temperature, tries)
     saved = pathlib.Path(VOLUME) / "scores" / f"{name}.json"
     saved.parent.mkdir(exist_ok=True)
     saved.write_text(json.dumps(replies), encoding="utf-8")
@@ -68,7 +69,9 @@ def main():
     parser.add_argument("--effort", default="low", help="untrained model only")
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt (baselines)")
+    parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
+    parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
+    parser.add_argument("--tries", type=int, default=0, help="new tries for an answer with a slip (lint.py)")
     parser.add_argument("--collect", action="store_true", help="grade the replies a detached job saved on the volume")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -82,7 +85,7 @@ def main():
         replies = json.loads(b"".join(volume.read_file(f"scores/{name}.json")))
     else:
         with modal.enable_output(), app.run(detach=True):
-            call = generate_remote.spawn(model, template, requests, args.batch_size, name)
+            call = generate_remote.spawn(model, template, requests, args.batch_size, name, args.temperature, args.tries)
             replies = wait_for(call)
 
     rows = score.build_rows(jobs, replies, "trained format" if args.checkpoint else args.effort)

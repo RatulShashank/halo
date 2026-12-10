@@ -62,6 +62,9 @@ def main():
     parser.add_argument("--data", help="jsonl of items; default: pqc/exam.jsonl")
     parser.add_argument("--effort", default="low", help="released model only")
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
+    parser.add_argument("--tries", type=int, default=0, help="new tries for an answer with a slip (lint.py)")
+    parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--out", help="report path; default: a file in the temporary folder")
     parser.add_argument("--disposable-container", action="store_true",
                         help="confirm that model-written code may run here")
@@ -73,8 +76,8 @@ def main():
     trained = args.model != generate.BASE
     template = generate.TEMPLATE.read_text(encoding="utf-8") if trained else None
     items = load_items(args.data)
-    jobs, requests = build_requests(items, [args.seed], args.effort)
-    replies = generate.generate(args.model, requests, template, args.batch_size)
+    jobs, requests = build_requests(items, [args.seed], args.effort, args.context)
+    replies = generate.generate(args.model, requests, template, args.batch_size, args.temperature, args.tries)
     rows = build_rows(jobs, replies, "trained format" if trained else args.effort)
 
     name = f"{pathlib.Path(args.model).name}-seed{args.seed}.json"
