@@ -45,6 +45,18 @@ def test_command_reports_a_pass_rate(monkeypatch, tmp_path, capsys):
     assert seen["template"] and "def f()" in seen["prompt"]
 
 
+def test_a_sample_is_spread_over_the_file_and_never_changes():
+    items = {f"i{n}": n for n in range(215)}
+    sample = score.evenly_spaced(items, 24)
+    assert len(sample) == 24 and sample == score.evenly_spaced(items, 24)
+    steps = [b - a for a, b in zip(list(sample.values()), list(sample.values())[1:])]
+    assert set(steps) <= {8, 9} and max(sample.values()) >= 205
+    assert score.evenly_spaced(items, 215) == items
+    for wrong in (0, 216):
+        with pytest.raises(ValueError):
+            score.evenly_spaced(items, wrong)
+
+
 def test_generation_module_imports_when_copied_alone():
     # the Modal image holds only this file, near the filesystem root
     source = pathlib.Path(generate.__file__).read_text(encoding="utf-8")

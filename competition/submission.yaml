@@ -54,10 +54,10 @@ base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --disposable-container"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -70,11 +70,11 @@ run:
 result:
   metric: "pass rate on the 215-module exam, hidden behaviour tests in a sandbox"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "percent"
-  baseline: 10.1    # untrained, reasoning medium, 3 seeds per item (12.7 at low). Headline number WITHOUT your change (base commit, or the base model)
-  value: 70.3       # the 3-epoch model, mean of three scorings (71.2, 68.4, 71.2). The same WITH it
+  baseline: 12.7    # untrained, reasoning low, mean of three scorings (14.4, 13.0, 10.7); 10.1 at medium. Headline number WITHOUT your change (base commit, or the base model)
+  value: 70.2       # the 3-epoch model, mean of three scorings (71.2, 68.4, 71.2). The same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: "trained model: one H100, transformers, temperature 0.7, top-p 0.95, up to 6,144 new tokens, seeds 0, 1, 2; untrained model: OpenRouter, reasoning medium, up to 8,192 tokens, seeds 0, 1, 2"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  seed: 42          # training seed; the sampling seeds are in conditions
+  conditions: "trained model: one H100, transformers, temperature 0.7, top-p 0.95, up to 6,144 new tokens, seeds 0, 1, 2; untrained model: OpenRouter, reasoning low, up to 8,192 tokens, seeds 0, 1, 2"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -102,14 +102,14 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "pqc-migration-model/gpt-oss-20b-pqc-migration"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "pqc-migration-model/gptoss-20b-pqc-run3-3ep"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/pqc-sft.yaml"            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  command: "modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --run-name pqc-gptoss-20b-full3-3ep --epochs 3"           # the training command you ran. Its seed goes in result.seed.
   dataset: "pqc-migration-model/pqc-migration-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "pqc/datagen/pipeline.py"      # path of the code that generated it
   generated_with: ["Nebius Token Factory: openai/gpt-oss-120b"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --disposable-container"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "pqc/exam.jsonl"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -157,7 +157,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-sonnet-5-5"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
+notes: "Image: public.ecr.aws/whitecircle/halo:hopper-1.3.0. To score the base model, run the same command with --model openai/gpt-oss-20b; for the three seeds, use --seed 0, 1 and 2. Run both from our commit: the base commit has no pqc/ folder. run.command scores 24 fixed exam modules, one in every nine, as a quick check; eval_command scores all 215 and gives the reported result. Both run model-written code, so use a container you can throw away."           # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

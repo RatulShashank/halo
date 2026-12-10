@@ -114,5 +114,6 @@ def test_the_frozen_exam_holds_only_eval_families():
     path = ROOT / "exam.jsonl"
     items = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     assert len({i["id"] for i in items}) == len(items)
-    assert {i["family"] for i in items} == {s["id"] for s in SPECS if s["split"] == "eval"} - DROPPED_FROM_EXAM
+    specs = SPECS + [s for team in TEAM_SPECS.values() for s in team]
+    assert {i["family"] for i in items} == {s["id"] for s in specs if s["split"] == "eval"} - DROPPED_FROM_EXAM
     assert min(collections.Counter(i["role"] for i in items).values()) >= 24  # mixed is two scenarios

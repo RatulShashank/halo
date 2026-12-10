@@ -13,7 +13,7 @@ The one file all four of us read and update. It joins the lead's ideas with C's 
 
 | | Score |
 |---|---|
-| Run 3, exam of 215 items, mean of three scorings | 70.3% (71.2, 68.4, 71.2) |
+| Run 3, exam of 215 items, mean of three scorings | 70.2% (71.2, 68.4, 71.2) |
 | Run 3, `seen.jsonl` (60 items held back from training scenarios), one scoring | 81.7%, with the slip check |
 
 One exam scoring moves by about 3 points on its own, so smaller gains cannot be told from luck.

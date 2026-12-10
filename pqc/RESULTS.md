@@ -598,7 +598,7 @@ passed those items, so removing them raises the higher scores more: our lead gro
 | Run 4 (more key-transport data) | 66.5 | 68.5 | 63.5 | 32.8 | 65.4 | 66.7 | 75.0 | 100 |
 | DPO on run 3 (371 teacher pairs) | 72.1 | 73.1 | 70.6 | 36.1 | 88.5 | 70.8 | 80.4 | 100 |
 
-Run 3's three scorings average 70.3%; any two differ on 38 to 46 of 215 items. 118 items pass in all three, 34 in none.
+Run 3's three scorings average 70.2% (453 of 645 answers); any two differ on 38 to 46 of 215 items. 118 items pass in all three, 34 in none.
 
 **DPO** (`pqc-gptoss-20b-dpo2`, `competition/pqc-dpo.yaml`, `pqc/dpo_modal.py`): LoRA on attention and experts, beta 0.1,
 learning rate 5e-6, 44 steps (2 epochs of 371 pairs), 8x H100, about 3 minutes of training. Held-out reward accuracy 100%,

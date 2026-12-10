@@ -2,6 +2,7 @@
 
 usage: python pqc/eval/score.py --model openai/gpt-oss-20b --seed 0 --disposable-container
        python pqc/eval/score.py --model <HF repo or folder of the trained model> --seed 0 --disposable-container
+       --sample 24 scores a fixed, evenly spaced part of the exam: a quick check, not the reported result
 
 Scoring runs the code the model wrote, so it needs a container you can throw away; the flag says this is one.
 Answers and verdicts go to --out (outside the repository by default). The last line is `PQC_SCORE {...}`.
@@ -34,6 +35,14 @@ def load_items(data=None):
     return {i["id"]: i for i in items}
 
 
+def evenly_spaced(items, count):
+    """`count` items at equal steps through the file's order, the same ones every time."""
+    if not 0 < count <= len(items):
+        raise ValueError(f"sample must be between 1 and {len(items)}, got {count}")
+    ids = list(items)
+    return {i: items[i] for i in (ids[n * len(ids) // count] for n in range(count))}
+
+
 def build_requests(items, seeds, effort, context=()):
     system = run_eval.system_prompt(context)
     jobs = [(i, s) for i in items.values() for s in seeds]
@@ -60,6 +69,7 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--data", help="jsonl of items; default: pqc/exam.jsonl")
+    parser.add_argument("--sample", type=int, help="score only this many items, evenly spaced and always the same")
     parser.add_argument("--effort", default="low", help="released model only")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
@@ -76,6 +86,8 @@ def main():
     trained = args.model != generate.BASE
     template = generate.TEMPLATE.read_text(encoding="utf-8") if trained else None
     items = load_items(args.data)
+    if args.sample is not None:
+        items = evenly_spaced(items, args.sample)
     jobs, requests = build_requests(items, [args.seed], args.effort, args.context)
     replies = generate.generate(args.model, requests, template, args.batch_size, args.temperature, args.tries)
     rows = build_rows(jobs, replies, "trained format" if trained else args.effort)

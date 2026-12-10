@@ -24,10 +24,20 @@ is in `pqc/` and the training config is `competition/pqc-sft.yaml`.
 ## Result
 
 Pass rate on the exam: 215 modules from 18 scenarios. A migrated module passes only if it passes its hidden behaviour
-tests in a sandbox. The 3-epoch model scored 71.2%, 68.4% and 71.2% with sampling seeds 0, 1 and 2 (mean 70.3%).
+tests in a sandbox.
 
-The untrained model on the same modules scored 10.1% to 12.7% without help (three seeds per item) and 37.8% to 54.9%
-with the API reference and rules in the prompt, depending on reasoning effort. It rewrites code that needed no change
+Same 215 modules, same hidden tests, three answers per module on each side:
+
+| Pass rate | Before training | After training | Change |
+|---|---|---|---|
+| **Whole exam** | 12.7% (82 of 645) | **70.2% (453 of 645)** | **+57.5 points, 5.5 times as many passes** |
+| Modules that need migrating | 0% (0 of 501) | 61.7% (309 of 501) | +61.7 points |
+| Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
+
+The 3-epoch model scored 71.2%, 68.4% and 71.2% with sampling seeds 0, 1 and 2.
+
+"Before" is the untrained model at low reasoning effort (10.1% at medium). With the API reference and rules in its
+prompt it reaches 37.8% to 54.9%, depending on effort. Without them it rewrites code that needed no change
 43% to 55% of the time; ours never did, 48 of 48.
 
 We scored on one H100 with `transformers` at temperature 0.7, and trained on 8x H100 with expert parallelism, 2,201
@@ -43,8 +53,15 @@ model scored 72.1% once, a tie within the noise, and is not part of the submissi
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+# quick check: 24 fixed exam modules, one in every nine
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --disposable-container
+
+# the reported result: all 215 modules, with --seed 0, 1 and 2
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --disposable-container
 ```
+
+Both run in the public Halo image `hopper-1.3.0` on one H100, from this branch. For the untrained model, use
+`--model openai/gpt-oss-20b`. They run code the model wrote, so use a container you can throw away.
 
 <!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
 

@@ -8,7 +8,9 @@ Large quantum computers would break RSA, elliptic-curve signatures and key excha
 (ML-KEM, FIPS 203; ML-DSA, FIPS 204), and existing code has to be moved to them. We post-train `openai/gpt-oss-20b` to
 do that for Python modules that use `cryptography`: report what is vulnerable, rewrite it, and leave safe code alone.
 
-The untrained model barely uses the new APIs: on our 215-module exam it passes 10.1% to 12.7% (depending on how long it may reason), and it rewrites code that needed no change about half the time.
+The untrained model barely uses the new APIs: on our 215-module exam it passes 12.7%
+(10.1% when it reasons longer), never by completing a migration, and it rewrites code that needed no change about half the
+time. After training with Halo it passes 70.2%.
 
 ## Method
 
@@ -38,6 +40,27 @@ The untrained model barely uses the new APIs: on our 215-module exam it passes 1
 
 ## Results
 
+### Before and after training
+
+Same 215 modules, same hidden tests, three answers per module on each side:
+
+| Pass rate | Before training | After training | Change |
+|---|---|---|---|
+| **Whole exam** | 12.7% (82 of 645) | **70.2% (453 of 645)** | **+57.5 points, 5.5 times as many passes** |
+| Modules that need migrating | 0% (0 of 501) | 61.7% (309 of 501) | +61.7 points |
+| Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
+
+[[BEFORE_AFTER]]
+
+"Before" is `openai/gpt-oss-20b` with the same task prompt and low reasoning effort, its better setting without help (at
+medium effort it passes 10.1%). Its three scorings gave 14.4%, 13.0% and 10.7%; ours gave 71.2%, 68.4% and 71.2%. Every pass
+before training was safe code left alone. The untrained model ran through OpenRouter and ours on one H100.
+
+**The harder comparison.** Given the API reference and our rules in the prompt, the untrained model reaches 54.9% at best.
+Our model, without them, is 15.3 points above that.
+
+### Every setting we scored
+
 | Model | Pass rate on 215 items | Key transport | Key agreement | Mixed | Signature | No change |
 |---|---|---|---|---|---|---|
 | gpt-oss-20b, reasoning low / medium | 12.7% / 10.1% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 57% / 45% |
@@ -47,7 +70,7 @@ The untrained model barely uses the new APIs: on our 215-module exam it passes 1
 | Ours (3 epochs), seed 2 | 71.2% (153) | 36.1% | 76.9% | 70.8% | 82.1% | 100% |
 
 The untrained rows average three seeds per item (1,332 answers each, OpenRouter, $0.98 in all); ours are one seed per
-scoring; the three scorings average 70.3%. Our scenarios: 72.3%, 71.5% and 75.4%; the eight teammate scenarios: 69.4%,
+scoring; the three scorings average 70.2%. Our scenarios: 72.3%, 71.5% and 75.4%; the eight teammate scenarios: 69.4%,
 63.5% and 64.7%. For the untrained model with the reference, our scenarios score 36.4% / 55.9% and the teammate's
 40.0% / 53.3%. Our model beats the best untrained setting by 13 to 16 points overall, and the untrained model with no
 help by about 58. The same model, scored with different sampling seeds, differed on 38 to 46 of the 215 items between
@@ -105,7 +128,7 @@ An answer we could not read counts as a miss.
 
 **The F1 of 1.00 is not our result.** The decision is easy on this exam: a one-line rule, "does the module import a
 public-key algorithm?", also gets all 215 right. What training adds is code that works, 61.7% against 42.5% for the best
-untrained setting. The 70.3% average is higher than 61.7% because it includes the 48 modules that need no change, and our
+untrained setting. The 70.2% average is higher than 61.7% because it includes the 48 modules that need no change, and our
 model passes all of them.
 
 ## Real files
@@ -166,12 +189,14 @@ not parse as our JSON format. Neither was rerun with a larger limit or looked in
 ## Reproduce
 
 ```bash
-python pqc/eval/score.py --model [model] --seed 0 --disposable-container
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --disposable-container
 ```
 
 Scored on one H100 with `transformers`, temperature 0.7, top-p 0.95, up to 6,144 new tokens. The submitted model was
 trained for three epochs on `built2/train.jsonl` (2,201 rows) with `competition/pqc-sft.yaml`, launched through
-`pqc/train_modal.py`. [Exact command, data address and minutes to be filled in.]
+`pqc/train_modal.py`; the file is in the dataset repository `pqc-migration-model/pqc-migration-data`. Use `--seed 0`, `1`
+and `2` for the three scorings, about 40 minutes each, and `--model openai/gpt-oss-20b` for the untrained model. Adding
+`--sample 24` scores a fixed 24 modules as a quick check.
 
 ## Limits
 
