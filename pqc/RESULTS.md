@@ -525,8 +525,8 @@ Pass rate in percent.
 | Nemotron 3.5 Lightning | 0.0 | 0.0 | 0.0 | 0.0 | $0.33 |
 | Gemma 4 26B-A4B | 16.7 | not run | 3.0 | not run | $0.23 |
 
-- No model does the task without documentation (6% or less everywhere).
-- gpt-oss-20b is level with or ahead of Ministral 14B; only Muse Spark Open, about 40 times larger and 10 times dearer
+- No model does the task without documentation: 6% or less everywhere, except Gemma 4 26B at 16.7% on the easy items (see its row; it was stopped before its documentation runs).
+- gpt-oss-20b is ahead of Ministral 14B on the easy items with documentation (56.7% against 43.3%) but behind on the hard ones (42.2% against 46.5%); only Muse Spark Open, about 40 times larger and 10 times dearer
   to run, is clearly ahead. Its weakest kinds are key transport (56% easy, 40% hard) and key agreement (67% easy).
 - **Nemotron's 0% is not a measure of the model.** All 30 easy answers were empty and 19 hit the 8,192-token limit, so it
   appears to spend its whole allowance thinking. Not rerun with a larger limit.
@@ -535,6 +535,24 @@ Pass rate in percent.
   save time. Without documentation it has the best easy score here, but 37 of 99 hard answers hit the token limit.
 - The earlier gpt-oss-20b numbers were not rerun in the same session, and a few items is noise. Total spend on these runs
   about $1.80, under the $3 limit. No model other than gpt-oss-20b is trained: that would change the track.
+
+## The easy 30 and the unseen hard 9 on the 222-item exam (2026-12-10)
+
+Computed from the saved scoring files, no new run. The easy 30 are the 30 hand-written modules of the ten lead
+scenarios (`family_items(split="eval")`). The hard items are those of the families marked `hard` in their scenario
+file: 33 items, of which 24 belong to scenarios we trained on. The unseen hard 9 are the items of the three hard
+scenarios in the eval split: `kt_escrow_service`, `kt_legal_hold` and `sig_badge_access`. Pass rates, one seed per
+scoring for ours; three seeds for the untrained rows.
+
+| Model | Easy 30 | Hard 9 (unseen) |
+|---|---|---|
+| Run 2 (2 epochs) | 80.0% | 44.4% |
+| Run 3 (3 epochs), seed 0 / seed 1 | 76.7% / 70.0% | 44.4% / 55.6% |
+| gpt-oss-20b, no help, low / medium | 12.2% / 5.6% | 0.0% / 0.0% |
+| gpt-oss-20b, reference and rules, low / medium | 37.8% / 58.9% | 33.3% / 33.3% |
+
+Source files: `results/full2_exam222.json`, `full3_exam222.json`, `full3_exam222_seed1.json`, `base222_plain.json`,
+`base222_docs.json`. Nine items, so one item moves a score by 11 points.
 
 ## Untrained baselines on the exam families (2026-12-08)
 
