@@ -197,7 +197,7 @@ Waiting for the 10 answers (Dec 11, about 16:00).
 
 ### 4. Old token
 
-My user revokes it in their Hugging Face token settings. Not yet confirmed here.
+Done: my user revoked it (Dec 10).
 
 ### 5. Agent logs
 
