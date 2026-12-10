@@ -85,7 +85,7 @@ This is an early comparison, not the 222-module exam, and the gpt-oss-20b row co
 
 Our trained models are used without documentation, so they are compared with the no-docs columns. On the easy items the
 2-epoch model passes 80% and the 3-epoch model 77% and 70% (two scorings, one seed each; on 30 items a single scoring
-can move by about 10 points). Every untrained model scores 6% or less there without documentation. Given the
+can move by about 10 points). Every untrained model in this table scores 6% or less there without documentation. Given the
 documentation, untrained gpt-oss-20b reaches 56.7% and Ministral 14B 43.3%, so training adds 13 to 23 points over the
 base model's best case. Muse Spark Open with the documentation (80%), a model about 40 times larger, is level with our
 2-epoch model and a few points ahead of the 3-epoch one: **we do not claim to beat it**. This table is a small, early
@@ -95,7 +95,7 @@ The hard column cannot be compared the same way: 24 of the 33 hard items come fr
 trained models were scored only on the 9 hard items from our three unseen scenarios (44% to 56%). Untrained gpt-oss-20b
 scores 0% on those 9 without documentation and 33% with it (re-scored on the 222-module exam).
 
-No model does the task without documentation. gpt-oss-20b is level with or ahead of Ministral 14B; only Muse Spark Open,
+None of the four models in this table does the task without documentation. With documentation gpt-oss-20b is ahead of Ministral 14B on the easy items (56.7% against 43.3%) and behind it on the hard ones (42.2% against 46.5%); only Muse Spark Open,
 about 40 times larger, is clearly ahead. Two rows undersell their model: all 30 of Nemotron's easy answers were empty
 (19 hit the 8,192-token limit, so it seems to spend its whole allowance thinking), and 24 of 30 Inkling-2-Mini answers did
 not parse as our JSON format. Neither was rerun with a larger limit or looked into further.
@@ -111,9 +111,17 @@ reasoning. Run by a teammate on their own OpenRouter credit.]
 python pqc/eval/score.py --model [model] --seed 0 --disposable-container
 ```
 
-[Training command, data address, GPU type, minutes.]
+Scored on one H100 with `transformers`, temperature 0.7, top-p 0.95, up to 6,144 new tokens. The submitted model was
+trained for three epochs on `built2/train.jsonl` (2,201 rows) with `competition/pqc-sft.yaml`, launched through
+`pqc/train_modal.py`. [Exact command, data address and minutes to be filled in.]
 
 ## Limits
+
+- Our tests check that code runs and rejects tampering, not that its design is sound. Two examples from reading the
+  model's answers: all 9 key-agreement answers feed HKDF without the transcript (the ephemeral public key and the
+  ML-KEM ciphertext), which the rules we gave the teacher ask for but neither scenario's reference solution or tests
+  do; and in the ledger scenario all 4 answers give new ML-DSA records the same `v1:` label as old ECDSA ones, so the
+  old algorithm can never be switched off. Both pass or fail the tests regardless.
 
 - Passing our tests does not show that the output works with other systems or implementations.
 - No cryptography expert has reviewed the reference solutions.
@@ -136,8 +144,8 @@ Team lead: @RatulShashank
 
 | Platform | What we used it for |
 |---|---|
-| Modal | All GPU work. Training: four SFT runs of 7 to 10 minutes each on 8x H100 (LoRA, expert parallelism), the best one three epochs. Scoring: about ten scorings of 54 to 222 items on 1x H100, roughly 40 minutes per full exam scoring. Sandbox: every model-written module, answer and test ran in Modal CPU sandboxes, never on a laptop. About $40 in total, counting runs that were lost to a dropped connection or a failed checkpoint save. |
-| Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`: new old-style modules, and migrated answers from a teacher that was told which role the cryptography plays. About 15 million tokens in the lead's runs (pilot, targeted key-transport rounds, exam modules, prompt tests), plus two teammates' generation shares. About $13 in total, estimated: Nebius reports tokens, not dollars. |
+| Modal | All GPU work. Training: five launches on 8x H100 (LoRA, expert parallelism), four of them finished, 7 to 10 minutes each; one was lost at its final checkpoint save and repeated. The submitted model is the three-epoch one. Scoring: about ten scorings of 54 to 222 items on 1x H100, roughly 40 minutes per full exam scoring. Sandbox: every model-written module, answer and test ran in Modal CPU sandboxes, never on a laptop. About $40 in total (our estimate, not read from Modal's billing page), counting runs that were lost to a dropped connection or a failed checkpoint save. |
+| Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`: new old-style modules, and migrated answers from a teacher that was told which role the cryptography plays. About 15 million tokens in the lead's runs (pilot, targeted key-transport rounds, exam modules, prompt tests), plus two teammates' generation shares. About $13 in total (our estimate from the token counts: Nebius reports tokens, not dollars). |
 | OpenRouter | Scored the untrained model: 2,664 answers on the 222-module exam (with and without the API reference in the prompt, reasoning low and medium, three seeds) for $0.98, earlier probes of the task difficulty, and early untrained runs of four other partner models ($1.57, plus $0.23 for a fifth that was stopped). About $3 of a $15 limit. |
 | Hugging Face | Hosted the trained model, the training data, the coding-agent session logs and this page. |
 | Halo | The training itself: `scripts/training/sft.py` with `competition/pqc-sft.yaml`. |
