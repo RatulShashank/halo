@@ -30,7 +30,7 @@ def test_command_reports_a_pass_rate(monkeypatch, tmp_path, capsys):
     data.write_text(json.dumps(item) + "\n", encoding="utf-8")
     seen = {}
 
-    def fake(model, requests, template, batch_size):
+    def fake(model, requests, template, batch_size, *sampling):
         seen.update(template=template, prompt=requests[0]["messages"][1]["content"])
         return [{"answer": "not the answer format", "finish": "stop"}]
 

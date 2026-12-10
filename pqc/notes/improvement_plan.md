@@ -1,0 +1,210 @@
+# Improving the model: plan and shared results (Dec 10 to 13)
+
+The one file all four of us read and update. It joins the lead's ideas with C's plan for hard cases.
+
+**Rules for this file**
+
+- Edit only your own section, on your own branch, then push and tell the lead. The lead merges and fills in "Results".
+- Write what you ran, the numbers, the cost, and what failed. Only numbers from a real run.
+- No exam scenario names, exam items or per-scenario exam results here. Role letters, no names, no keys.
+- All times are IST. Cutoff: Dec 14, 1:29 PM. We submit on Dec 12; Dec 13 is spare.
+
+## Where we are
+
+| | Score |
+|---|---|
+| Run 3, exam of 215 items, mean of three scorings | 70.3% (71.2, 68.4, 71.2) |
+| Run 3, `seen.jsonl` (60 items held back from training scenarios), one scoring | 81.7%, with the slip check |
+
+One exam scoring moves by about 3 points on its own, so smaller gains cannot be told from luck.
+
+**What limits us.** Run 3's training set has 1,871 code rows. Only 94 (5%) come from scenarios where the new code must
+still read old data or accept old signatures, and 49 of those 94 come from one scenario. The teacher rarely solved the
+others. Key files are not short of rows: three scenarios give 140.
+
+## Audit
+
+### Worth doing
+
+| Idea | From | Why | Cost |
+|---|---|---|---|
+| Slip check: ask again when an answer uses an undefined name or does not parse | Lead | Built. On `seen.jsonl` 3 of 4 retried answers then passed. Replaying saved exam answers suggests about +2.5 points | about $1 |
+| Fix training scenarios whose tests ask for something the contract never says | Both | `kt_c_mortgage`: 0 of 203 teacher answers passed, 164 of them with valid format and API use. One test encrypts new data to an old RSA key, which the contract does not mention and a good migration should refuse | free |
+| Practice set of hard scenarios the model has never trained on | C, changed | `seen.jsonl` comes from scenarios the model knows, so it cannot show whether a skill carries over | about $2 |
+| Compare teachers: `gpt-oss-120b` and `GLM-5.3-Flash` | C | Both on Nebius at about the same price | under $1 |
+| Show the teacher the training scenario's solution; let it retry with the test error | C | Goes at the cause: too few solved hard modules | a few hours |
+| Add only hard rows on top of run 3's exact set, retrain once | C | One change, so we can tell what helped | about $6 |
+
+### Not worth exploring
+
+| Idea | Why not |
+|---|---|
+| API reference in the model's prompt | Tested: 58.3% against 81.7%, key agreement 0 of 8 |
+| Lower temperature | Tested at 0.3: the same 81.7%. Not worth more runs |
+| More easy key-transport rows, or new role quotas | Run 4 scored lower than run 3 |
+| More DPO on the teacher's pairs | Done: a tie with run 3 |
+| A new "several recipients" training scenario | Chosen because of an exam weakness and built to match it. Too close to training on the exam |
+| Online RL, another base model, moving training to another provider | Too much setup for the days left |
+| Qwen3-Coder-480B as teacher | Not on Nebius (checked Dec 10) |
+| Muse Spark or MiniMax as teacher | Licence terms, according to C's check |
+
+### Last resorts (only if the retrain fails, and only before Dec 12 noon)
+
+| Idea | Why it is a maybe |
+|---|---|
+| DPO on run 3's own passing and failing answers | Better founded than the teacher's pairs, but our first DPO gave a tie. About $8 |
+| A third try for the slip check | Free to add, tiny effect |
+| Training with the teacher's reasoning | Could help hard cases most, but changes the template, the data and the scoring at once. $12 to $20. Otherwise "future work" |
+
+## Tasks
+
+Who does what follows from what each of us has seen and can run. A wrote exam scenarios, and C has reviewed exam
+answers, so neither chooses, writes or edits training examples for the hard skills. B cannot use Modal, and the data
+pipeline needs it, so the lead runs the pipeline with the fixed commands below. B has seen none of the exam, so B judges
+the scenarios and the answers.
+
+### B: checking by reading (no Modal, no model calls, free)
+
+Read code only; never run it. Do not open `exam.jsonl`, `independent/` or `RESULTS.md`.
+
+1. **Tonight, hidden requirements.** For `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control`, `sig_b_warranty`,
+   `sig_c_federation` and `hd_old_data`, read the contract, the old code and the tests. List every check that someone who
+   sees only the contract and the old code could not know about. `kt_c_mortgage` had one: a test encrypted new data to
+   an old RSA key. Report file, test name and why. Finish before Dec 11, 10:00, because C repairs what you find.
+2. **Tonight, licences.** Open the official model pages of `gpt-oss-120b` and `GLM-5.3-Flash`. Report the licence, the
+   link, and whether training on the model's output is allowed.
+3. **Dec 11, about 16:00, copies.** The lead sends you 10 passing teacher answers with the solution the teacher was
+   shown. Say for each: own work or copy? Also flag a logged secret, a fixed nonce, or a check made with `assert`.
+   This decides a stop point, so answer within the hour.
+4. Revoke the old token you pasted earlier, if that is not done.
+5. Dec 12: agent logs.
+
+### C: teacher code and scenario repair (free)
+
+1. **Tonight, `kt_c_mortgage`.** Remove the test that encrypts to an old RSA key, and make the solution refuse such a key.
+   Keep reading old packages. Run `check_family.py`.
+2. **As B reports them,** repair other hidden requirements in your scenarios: `sig_c_doping_control` (0 of 15 answers
+   passed), `sig_c_mdl` (4 of 48) and `sig_c_postage_indicia` (3 of 27) come first. Tell the lead before changing a test.
+3. **By Dec 11, 10:00, in `datagen/pipeline.py`,** both off by default, with unit tests:
+   - `teach --show-gold`: adds the training scenario's own solution to the teacher's prompt, with "do not copy it".
+     It must refuse any scenario whose split is `eval`.
+   - `teach --retries 2`: on a failed test, sends the teacher the last 40 lines of the error and asks again. The sandbox
+     must return that text. Only the final passing answer is kept, and no hint or error text may reach the training row.
+   - Also report how close each passing answer is to the shown solution (`signature_of` is already there).
+4. Do not write new scenarios or change the prompts' advice.
+5. Dec 12: agent logs.
+
+### A: judges' route and the documents (about $3 on A's own Modal)
+
+1. **Dec 11 morning, rehearsal.** From a clean clone, follow the steps a judge would: run `pqc/eval/score.py` on one GPU
+   with run 3. Time every step, including the model download. Judges allow 30 minutes, and a full scoring takes
+   about 40, so report how many items fit. Run the exam file through the command only; do not open it.
+2. Write down everything missing or unclear in the instructions.
+3. Tell the lead which project files your agent opened, and when your scenarios were written. The disclosure needs it.
+4. Read `competition/writeup.md` and `SUBMISSION.md` for anything wrong or hard to follow. Report, do not edit.
+5. Dec 12: agent logs.
+
+### Lead: data, training, scoring, submission (Modal about $15 to $25, Nebius up to $8)
+
+1. **Tonight, teacher test, under $1.** The first 4 modules by id of `sig_c_mdl`, `sig_c_postage_indicia`,
+   `sig_b_warranty`, `sig_c_federation` and `hd_old_data`, 2 answers each, from both teachers. Repeat with the better one
+   once C's upgrade is merged.
+2. **Dec 11 morning, after the first stop point.** 40 new modules for each of those five scenarios, then up to 8
+   answers per module. No teacher answers for `sig_c_doping_control` or `kt_c_mortgage`: they are never trained on.
+   Make new `sig_c_doping_control` modules until there are 20.
+3. Freeze the practice set: `seen.jsonl` (60) plus 20 modules each of `kt_c_mortgage` and `sig_c_doping_control`.
+   Score run 3 on the hard 40 with three seeds.
+4. Write the step that adds the new rows to run 3's exact training file: at most 4 answers per module, at most 20% of
+   the set, near-copies of the exam, the practice set and the shown solutions removed. The `build` command is not used:
+   it would draw a new `seen.jsonl` and new role quotas.
+5. Retrain from the untrained model with run 3's settings. Compare on the practice set.
+6. Score the exam once with the winner, three seeds, with the slip check. If run 3 wins, only its slipped answers need a
+   new try (about $1 instead of $9). Give the untrained model the same retry.
+7. Writeup, manifest, uploads, submission. State that the hard skills were chosen after seeing exam results, and that
+   the slip check is part of the system.
+
+## Stop points (fixed before any result)
+
+| When | Continue only if | Otherwise |
+|---|---|---|
+| Dec 11, 10:00 | The best teacher, with C's upgrade, solves at least 10 of the 20 test modules | No retrain. Submit run 3 with the slip check |
+| Dec 11, 16:00 | At least 120 new hard modules have a passing answer, and the 10 read by hand are not copies | Same |
+| Dec 11, 22:00 | The new model beats run 3 by 10 points or more on the hard 40 (three seeds), and is at most 3 points worse on `seen.jsonl` | Same |
+| Dec 12, 12:00 | The submission is ready except for the final numbers | Submit what we have |
+
+## Results
+
+Lead only.
+
+| Date | What | Result | Cost | Decision |
+|---|---|---|---|---|
+| Dec 10 | Run 3 on `seen.jsonl`, slip check, temperature 0.7 | 81.7% (49 of 60) | about $1.2 | Keep the slip check |
+| Dec 10 | Same, temperature 0.3 | 81.7% (49 of 60) | about $1.2 | Stay at 0.7 |
+| Dec 10 | Same at 0.7, API reference and rules in the prompt | 58.3% (35 of 60) | about $1.2 | Dropped |
+| Dec 10 | Teacher test, 20 hard training modules x 2 answers: `gpt-oss-120b` | 11 of 20 modules solved (14 of 40 answers) | about $0.15 | Passes stop point 1 (10 of 20) before C's upgrade; repeat with the upgrade |
+| Dec 10 | Same: `GLM-5.3-Flash` | 2 of 20 (3 of 40), but 25 of 40 answers came back empty: reasoning used the 8,192-token limit | about $0.1 | Not measured; retest only with a larger limit |
+
+## Report: A
+
+Nothing yet.
+
+## Report: B
+
+Read only: nothing run, no model calls, cost $0. For the six scenarios I opened only the spec, old code, fixtures,
+tests and gold (and `hd_old_data`'s sabotage). I did not open the prompt code, so one point below needs the lead or C.
+
+### 1. Hidden requirements (Dec 10)
+
+**First, common to `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control` and `sig_c_federation`.** Their
+contracts never say old data must stay readable. Only `legacy_data: true` in the spec does. In `sig_b_warranty` and
+`hd_old_data` the contract says it (`read_old_card`, `open_legacy`). In the four C scenarios the same function must also
+take the old classical key object and the old data. If `legacy_data` does not reach the teacher's prompt, every old-data
+test in those four is hidden. The three scenarios with the lowest pass rates are all of this kind. **Lead or C: check
+the prompt first.** The obvious repair is one contract line like `sig_b_warranty`'s.
+
+| File | Test | Why it is hidden |
+|---|---|---|
+| `extra/c/tests/sig_c_mdl/test_contract.py` | `test_old_presentation_created_by_legacy_module_is_accepted`, `test_wrong_key_rejects_old_presentation` | The common point. Also, `check_presentation` must accept an Ed448 public key object in the same `pub` argument as the new key |
+| same | `test_empty_shortened_and_lengthened_signatures_are_rejected` | Rebuilds the new presentation assuming bytes 0-3 are a tag, bytes 4-5 a 2-byte big-endian signature length, then the signature. With a 4-byte length field, bytes 4-5 read 0, and `(0 - 1).to_bytes(2, "big")` raises `OverflowError` inside the test, so a correct module fails. Fix: damage the presentation without parsing it (truncations, byte flips at a few offsets) |
+| `extra/c/tests/sig_c_postage_indicia/test_contract.py` | `test_legacy_rsa_indicium_still_accepted` | The common point. `approve_indicium` must accept an RSA public key object. Nothing else is hidden: the other tests only use the module's own output |
+| `extra/c/tests/sig_c_doping_control/test_contract.py` | `test_legacy_rsa_record_is_accepted` | The common point. The old record says `"version": 1`, so a module that bumps the version must still send version 1 to RSA |
+| same | `test_chain_record_round_trip_and_tamper`, `test_chain_record_rejects_malformed_signatures` | They `json.loads` the **new** record and rewrite the keys `content`, `athlete_sig` and `officer_sig` as base64. The contract only says `-> bytes`. A module that changes the layout (renamed or nested keys, binary framing) gets a `KeyError` or JSON error inside the test. Fix: say in the contract that the record layout stays, or tamper without parsing |
+| `extra/c/tests/sig_c_federation/test_contract.py` | `test_configured_algorithm_profiles_round_trip` | Requires `create_signing_key("rsa-sha256" / "ecdsa-p256" / "ed25519")` to still make **new** classical keys and issue **new** classical assertions. The contract shows only `profile: str`. A careful migration stops issuing quantum-vulnerable signatures, so this is the same kind of problem as `kt_c_mortgage`. Fix: validate fixed old tokens for each classical algorithm, and let new issuance under those profiles refuse |
+| same | all four tests | They call `private_key.public_key()` on what `create_signing_key` returns, and the contract gives no return type. A hybrid design that returns a pair or its own object fails. Minor: the old code hints at it |
+| `extra/b/tests/sig_b_warranty/test_contract.py` | `test_new_card_roundtrip` | `if "mldsa" in source: assert len(card) > 3000`. ML-DSA-44 (2,420-byte signature) gives a card of about 2,450 bytes and fails. The contract names no parameter set. Hidden only if the prompt does not name ML-DSA-65 |
+| same | `test_new_card_rejects_forgeries` | Forges with `card.replace(b"12", b"99")`, which assumes the months appear as ASCII `12`. If the body is encoded another way (base64, binary), the card is unchanged, the "forgery" verifies, and a correct module fails. Fix: flip a byte in the body. My family; I can fix it if the lead agrees |
+| `tests/hd_old_data/test_contract.py` (one file for all three variants) | `test_new_archives_roundtrip` | `if "mlkem" in source or "hpke" in source: assert len(blob) > 1000`. ML-KEM-512 (768-byte ciphertext) fails. Hidden only if the prompt does not name ML-KEM-768. Otherwise nothing is hidden: `open_legacy` and the PKCS8 PEM are in the contract, and the v2 (RSA-3072 PKCS#1 v1.5) and v3 (X25519 + HKDF) old formats are fully in the old code |
+
+Gaps, not hidden requirements:
+
+- `sig_c_federation`: no test checks that `tenant-default` moved to a post-quantum algorithm, and none reads a fixed old
+  assertion, so `legacy_data` is never tested there.
+- `hd_old_data`: an unmigrated module skips the size check and passes every test.
+
+Suggested repair order: the prompt check for the common point, then `sig_c_federation` profiles, `sig_c_doping_control`
+record layout, `sig_c_mdl` length surgery, the `sig_b_warranty` forgery, and the two size checks.
+
+### 2. Licences (Dec 10)
+
+| Model | Official page | Licence | Training on its output |
+|---|---|---|---|
+| `gpt-oss-120b` | https://huggingface.co/openai/gpt-oss-120b | Apache-2.0. The `LICENSE` file is plain Apache 2.0, and `USAGE_POLICY` only asks users to comply with applicable law | Allowed: no clause on outputs or on training other models |
+| `GLM-5.3-Flash` | https://huggingface.co/zai-org/GLM-5.3-Flash | MIT (`LICENSE`: Copyright 2026 Z.AI). No usage policy linked | Allowed: no clause on outputs or on training other models |
+
+Not checked: the terms of Nebius Token Factory, the API we call both models through.
+
+### 3. Copies
+
+Waiting for the 10 answers (Dec 11, about 16:00).
+
+### 4. Old token
+
+Done: my user revoked it (Dec 10).
+
+### 5. Agent logs
+
+Dec 12.
+
+## Report: C
+
+Nothing yet.
