@@ -150,7 +150,60 @@ Nothing yet.
 
 ## Report: B
 
-Nothing yet.
+Read only: nothing run, no model calls, cost $0. For the six scenarios I opened only the spec, old code, fixtures,
+tests and gold (and `hd_old_data`'s sabotage). I did not open the prompt code, so one point below needs the lead or C.
+
+### 1. Hidden requirements (Dec 10)
+
+**First, common to `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control` and `sig_c_federation`.** Their
+contracts never say old data must stay readable. Only `legacy_data: true` in the spec does. In `sig_b_warranty` and
+`hd_old_data` the contract says it (`read_old_card`, `open_legacy`). In the four C scenarios the same function must also
+take the old classical key object and the old data. If `legacy_data` does not reach the teacher's prompt, every old-data
+test in those four is hidden. The three scenarios with the lowest pass rates are all of this kind. **Lead or C: check
+the prompt first.** The obvious repair is one contract line like `sig_b_warranty`'s.
+
+| File | Test | Why it is hidden |
+|---|---|---|
+| `extra/c/tests/sig_c_mdl/test_contract.py` | `test_old_presentation_created_by_legacy_module_is_accepted`, `test_wrong_key_rejects_old_presentation` | The common point. Also, `check_presentation` must accept an Ed448 public key object in the same `pub` argument as the new key |
+| same | `test_empty_shortened_and_lengthened_signatures_are_rejected` | Rebuilds the new presentation assuming bytes 0-3 are a tag, bytes 4-5 a 2-byte big-endian signature length, then the signature. With a 4-byte length field, bytes 4-5 read 0, and `(0 - 1).to_bytes(2, "big")` raises `OverflowError` inside the test, so a correct module fails. Fix: damage the presentation without parsing it (truncations, byte flips at a few offsets) |
+| `extra/c/tests/sig_c_postage_indicia/test_contract.py` | `test_legacy_rsa_indicium_still_accepted` | The common point. `approve_indicium` must accept an RSA public key object. Nothing else is hidden: the other tests only use the module's own output |
+| `extra/c/tests/sig_c_doping_control/test_contract.py` | `test_legacy_rsa_record_is_accepted` | The common point. The old record says `"version": 1`, so a module that bumps the version must still send version 1 to RSA |
+| same | `test_chain_record_round_trip_and_tamper`, `test_chain_record_rejects_malformed_signatures` | They `json.loads` the **new** record and rewrite the keys `content`, `athlete_sig` and `officer_sig` as base64. The contract only says `-> bytes`. A module that changes the layout (renamed or nested keys, binary framing) gets a `KeyError` or JSON error inside the test. Fix: say in the contract that the record layout stays, or tamper without parsing |
+| `extra/c/tests/sig_c_federation/test_contract.py` | `test_configured_algorithm_profiles_round_trip` | Requires `create_signing_key("rsa-sha256" / "ecdsa-p256" / "ed25519")` to still make **new** classical keys and issue **new** classical assertions. The contract shows only `profile: str`. A careful migration stops issuing quantum-vulnerable signatures, so this is the same kind of problem as `kt_c_mortgage`. Fix: validate fixed old tokens for each classical algorithm, and let new issuance under those profiles refuse |
+| same | all four tests | They call `private_key.public_key()` on what `create_signing_key` returns, and the contract gives no return type. A hybrid design that returns a pair or its own object fails. Minor: the old code hints at it |
+| `extra/b/tests/sig_b_warranty/test_contract.py` | `test_new_card_roundtrip` | `if "mldsa" in source: assert len(card) > 3000`. ML-DSA-44 (2,420-byte signature) gives a card of about 2,450 bytes and fails. The contract names no parameter set. Hidden only if the prompt does not name ML-DSA-65 |
+| same | `test_new_card_rejects_forgeries` | Forges with `card.replace(b"12", b"99")`, which assumes the months appear as ASCII `12`. If the body is encoded another way (base64, binary), the card is unchanged, the "forgery" verifies, and a correct module fails. Fix: flip a byte in the body. My family; I can fix it if the lead agrees |
+| `tests/hd_old_data/test_contract.py` (one file for all three variants) | `test_new_archives_roundtrip` | `if "mlkem" in source or "hpke" in source: assert len(blob) > 1000`. ML-KEM-512 (768-byte ciphertext) fails. Hidden only if the prompt does not name ML-KEM-768. Otherwise nothing is hidden: `open_legacy` and the PKCS8 PEM are in the contract, and the v2 (RSA-3072 PKCS#1 v1.5) and v3 (X25519 + HKDF) old formats are fully in the old code |
+
+Gaps, not hidden requirements:
+
+- `sig_c_federation`: no test checks that `tenant-default` moved to a post-quantum algorithm, and none reads a fixed old
+  assertion, so `legacy_data` is never tested there.
+- `hd_old_data`: an unmigrated module skips the size check and passes every test.
+
+Suggested repair order: the prompt check for the common point, then `sig_c_federation` profiles, `sig_c_doping_control`
+record layout, `sig_c_mdl` length surgery, the `sig_b_warranty` forgery, and the two size checks.
+
+### 2. Licences (Dec 10)
+
+| Model | Official page | Licence | Training on its output |
+|---|---|---|---|
+| `gpt-oss-120b` | https://huggingface.co/openai/gpt-oss-120b | Apache-2.0. The `LICENSE` file is plain Apache 2.0, and `USAGE_POLICY` only asks users to comply with applicable law | Allowed: no clause on outputs or on training other models |
+| `GLM-5.3-Flash` | https://huggingface.co/zai-org/GLM-5.3-Flash | MIT (`LICENSE`: Copyright 2026 Z.AI). No usage policy linked | Allowed: no clause on outputs or on training other models |
+
+Not checked: the terms of Nebius Token Factory, the API we call both models through.
+
+### 3. Copies
+
+Waiting for the 10 answers (Dec 11, about 16:00).
+
+### 4. Old token
+
+Done: my user revoked it (Dec 10).
+
+### 5. Agent logs
+
+Dec 12.
 
 ## Report: C
 
