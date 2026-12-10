@@ -63,6 +63,11 @@ def _all_passed(report):
 
 def run_tests(code, tests, timeout=30, trusted=False):
     """True if the test source passes against the module source."""
+    return run_tests_logged(code, tests, timeout, trusted)[0]
+
+
+def run_tests_logged(code, tests, timeout=30, trusted=False):
+    """(passed, pytest's output) for the test source against the module source."""
     if not trusted and os.environ.get("PQC_DISPOSABLE") != "1":
         raise RuntimeError("refusing to run untrusted code outside a disposable container")
     with tempfile.TemporaryDirectory() as tmp:
@@ -83,8 +88,9 @@ def run_tests(code, tests, timeout=30, trusted=False):
                 preexec_fn=_limit_memory if os.name == "posix" else None,
             )
         except subprocess.TimeoutExpired:
-            return False
-        return done.returncode == 0 and _all_passed(tmp / "report.xml")
+            return False, f"the tests did not finish within {timeout} seconds"
+        output = (done.stdout + done.stderr).decode("utf-8", errors="replace")
+        return done.returncode == 0 and _all_passed(tmp / "report.xml"), output
 
 
 def static_verdict(code, item):

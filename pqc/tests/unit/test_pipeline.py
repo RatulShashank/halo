@@ -8,6 +8,7 @@ import random
 import sys
 
 import pytest
+import yaml
 
 ROOT = pathlib.Path(__file__).parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "eval"), str(ROOT / "datagen")]
@@ -58,7 +59,8 @@ def test_legacy_then_teach_then_build(tmp_path):
     assert [row["code"] for row in kept] == [LEGACY]
     assert tally["tests failed"] == 1 and len(ran) == 2  # unusable modules never reach the sandbox
 
-    teach = argparse.Namespace(legacy=[args.out], samples=3, model="teacher", out=tmp_path / "answers.jsonl")
+    teach = argparse.Namespace(legacy=[args.out], samples=3, model="teacher", out=tmp_path / "answers.jsonl",
+                               show_gold=False, retries=0)
     pipeline.make_answers(teach, Fake([answer(GOLD), answer(LEGACY), answer(GOLD + "# FAILS\n")]), run=run)
     graded = pipeline.read_rows([teach.out])
     assert [(r["ok"], r["step"]) for r in graded] == [(True, "done"), (False, "static"), (False, "execution")]
@@ -215,8 +217,132 @@ def test_teacher_non_breaking_hyphens_become_plain_ones(tmp_path):
     pipeline.append_rows(path, [{"id": f"{NAME}-x-000", "family": NAME, "role": pipeline.families("train")[NAME][0]["role"],
                                  "decision": "migrate", "roles": None, "legacy_data": False, "contract": ["f()"], "code": LEGACY, "tests": "",
                                  "model": "w", "algorithm": "a", "style": "s"}])
-    teach = argparse.Namespace(legacy=[path], samples=1, model="teacher", out=tmp_path / "answers.jsonl")
+    teach = argparse.Namespace(legacy=[path], samples=1, model="teacher", out=tmp_path / "answers.jsonl",
+                               show_gold=False, retries=0)
     pipeline.make_answers(teach, Fake([answer(GOLD + '\n_LABEL = b"a\u2011b"\n')]),
                           run=lambda pairs: dict.fromkeys(pairs, True))
     (row,) = pipeline.read_rows([teach.out])
     assert row["ok"] and "\u2011" not in row["answer"] and 'b"a-b"' in row["answer"]
+
+
+class Recorder:
+    """A fake teacher that answers in order and keeps every conversation it was sent."""
+    max_usd = None
+
+    def __init__(self, answers):
+        self.answers, self.sent = list(answers), []
+
+    def ask(self, messages, temperature, seed):
+        self.sent.append(messages)
+        return self.answers.pop(0) if self.answers else None
+
+    def over_budget(self):
+        return False
+
+    def spent(self):
+        return ""
+
+
+def one_module(tmp_path):
+    path = tmp_path / "legacy.jsonl"
+    pipeline.append_rows(path, [{"id": f"{NAME}-x-000", "family": NAME,
+                                 "role": pipeline.families("train")[NAME][0]["role"], "decision": "migrate",
+                                 "roles": None, "legacy_data": False, "contract": ["f()"], "code": LEGACY,
+                                 "tests": "", "model": "w", "algorithm": "a", "style": "s"}])
+    return path
+
+
+def teach_args(tmp_path, show_gold=False, retries=0):
+    return argparse.Namespace(legacy=[one_module(tmp_path)], samples=1, model="teacher",
+                              out=tmp_path / "answers.jsonl", show_gold=show_gold, retries=retries)
+
+
+def logged(output):
+    """A fake logged sandbox: modules marked FAILS fail with `output`."""
+    return lambda pairs: {p: (False, output) if "FAILS" in p[0] else (True, "") for p in pairs}
+
+
+def test_show_gold_refuses_every_eval_scenario():
+    for name in yaml.safe_load((ROOT / "splits.yaml").read_text(encoding="utf-8"))["eval"]:
+        with pytest.raises(SystemExit):
+            pipeline.training_gold(name)
+    with pytest.raises(SystemExit):
+        pipeline.training_gold("no_such_scenario")
+    assert pipeline.training_gold(NAME) == GOLD
+
+
+def test_show_gold_refuses_before_any_request(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "training_gold", lambda family: pipeline.sys.exit("refused"))
+    teacher = Recorder([answer(GOLD)])
+    with pytest.raises(SystemExit):
+        pipeline.make_answers(teach_args(tmp_path, show_gold=True), teacher, run=None, run_logged=None)
+    assert teacher.sent == []
+
+
+def test_show_gold_reaches_the_teacher_only(tmp_path):
+    args = teach_args(tmp_path, show_gold=True)
+    own = GOLD.replace("def ", "def  ")  # same behaviour, different text
+    teacher = Recorder([answer(own)])
+    pipeline.make_answers(args, teacher, run=lambda pairs: dict.fromkeys(pairs, True))
+    system = teacher.sent[0][0]["content"]
+    assert GOLD in system and "Do not copy it" in system
+    assert GOLD not in teacher.sent[0][1]["content"]
+    (row,) = pipeline.read_rows([args.out])
+    assert row["ok"] and row["shown_gold"] and 0 <= row["gold_similarity"] <= 1
+    assert "Do not copy" not in row["answer"]
+
+
+def test_similarity_is_high_for_a_copy_and_lower_for_other_code():
+    assert pipeline.similarity(answer(GOLD), GOLD) == 1.0
+    assert pipeline.similarity(answer(LEGACY), GOLD) < 0.9
+    assert pipeline.similarity("no code", GOLD) is None
+
+
+def test_off_by_default():
+    parser_args = ["teach", "--provider", "nebius", "--model", "m", "--out", "o", "--legacy", "l"]
+    import unittest.mock
+    with unittest.mock.patch.object(sys, "argv", ["pipeline.py", *parser_args]), \
+            unittest.mock.patch.object(pipeline, "Client"), \
+            unittest.mock.patch.object(pipeline, "make_answers") as make:
+        pipeline.main()
+    args = make.call_args.args[0]
+    assert args.show_gold is False and args.retries == 0
+
+
+def test_retry_sends_the_last_40_lines_and_keeps_only_the_final_answer(tmp_path):
+    args = teach_args(tmp_path, retries=2)
+    output = "\n".join(f"line {n:02d} of the pytest output, long enough to count" for n in range(1, 51))
+    first, second = answer(GOLD + "# FAILS\n"), answer(GOLD)
+    teacher = Recorder([first, second])
+    tally = pipeline.make_answers(args, teacher, run=None, run_logged=logged(output))
+    feedback = teacher.sent[1][-1]["content"]
+    assert "line 11 " in feedback and "line 50 " in feedback and "line 10 " not in feedback
+    assert teacher.sent[1][-2] == {"role": "assistant", "content": first}
+    (row,) = pipeline.read_rows([args.out])
+    assert row["ok"] and row["attempts"] == 2 and row["answer"] == second
+    assert "pytest output" not in json.dumps(row) and "FAILS" not in row["answer"]
+    assert tally == {"verified on try 2": 1}
+
+
+def test_retry_stops_at_the_limit(tmp_path):
+    args = teach_args(tmp_path, retries=2)
+    failing = answer(GOLD + "# FAILS\n")
+    teacher = Recorder([failing] * 5)
+    pipeline.make_answers(args, teacher, run=None, run_logged=logged("E   AssertionError"))
+    assert len(teacher.sent) == 3
+    (row,) = pipeline.read_rows([args.out])
+    assert not row["ok"] and row["step"] == "execution" and row["attempts"] == 3
+
+
+@pytest.mark.parametrize("final, reason", [
+    (answer(GOLD + "# E   ValueError: the test expected a refusal here\n"), "repeats the test output"),
+    (answer(GOLD + "# fixed after the hidden tests failed\n"), "mentions 'hidden tests'"),
+    (answer(GOLD), None),
+])
+def test_retried_answer_carrying_feedback_is_rejected(tmp_path, final, reason):
+    args = teach_args(tmp_path, retries=1)
+    teacher = Recorder([answer(GOLD + "# FAILS\n"), final])
+    pipeline.make_answers(args, teacher, run=None,
+                          run_logged=logged("E   ValueError: the test expected a refusal here"))
+    (row,) = pipeline.read_rows([args.out])
+    assert (row["ok"], row.get("reason")) == ((True, "pass") if reason is None else (False, reason))

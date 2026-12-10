@@ -1,10 +1,9 @@
-"""Mortgage statement packages: hybrid HPKE for new senders, RSA-OAEP for old senders."""
+"""Mortgage statement packages: hybrid HPKE for new packages; old RSA-OAEP packages can still be read."""
 
 import json
-import os
 
 from cryptography.hazmat.primitives import hashes, hpke, serialization
-from cryptography.hazmat.primitives.asymmetric import mlkem, padding, rsa, x25519
+from cryptography.hazmat.primitives.asymmetric import mlkem, padding, x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 _LEGACY_MAGIC = b"STMT1"
@@ -150,25 +149,7 @@ def encrypt_statement_package(public_key_blob, statements):
         return _NEW_MAGIC + ciphertext
 
     if public_key_blob.startswith(b"-----BEGIN"):
-        public_key = serialization.load_pem_public_key(public_key_blob)
-        aes_key = AESGCM.generate_key(bit_length=256)
-        nonce = os.urandom(12)
-        ciphertext = AESGCM(aes_key).encrypt(nonce, body, None)
-        wrapped_key = public_key.encrypt(
-            aes_key,
-            padding.OAEP(
-                mgf=padding.MGF1(algorithm=hashes.SHA1()),
-                algorithm=hashes.SHA1(),
-                label=None,
-            ),
-        )
-        return (
-            _LEGACY_MAGIC
-            + len(wrapped_key).to_bytes(2, "big")
-            + wrapped_key
-            + nonce
-            + ciphertext
-        )
+        raise ValueError("old RSA recipient keys are not accepted for new packages")
 
     raise ValueError("unsupported public key blob")
 
