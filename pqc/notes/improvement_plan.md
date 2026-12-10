@@ -148,7 +148,25 @@ Lead only.
 
 ## Report: A
 
-Nothing yet.
+Dec 10 IST. A cloned `origin/work` at `dd5f38ce` in 11.12 seconds and verified the checkout was clean.
+The run 3 model `pqc-migration-model/gptoss-20b-pqc-run3-3ep` returned HTTP 401 for both the model metadata and
+`config.json` without credentials. The judges' command needs the model to be readable without sign-in. A stopped
+before GPU allocation and spent $0 on the rehearsal. Model download time, scoring time and the number graded in
+30 minutes are unmeasured.
+
+The rehearsal instructions need the GPU type, public Halo image tag, model revision, and complete `pqc/eval/score.py`
+command with the slip retry setting. Record when the 30-minute clock starts and which caches are expected to be
+empty for the timed model download. The progress counter counts generated answers. Grading starts after generation, and the scorer prints
+`PQC_SCORE` after grading, so the progress counter alone cannot tell how many items were graded by minute 30.
+
+Role A began drafting on Dec 8 around 18:41 IST. The nine drafts were committed on Dec 9 at 13:55 IST
+(`87950b0b`), before full training run 1 started at 16:21 IST. Fixture and test fixes landed at 17:54 IST
+(`a25f7948`). The authoring worker logs checked show reads of the shared `reference_card.txt` and `rules.txt`,
+the role guides, seed ideas and A's own files. The coordinating session had already read `pqc/datagen/pipeline.py`,
+`static_check.py`, `modal_runner.py`, `dedup.py` and `grade.py`. It also inspected pilot training rows and teacher
+answers, legacy code and reference solutions from two training families, and existing family tests. The authoring
+workers started without the coordinator's history.
+The disclosure should account for the coordinator's exposure and distinguish the initial drafts from the later fixes.
 
 ## Report: B
 
