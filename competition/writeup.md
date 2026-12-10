@@ -80,11 +80,30 @@ This is an early comparison, not the 222-module exam, and the gpt-oss-20b row co
 | gpt-oss-20b | 5.6% | 56.7% | 0.0% | 42.2% |
 | Inkling-2-Mini | 3.3% | 13.3% | 2.0% | 25.3% |
 | Nemotron 3.5 Lightning | 0.0% | 0.0% | 0.0% | 0.0% |
+| **gpt-oss-20b, trained, 2 epochs (ours)** | **80.0%** | not applicable | **44.4%** (9 items) | not applicable |
+| **gpt-oss-20b, trained, 3 epochs (ours)** | **76.7% / 70.0%** | not applicable | **44.4% / 55.6%** (9 items) | not applicable |
+
+Our trained models are used without documentation, so they are compared with the no-docs columns. On the easy items the
+2-epoch model passes 80% and the 3-epoch model 77% and 70% (two scorings, one seed each; on 30 items a single scoring
+can move by about 10 points). Every untrained model scores 6% or less there without documentation. Given the
+documentation, untrained gpt-oss-20b reaches 56.7% and Ministral 14B 43.3%, so training adds 13 to 23 points over the
+base model's best case. Muse Spark Open with the documentation (80%), a model about 40 times larger, is level with our
+2-epoch model and a few points ahead of the 3-epoch one: **we do not claim to beat it**. This table is a small, early
+comparison; the head-to-head on the full 222-module exam is in the next section.
+
+The hard column cannot be compared the same way: 24 of the 33 hard items come from scenarios we trained on, so the
+trained models were scored only on the 9 hard items from our three unseen scenarios (44% to 56%). Untrained gpt-oss-20b
+scores 0% on those 9 without documentation and 33% with it (re-scored on the 222-module exam).
 
 No model does the task without documentation. gpt-oss-20b is level with or ahead of Ministral 14B; only Muse Spark Open,
 about 40 times larger, is clearly ahead. Two rows undersell their model: all 30 of Nemotron's easy answers were empty
 (19 hit the 8,192-token limit, so it seems to spend its whole allowance thinking), and 24 of 30 Inkling-2-Mini answers did
 not parse as our JSON format. Neither was rerun with a larger limit or looked into further.
+
+### Head-to-head on the 222-module exam
+
+[To fill: Muse Spark Open and Ministral 14B on the same 222 modules, with and without the documentation, medium
+reasoning. Run by a teammate on their own OpenRouter credit.]
 
 ## Reproduce
 
