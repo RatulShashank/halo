@@ -68,13 +68,13 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "pass rate on the 222-module exam, hidden behaviour tests in a sandbox"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "pass rate on the 215-module exam, hidden behaviour tests in a sandbox"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "percent"
-  baseline: 9.8    # DRAFT: untrained, reasoning medium, 3 seeds per item. Headline number WITHOUT your change (base commit, or the base model)
-  value: 67.6       # DRAFT: the 3-epoch model, mean of two scorings (68.9, 66.2); see repeats. The same WITH it
-  repeats: 2     # DRAFT: judges need 3. how many times you measured each side. At least 3.
+  baseline: 10.1    # untrained, reasoning medium, 3 seeds per item (12.7 at low). Headline number WITHOUT your change (base commit, or the base model)
+  value: 70.3       # the 3-epoch model, mean of three scorings (71.2, 68.4, 71.2). The same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
   seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "trained model: one H100, transformers, temperature 0.7, top-p 0.95, up to 6,144 new tokens, seeds 0, 1, 2; untrained model: OpenRouter, reasoning medium, up to 8,192 tokens, seeds 0, 1, 2"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k

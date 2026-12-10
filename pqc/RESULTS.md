@@ -577,3 +577,35 @@ Cost: OpenRouter $0.149; Modal sandbox small.
 ## P3 onwards
 
 Not started.
+
+## The exam without `sig_a_chart_archive`: 215 items (2026-12-10)
+
+The test of `sig_a_chart_archive` (7 items) passes the new public key under the dictionary name `mldsa65-v2`, which the
+contract and the old code never mention. Our models passed 0 of 28 attempts and the untrained model with the reference
+0 of 21. We dropped the scenario and regraded every saved result from its stored verdicts, with no model run
+(`pqc/regrade.py`; copies in `results/regraded/`, originals untouched). `pqc/exam.jsonl` is now 215 items over 18
+scenarios (our 10: 130 items; A's 8: 85), sha256 `b6a00a09652aec9c...`. This was decided after seeing results. No model
+passed those items, so removing them raises the higher scores more: our lead grows by about half a point.
+
+| Model | All 215 | Our 10 | A's 8 | Key transport | Key agreement | Mixed | Signature | No change |
+|---|---|---|---|---|---|---|---|---|
+| Untrained, no help, low / medium | 12.7 / 10.1 | 10.8 / 8.2 | 15.7 / 12.9 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 57 / 45 |
+| Untrained, reference and rules, low / medium | 37.8 / 54.9 | 36.4 / 55.9 | 40.0 / 53.3 | 3.3 / 29.0 | 3.8 / 34.6 | 6.9 / 30.6 | 63.1 / 66.1 | 86 / 98 |
+| Run 2 (2 epochs) | 69.3 | 70.8 | 67.1 | 26.2 | 73.1 | 87.5 | 80.4 | 100 |
+| **Run 3, seed 0** | 71.2 | 72.3 | 69.4 | 39.3 | 88.5 | 62.5 | 76.8 | 100 |
+| **Run 3, seed 1** | 68.4 | 71.5 | 63.5 | 32.8 | 73.1 | 62.5 | 80.4 | 100 |
+| **Run 3, seed 2** (third scoring, lead's Modal) | 71.2 | 75.4 | 64.7 | 36.1 | 76.9 | 70.8 | 82.1 | 100 |
+| Run 4 (more key-transport data) | 66.5 | 68.5 | 63.5 | 32.8 | 65.4 | 66.7 | 75.0 | 100 |
+| DPO on run 3 (371 teacher pairs) | 72.1 | 73.1 | 70.6 | 36.1 | 88.5 | 70.8 | 80.4 | 100 |
+
+Run 3's three scorings average 70.3%; any two differ on 38 to 46 of 215 items. 118 items pass in all three, 34 in none.
+
+**DPO** (`pqc-gptoss-20b-dpo2`, `competition/pqc-dpo.yaml`, `pqc/dpo_modal.py`): LoRA on attention and experts, beta 0.1,
+learning rate 5e-6, 44 steps (2 epochs of 371 pairs), 8x H100, about 3 minutes of training. Held-out reward accuracy 100%,
+margin 2.56, so the pairs are easy to tell apart. Scored once: 72.1%, inside the 68.4 to 71.2 spread of run 3 alone.
+Not adopted. A first launch failed in two minutes because `merge_expert_lora_on_save` needs expert LoRA targets; the
+earlier launcher failures came from the container not finding `train_modal`.
+
+**Mixed, run 2 against run 3:** 24 items from two scenarios (`mx_medical_courier`, 13; `mx_a_depot_handoff_a`, 11), 4.2 points
+each. Two items pass in run 2 and fail in every run-3 and DPO scoring; the other differences are items that flip between
+scorings of the same model. No cause beyond sample size has been shown.

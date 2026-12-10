@@ -7,7 +7,7 @@ only after the Space and the Hugging Face repos are public.
 
 We post-trained gpt-oss-20b with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
-On 222 unseen modules: 10-12% before, 66-69% after. Writeup, model, data: <WRITEUP LINK>
+On 215 unseen modules: 10-13% before, 68-71% after. Writeup, model, data: <WRITEUP LINK>
 
 ## Reply 1
 
@@ -15,7 +15,7 @@ How it works: scenarios with hidden behaviour tests, data written by gpt-oss-120
 
 ## Reply 2
 
-Still weak: hybrid HPKE key transport, where the key must stay a pair. 39% at best. The untrained model with the API docs in its prompt reaches 53%. The exam has 19 scenarios, not 222 independent tests, and a rerun moves the score by about 3 points.
+Still weak: hybrid HPKE key transport, where the key must stay a pair. 39% at best. The untrained model with the API docs in its prompt reaches 55%. The exam has 18 scenarios, not 215 independent tests, and a rerun moves the score by about 3 points.
 
 ## Reply 3
 
