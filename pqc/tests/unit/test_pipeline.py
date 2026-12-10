@@ -130,6 +130,8 @@ def test_role_hint_names_roles_only_for_modules_to_migrate():
     assert pipeline.role_hint({"decision": "no_change", "role": "no_change"}) == ""
     assert "key_transport, signature" in pipeline.role_hint({"decision": "migrate", "role": "mixed", "roles": None})
     assert "key_agreement" in pipeline.role_hint({"decision": "migrate", "role": "key_agreement"})
+    assert "must stay readable" not in pipeline.role_hint({"decision": "migrate", "role": "signature"})
+    assert "must stay readable" in pipeline.role_hint({"decision": "migrate", "role": "signature", "legacy_data": True})
     assert "In this module" not in pipeline.chat({"contract": ["f()"], "code": "x"})[0]["content"]
 
 

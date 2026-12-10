@@ -304,8 +304,13 @@ def role_hint(item):
         return ""
     default = ["key_transport", "signature"] if item["role"] == "mixed" else [item["role"]]
     roles = ", ".join(item.get("roles") or default)
-    return (f"\n\nIn this module the vulnerable cryptography plays these roles: {roles}. "
+    hint = (f"\n\nIn this module the vulnerable cryptography plays these roles: {roles}. "
             "Use only them for vulnerable findings, and do not mention that you were told.")
+    if item.get("legacy_data"):
+        hint += (" Data and keys written by the old code already exist and must stay readable: keep a read path for "
+                 "them in the same functions, accepting the old key objects and old formats, while everything new uses "
+                 "the new algorithms. Do not mention that you were told.")
+    return hint
 
 
 def unsafe(answer, item):

@@ -143,6 +143,8 @@ Lead only.
 | Dec 10 | Same at 0.7, API reference and rules in the prompt | 58.3% (35 of 60) | about $1.2 | Dropped |
 | Dec 10 | Teacher test, 20 hard training modules x 2 answers: `gpt-oss-120b` | 11 of 20 modules solved (14 of 40 answers) | about $0.15 | Passes stop point 1 (10 of 20) before C's upgrade; repeat with the upgrade |
 | Dec 10 | Same: `GLM-5.3-Flash` | 2 of 20 (3 of 40), but 25 of 40 answers came back empty: reasoning used the 8,192-token limit | about $0.1 | Not measured; retest only with a larger limit |
+| Dec 10 | Teacher test again, with a teacher-only hint that old data must stay readable (`pipeline.role_hint`): `gpt-oss-120b` | **20 of 20 modules solved** (32 of 40 answers), up from 11 of 20 | about $0.15 | Stop point 1 passed clearly. The three scenarios whose contract lacks the cue need one added line before data generation |
+| Dec 10 | Run 3 and the untrained model on 20 real files and 6 safe real files (PCAMD, no hidden tests) | Run 3: 17 of 20 migrated, 14 of those clean; 5 of 6 safe files left alone. Untrained: 0 of 20 used a post-quantum primitive | about $1.2 | Shown in the writeup as a case study, not a score |
 
 ## Report: A
 
