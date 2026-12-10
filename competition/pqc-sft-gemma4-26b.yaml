@@ -1,0 +1,47 @@
+# LoRA SFT of Gemma 4 26B-A4B on one 8x H100 node, for the side experiment "does another model do better?".
+# Launched by pqc/train_modal.py --family gemma4, which sets dataset and output_dir. Settings follow Run 3's
+# (rows per step, 3 epochs, lr, LoRA rank), on the model's own chat template. Not the submitted model.
+# Attention-only LoRA with no expert parallelism, as Halo's Gemma 4 LoRA recipes. Memory on 80 GB cards has not been
+# measured: run the short trial first (train_modal.py --max-steps 3).
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none
+
+dataset:
+- REPLACE_HF_USER/pqc-migration-train@train
+test_size: 0.02
+conversation_field: messages
+dataset_num_proc: 16
+
+expert_parallel_size: 1
+fsdp_reshard_after_forward: true      # full sharding: the 52 GB of weights do not fit one 80 GB card gathered
+attn_implementation: sdpa             # the only backend for Gemma 4's 512-wide global heads
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+packing: true
+max_length: 6144
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 2
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 8
+seed: 42
+
+output_dir: /mnt/halo/checkpoints/pqc-gemma4-26b-lora
+eval_strategy: steps
+eval_steps: 50
+save_only_model: true
+logging_steps: 5
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>

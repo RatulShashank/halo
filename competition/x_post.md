@@ -7,7 +7,7 @@ only after the Space and the Hugging Face repos are public.
 
 We post-trained gpt-oss-20b with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
-On 215 unseen modules: 12.7% passed before training, 70.2% after. Writeup, model, data: <WRITEUP LINK>
+On 215 unseen modules: 12.7% passed before training, 73.0% after. Writeup, model, data: <WRITEUP LINK>
 
 ## Reply 1
 

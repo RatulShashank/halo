@@ -17,10 +17,10 @@ prompt in `pqc/datagen/prompts/student.txt`. Attention sinks are neutralised, as
 
 ## Results
 
-On our exam of 215 modules from 18 scenarios, the pass rate went from **12.7% before training to 70.2% after** (+57.5
-points; mean of three scorings each, ours 71.2%, 68.4% and 71.2%). On the modules that need migrating: 0% to 61.7%. The
-untrained model with the API reference in its prompt reaches 37.8% to 54.9%. Key transport is the
-weakest kind (33% to 39%); modules that need no change pass 100%. Details and limits: the writeup.
+On our exam of 215 modules from 18 scenarios, the pass rate went from **12.7% before training to 73.0% after** (+60.3
+points; mean of three scorings each, ours 74.4%, 71.6% and 73.0%; 70.2% without the slip check, which asks again, up to twice, when an answer uses an undefined name). On the modules that need migrating: 0% to 65.3%. The
+untrained model with the API reference in its prompt reaches 39.4% to 56.3%. Key transport is the
+weakest kind (39% to 43%); modules that need no change pass 100%. Details and limits: the writeup.
 
 ## Limits
 

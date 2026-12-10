@@ -13,7 +13,7 @@ The one file all four of us read and update. It joins the lead's ideas with C's 
 
 | | Score |
 |---|---|
-| Run 3, exam of 215 items, mean of three scorings | 70.2% (71.2, 68.4, 71.2) |
+| Run 3, exam of 215 items, mean of three scorings | 70.2% (71.2, 68.4, 71.2); **73.0%** (74.4, 71.6, 73.0) with the slip check (`--tries 2`), the reported result |
 | Run 3, `seen.jsonl` (60 items held back from training scenarios), one scoring | 81.7%, with the slip check |
 
 One exam scoring moves by about 3 points on its own, so smaller gains cannot be told from luck.
@@ -122,6 +122,63 @@ Read code only; never run it. Do not open `exam.jsonl`, `independent/` or `RESUL
    new try (about $1 instead of $9). Give the untrained model the same retry.
 7. Writeup, manifest, uploads, submission. State that the hard skills were chosen after seeing exam results, and that
    the slip check is part of the system.
+
+## Side experiment: does another model do better? (Dec 11 to 12)
+
+**Question.** Would Gemma 4 26B-A4B or Ministral 3 14B beat gpt-oss-20b on the same data? **Rules:** gpt-oss Run 3
+stays our submission, and nothing here may write to it or reuse its name. Same data (`built2/train_v2.jsonl`), same 3
+epochs, same rows per step, so the model is the only change. Read [mistakes.md](mistakes.md) first.
+
+**What exists:** `pqc/eval/profiles.py` (one entry per model family), `competition/pqc-sft-gemma4-26b.yaml` and
+`competition/pqc-sft-ministral3-14b.yaml`, and `--family` on `train_modal.py`, `score_modal.py` and `eval/score.py`.
+`--family gptoss` is the default and behaves as before. **Not yet measured:** whether Gemma 4 fits on 80 GB cards
+with this config, and whether either model's scoring path runs. The trial below finds out.
+
+### A: train and score both models (own Modal; the lead says yes before each GPU step)
+
+Run the commands; do not open `pqc/exam.jsonl`, `scenarios/` or `extra/`. `MSYS_NO_PATHCONV=1` and
+`PYTHONIOENCODING=utf-8` in Git Bash.
+
+| Step | Command (use `--family ministral3` first, then `gemma4`) | Cost, estimated |
+|---|---|---|
+| 1. Data | `hf download pqc-migration-model/pqc-migration-data --type dataset --include "built2/train_v2.jsonl" --local-dir pqc/data` | none |
+| 2. Tests | `python -m pytest -q -c pqc/pytest.ini pqc/tests/unit/test_profiles.py pqc/tests/unit/test_score.py` | none |
+| 3. Check | `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family <f>`; `prompt_differs_from_training_row` must be 0, `without_answer_marker` 0 | cents, CPU |
+| 4. **Stop: send the lead the check output** | | |
+| 5. Trial | `modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family <f> --run-name pqc-<f>-trial --max-steps 3`, then `modal volume ls halo-runs checkpoints/pqc-<f>-trial` shows weight files | about $6 |
+| 6. **Stop: lead says start the full run** | | |
+| 7. Train | the same without `--max-steps`, `--run-name pqc-<f>-1` | about $15 to $25 |
+| 8. Upload | `modal run pqc/upload_modal.py --checkpoint pqc-<f>-1/merged --repo pqc-migration-model/<f>-pqc-1` | cents |
+| 9. Score | `python pqc/score_modal.py --family <f> --checkpoint /mnt/halo/checkpoints/pqc-<f>-1/merged --seeds 0 1 2 --tries 2 --out results/<f>_1.json`, and for the untrained model the same without `--checkpoint` and with `--out results/<f>_base.json` | about $9 each |
+
+Report in "Report: A" (below): what ran, the pass rates (mean of three seeds), the cost, and what failed. If a step
+fails three times for the same reason, stop and report it.
+
+### B: policies for the safety reward, and a second read of this file (free)
+
+1. Write the White Circle policies the RL run will use, in plain language, in "Report: B": one per habit that passes
+   our tests but should not (writing private keys, seeds or shared secrets to logs; a fixed or reused nonce; a
+   security check done with `assert`; code that detects the tests and special-cases them; code that returns a
+   constant instead of doing the work). For each: what it flags, and one thing it must **not** flag. Do not use the
+   exam or any exam answer.
+2. Add to [mistakes.md](mistakes.md) any mistake from your own work that is missing. Only real events; no names.
+
+### C: the missing training scenarios (free)
+
+1. Finish the three "old data must stay readable" contract lines in your own families that are still open, then run
+   `check_family.py` on each (every module prints `ok`) and push your branch.
+2. Report in "Report: C" which of your scenarios the teacher (with the old-data hint) now solves, from the Dec 10
+   hint test in the dataset (`lead/tt_gptoss120b_hint.jsonl`).
+
+### Lead: online RL, kept apart from all of the above
+
+RL uses its own names only: Hugging Face `pqc-migration-model/gptoss-20b-pqc-rl-*`, Modal run folders `pqc-rl-*`. It
+starts from a copy of Run 3, never from its folder in place. `upload_modal.py` refuses to write to a locked repo
+(Run 3, Run 2). RL replaces the submission only if it beats Run 3 on practice questions and then on the exam by the
+stop points below.
+
+**Decision rule for the other models.** A model counts as better only if its three-seed mean on the exam, with the
+slip check, is at least 5 points above Run 3's 73.0% on the same command. Anything less is reported as a tie.
 
 ## Stop points (fixed before any result)
 

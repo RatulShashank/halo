@@ -29,18 +29,21 @@ image = (
     .env({"PYTHONPATH": "/workspace", "HF_HOME": f"{VOLUME}/hf"})
     .add_local_file(PQC / "eval" / "generate.py", "/root/generate.py")
     .add_local_file(PQC / "eval" / "lint.py", "/root/lint.py")
+    .add_local_file(PQC / "eval" / "profiles.py", "/root/profiles.py")
 )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 @app.function(image=image, gpu="H100", timeout=3 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
-def generate_remote(model_path, template, requests, batch_size, name, temperature, tries):
+def generate_remote(model_path, template, requests, batch_size, name, temperature, tries, first=None, family="gptoss"):
     sys.path.insert(0, "/root")
     import generate
+    import profiles
 
     volume.reload()
-    replies = generate.generate(model_path, requests, template, batch_size, temperature, tries)
+    replies = generate.generate(model_path, requests, template, batch_size, temperature, tries, first,
+                                profiles.get(family))
     saved = pathlib.Path(VOLUME) / "scores" / f"{name}.json"
     saved.parent.mkdir(exist_ok=True)
     saved.write_text(json.dumps(replies), encoding="utf-8")
@@ -60,15 +63,17 @@ def wait_for(call):
 def main():
     sys.path[:0] = [str(PQC / "eval"), str(PQC / "datagen")]
     import generate
+    import profiles
     import run_eval
     import score
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--family", default="gptoss", help="model family (profiles.py); the submitted one is gptoss")
     parser.add_argument("--checkpoint", help="path on the halo-runs volume; omit for the untrained model")
     parser.add_argument("--data", help="jsonl of items; default: the exam, else the eval families")
     parser.add_argument("--effort", default="low", help="untrained model only")
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--batch-size", type=int, default=0, help="0: the family's own default")
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
     parser.add_argument("--tries", type=int, default=0, help="new tries for an answer with a slip (lint.py)")
@@ -78,14 +83,17 @@ def main():
 
     items = score.load_items(args.data)
     jobs, requests = score.build_requests(items, args.seeds, args.effort, args.context)
-    template = generate.TEMPLATE.read_text(encoding="utf-8") if args.checkpoint else None
-    model = args.checkpoint or generate.BASE
+    profile = profiles.get(args.family)
+    template = generate.TEMPLATE.read_text(encoding="utf-8") if args.checkpoint and not profile.native else None
+    model = args.checkpoint or profile.base
     name = pathlib.Path(args.out).stem
     if args.collect:
         replies = json.loads(b"".join(volume.read_file(f"scores/{name}.json")))
     else:
         with modal.enable_output(), app.run(detach=True):
-            call = generate_remote.spawn(model, template, requests, args.batch_size, name, args.temperature, args.tries)
+            batch_size = args.batch_size or profile.batch_size
+            call = generate_remote.spawn(model, template, requests, batch_size, name, args.temperature, args.tries,
+                                         None, args.family)
             replies = wait_for(call)
 
     rows = score.build_rows(jobs, replies, "trained format" if args.checkpoint else args.effort)

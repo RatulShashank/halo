@@ -609,3 +609,22 @@ earlier launcher failures came from the container not finding `train_modal`.
 **Mixed, run 2 against run 3:** 24 items from two scenarios (`mx_medical_courier`, 13; `mx_a_depot_handoff_a`, 11), 4.2 points
 each. Two items pass in run 2 and fail in every run-3 and DPO scoring; the other differences are items that flip between
 scorings of the same model. No cause beyond sample size has been shown.
+
+## Slip check on the exam (2026-12-10)
+
+Run 3 and the untrained model re-scored with `--tries 2` on the 215-item exam, three seeds, 645 answers per setting:
+an answer that uses an undefined name or does not parse is asked again, up to twice. Only slipped answers were
+regenerated, and only replaced answers were re-graded (`pqc/retry_slips.py`). Files: `results/run3_slipcheck.json`,
+`results/base_plain_slipcheck.json`, `results/base_docs_slipcheck.json`.
+
+| | Without the slip check | With it |
+|---|---|---|
+| Run 3, whole exam | 70.2% (453) | **73.0% (471)**; seeds 74.4 / 71.6 / 73.0 |
+| Run 3, modules that need migrating | 61.7% (309 of 501) | 65.3% (327 of 501) |
+| Run 3, key transport / key agreement / mixed / signature | 36.1 / 79.5 / 65.3 / 79.8% | 41.0 / 80.8 / 75.0 / 80.4% |
+| Untrained, no help, low / medium | 12.7% / 10.1% | 12.7% / 10.1% (64 answers replaced, none passed) |
+| Untrained, reference and rules, low / medium | 37.8% / 54.9% | 39.4% / 56.3% |
+
+Run 3: 44 slipped answers, 42 replaced, 19 of those now pass; 18 verdicts improved and none got worse. The retry is part
+of the system, not of the model, and the untrained model got the same retries. Cost: about $1 of Modal for Run 3
+(estimated, not read from billing) and $0.08 of OpenRouter for the untrained model.

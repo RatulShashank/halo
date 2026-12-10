@@ -1,0 +1,40 @@
+# LoRA SFT of Ministral 3 14B on one 8x H100 node, for the side experiment "does another model do better?".
+# Launched by pqc/train_modal.py --family ministral3, which sets dataset and output_dir. Settings follow Run 3's
+# (rows per step, 3 epochs, lr, LoRA rank), on the model's own chat template. Not the submitted model.
+model_name_or_path: mistralai/Ministral-3-14B-Instruct-2512-BF16
+use_liger_kernel: false
+
+dataset:
+- REPLACE_HF_USER/pqc-migration-train@train
+test_size: 0.02
+conversation_field: messages
+dataset_num_proc: 16
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# the language model's projections only; a plain name list would also match the vision tower
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+packing: false
+max_length: 6144
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 3        # 2 x 3 x 8 GPUs = 48 rows a step, about Run 3's rows per step
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 8
+seed: 42
+
+output_dir: /mnt/halo/checkpoints/pqc-ministral3-14b-lora
+eval_strategy: steps
+eval_steps: 50
+save_only_model: true
+logging_steps: 5
+report_to: none
+dataloader_num_workers: 4
+
+assistant_message_template: "[/INST]"

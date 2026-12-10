@@ -37,7 +37,7 @@ in the code repository.
 | File | Holds |
 |---|---|
 | `b/`, `c/`: `legacy.jsonl`, `answers.jsonl` | Raw generation by two teammates: old-style modules and teacher answers. `answers.jsonl` includes **rejected** answers (716 of 2,472 in `b/`), so not every row passes |
-| `lead/` | Targeted rounds and the exam's source modules: `kt_focus_*`, `focus2_*`, `eval_legacy*` |
+| `lead/` | Targeted rounds and the exam's source modules: `kt_focus_*`, `focus2_*`, `eval_legacy*`. `teacher_test.jsonl`, `tt_*.jsonl`: the teacher tests of Dec 10 (with and without a hint about keeping old data readable) |
 | `general.jsonl` | The general chat rows before they were mixed into `train` |
 | `exam.jsonl` | The 215-module exam, also in the code repository (`pqc/exam.jsonl`) |
 

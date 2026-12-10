@@ -6,6 +6,7 @@ import pytest
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[2] / "eval")]
 import generate  # noqa: E402
+import profiles  # noqa: E402
 import score  # noqa: E402
 
 
@@ -30,7 +31,7 @@ def test_command_reports_a_pass_rate(monkeypatch, tmp_path, capsys):
     data.write_text(json.dumps(item) + "\n", encoding="utf-8")
     seen = {}
 
-    def fake(model, requests, template, batch_size, *sampling):
+    def fake(model, requests, template, batch_size, *sampling, **options):
         seen.update(template=template, prompt=requests[0]["messages"][1]["content"])
         return [{"answer": "not the answer format", "finish": "stop"}]
 

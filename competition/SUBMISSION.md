@@ -30,20 +30,20 @@ Same 215 modules, same hidden tests, three answers per module on each side:
 
 | Pass rate | Before training | After training | Change |
 |---|---|---|---|
-| **Whole exam** | 12.7% (82 of 645) | **70.2% (453 of 645)** | **+57.5 points, 5.5 times as many passes** |
-| Modules that need migrating | 0% (0 of 501) | 61.7% (309 of 501) | +61.7 points |
+| **Whole exam** | 12.7% (82 of 645) | **73.0% (471 of 645)** | **+60.3 points, 5.7 times as many passes** |
+| Modules that need migrating | 0% (0 of 501) | 65.3% (327 of 501) | +65.3 points |
 | Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
 
-The 3-epoch model scored 71.2%, 68.4% and 71.2% with sampling seeds 0, 1 and 2.
+The 3-epoch model scored 74.4%, 71.6% and 73.0% with sampling seeds 0, 1 and 2. The slip check is part of the system, not of the model: when an answer uses a name nothing defines or does not parse, the model is asked again, up to twice. Without it the same answers score 70.2% (453 of 645). The untrained model got the same retries, and its no-help score did not change.
 
 "Before" is the untrained model at low reasoning effort (10.1% at medium). With the API reference and rules in its
-prompt it reaches 37.8% to 54.9%, depending on effort. Without them it rewrites code that needed no change
+prompt it reaches 39.4% to 56.3%, depending on effort (with the same retries). Without them it rewrites code that needed no change
 43% to 55% of the time; ours never did, 48 of 48.
 
 We scored on one H100 with `transformers` at temperature 0.7, and trained on 8x H100 with expert parallelism, 2,201
-examples and 3 epochs. By kind (seeds 0 / 1 / 2): key transport 39% / 33% / 36%, key agreement 89% / 73% / 77%, mixed
-63% / 63% / 71%, signature 77% / 80% / 82%, no change 100% each. Our 10 scenarios: 72.3% / 71.5% / 75.4%. The 8 written
-by a teammate: 69.4% / 63.5% / 64.7%.
+examples and 3 epochs. By kind (seeds 0 / 1 / 2): key transport 43% / 41% / 39%, key agreement 89% / 77% / 77%, mixed
+79% / 67% / 79%, signature 79% / 80% / 82%, no change 100% each. Before the slip check, our 10 scenarios scored
+72.3% / 71.5% / 75.4% and the 8 written by a teammate 69.4% / 63.5% / 64.7%.
 
 The exam first had 222 modules from 19 scenarios. One teammate scenario (7 modules) could not be passed, because its
 test needs a dictionary key name that the contract never gives. We dropped it after seeing results and regraded all
@@ -54,10 +54,10 @@ model scored 72.1% once, a tie within the noise, and is not part of the submissi
 
 ```bash
 # quick check: 24 fixed exam modules, one in every nine
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --disposable-container
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --tries 2 --disposable-container
 
 # the reported result: all 215 modules, with --seed 0, 1 and 2
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --disposable-container
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --tries 2 --disposable-container
 ```
 
 Both run in the public Halo image `hopper-1.3.0` on one H100, from this branch. For the untrained model, use

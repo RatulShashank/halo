@@ -18,6 +18,7 @@ import tempfile
 EVAL = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(EVAL)]
 import generate  # noqa: E402
+import profiles  # noqa: E402
 import run_eval  # noqa: E402
 
 EXAM = EVAL.parent / "exam.jsonl"
@@ -67,11 +68,12 @@ def write_report(out, model, server, rows, summary):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--family", default="gptoss", help="model family (profiles.py); the submitted one is gptoss")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--data", help="jsonl of items; default: pqc/exam.jsonl")
     parser.add_argument("--sample", type=int, help="score only this many items, evenly spaced and always the same")
     parser.add_argument("--effort", default="low", help="released model only")
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--batch-size", type=int, default=0, help="0: the family's own default")
     parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
     parser.add_argument("--tries", type=int, default=0, help="new tries for an answer with a slip (lint.py)")
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
@@ -83,13 +85,16 @@ def main():
         parser.error("scoring runs model-written code: use a throwaway container and pass --disposable-container")
     os.environ["PQC_DISPOSABLE"] = "1"
 
-    trained = args.model != generate.BASE
-    template = generate.TEMPLATE.read_text(encoding="utf-8") if trained else None
+    profile = profiles.get(args.family)
+    trained = args.model != profile.base
+    template = generate.TEMPLATE.read_text(encoding="utf-8") if trained and not profile.native else None
     items = load_items(args.data)
     if args.sample is not None:
         items = evenly_spaced(items, args.sample)
     jobs, requests = build_requests(items, [args.seed], args.effort, args.context)
-    replies = generate.generate(args.model, requests, template, args.batch_size, args.temperature, args.tries)
+    batch_size = args.batch_size or profile.batch_size
+    replies = generate.generate(args.model, requests, template, batch_size, args.temperature, args.tries,
+                                profile=profile)
     rows = build_rows(jobs, replies, "trained format" if trained else args.effort)
 
     name = f"{pathlib.Path(args.model).name}-seed{args.seed}.json"

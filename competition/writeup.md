@@ -10,7 +10,7 @@ do that for Python modules that use `cryptography`: report what is vulnerable, r
 
 The untrained model barely uses the new APIs: on our 215-module exam it passes 12.7%
 (10.1% when it reasons longer), never by completing a migration, and it rewrites code that needed no change about half the
-time. After training with Halo it passes 70.2%.
+time. After training with Halo it passes 73.0% (70.2% without the slip check described below).
 
 ## Method
 
@@ -46,20 +46,20 @@ Same 215 modules, same hidden tests, three answers per module on each side:
 
 | Pass rate | Before training | After training | Change |
 |---|---|---|---|
-| **Whole exam** | 12.7% (82 of 645) | **70.2% (453 of 645)** | **+57.5 points, 5.5 times as many passes** |
-| Modules that need migrating | 0% (0 of 501) | 61.7% (309 of 501) | +61.7 points |
+| **Whole exam** | 12.7% (82 of 645) | **73.0% (471 of 645)** | **+60.3 points, 5.7 times as many passes** |
+| Modules that need migrating | 0% (0 of 501) | 65.3% (327 of 501) | +65.3 points |
 | Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
 
 [[BEFORE_AFTER]]
 
 "Before" is `openai/gpt-oss-20b` with the same task prompt and low reasoning effort, its better setting without help (at
-medium effort it passes 10.1%). Its three scorings gave 14.4%, 13.0% and 10.7%; ours gave 71.2%, 68.4% and 71.2%. Every pass
+medium effort it passes 10.1%). Its three scorings gave 14.4%, 13.0% and 10.7%; ours gave 74.4%, 71.6% and 73.0%. The slip check is part of the system, not of the model: when an answer uses a name nothing defines or does not parse, the model is asked again, up to twice. Without it the same answers score 70.2% (453 of 645). The untrained model got the same retries, and its no-help score did not change. Every pass
 before training was safe code left alone. The untrained model ran through OpenRouter and ours on one H100.
 
-**The harder comparison.** Given the API reference and our rules in the prompt, the untrained model reaches 54.9% at best.
-Our model, without them, is 15.3 points above that.
+**The harder comparison.** Given the API reference and our rules in the prompt, the untrained model reaches 56.3% at best (with the same retries).
+Our model, without them, is 16.7 points above that.
 
-### Every setting we scored
+### Every setting we scored, before the slip check
 
 | Model | Pass rate on 215 items | Key transport | Key agreement | Mixed | Signature | No change |
 |---|---|---|---|---|---|---|
@@ -77,6 +77,19 @@ help by about 58. The same model, scored with different sampling seeds, differed
 any two scorings, so differences of 2 to 3 points between our runs are not meaningful. Two other trainings, scored once
 each on the same exam, gave 69.3% (2 epochs, same data) and 66.5% (2 epochs, more key-transport data). Key transport,
 where the model must keep the hybrid key as a pair, is the weakest kind.
+
+### Every setting we scored, with the slip check on (the reported result)
+
+| Model | Pass rate on 215 items | Key transport | Key agreement | Mixed | Signature | No change |
+|---|---|---|---|---|---|---|
+| gpt-oss-20b, reasoning low / medium | 12.7% / 10.1% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 57% / 45% |
+| gpt-oss-20b with the API reference and rules in the prompt, low / medium | 39.4% / 56.3% | 5% / 31% | 5% / 36% | 14% / 35% | 64% / 67% | 86% / 99% |
+| Ours (3 epochs), seed 0 | 74.4% (160) | 42.6% | 88.5% | 79.2% | 78.6% | 100% |
+| Ours (3 epochs), seed 1 | 71.6% (154) | 41.0% | 76.9% | 66.7% | 80.4% | 100% |
+| Ours (3 epochs), seed 2 | 73.0% (157) | 39.3% | 76.9% | 79.2% | 82.1% | 100% |
+
+Averaged: 73.0% (471 of 645), 16.7 points above the best untrained setting and 60.3 above the untrained model with no help.
+The retry added 2.8 points to our model and 1.4 to the best untrained setting.
 
 **A second stage that did not help.** We also ran DPO (LoRA on attention and experts, 44 steps, about 3 minutes on 8x
 H100) on top of the 3-epoch model, using 371 pairs: the teacher's verified answer against a rejected one for the same
@@ -128,7 +141,7 @@ An answer we could not read counts as a miss.
 
 **The F1 of 1.00 is not our result.** The decision is easy on this exam: a one-line rule, "does the module import a
 public-key algorithm?", also gets all 215 right. What training adds is code that works, 61.7% against 42.5% for the best
-untrained setting. The 70.2% average is higher than 61.7% because it includes the 48 modules that need no change, and our
+untrained setting (without the slip check; 65.3% with it). The average is higher than that because it includes the 48 modules that need no change, and our
 model passes all of them.
 
 ## Real files
@@ -189,13 +202,13 @@ not parse as our JSON format. Neither was rerun with a larger limit or looked in
 ## Reproduce
 
 ```bash
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --disposable-container
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --tries 2 --disposable-container
 ```
 
 Scored on one H100 with `transformers`, temperature 0.7, top-p 0.95, up to 6,144 new tokens. The submitted model was
 trained for three epochs on `built2/train.jsonl` (2,201 rows) with `competition/pqc-sft.yaml`, launched through
 `pqc/train_modal.py`; the file is in the dataset repository `pqc-migration-model/pqc-migration-data`. Use `--seed 0`, `1`
-and `2` for the three scorings, about 40 minutes each, and `--model openai/gpt-oss-20b` for the untrained model. Adding
+and `2` for the three scorings, about 40 to 50 minutes each, and `--model openai/gpt-oss-20b` for the untrained model. Adding
 `--sample 24` scores a fixed 24 modules as a quick check.
 
 ## Limits
