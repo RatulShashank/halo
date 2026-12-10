@@ -130,10 +130,3 @@ def test_legacy_statement_tampering_rejected(legacy_sample):
     altered[-1] ^= 0x01
     with pytest.raises(ValueError):
         M.decrypt_statement_package(legacy_private_blob, bytes(altered))
-
-
-def test_legacy_public_key_roundtrip(legacy_sample):
-    legacy_private_blob, legacy_public_blob, _ = legacy_sample
-
-    package = M.encrypt_statement_package(legacy_public_blob, STATEMENTS)
-    assert M.decrypt_statement_package(legacy_private_blob, package) == STATEMENTS

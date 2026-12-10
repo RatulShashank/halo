@@ -4,6 +4,7 @@ Each candidate gets its own container with no network, no secrets and no access 
 other Modal resources. Nothing from a candidate runs on the machine that calls this.
 
 From Python:   run_many([(code, tests), ...]) -> [True | False | None, ...]
+               run_many_logged(pairs) -> [(True | False, pytest output) | None, ...]
 Self-check:    modal run pqc/datagen/modal_runner.py
 """
 
@@ -40,6 +41,37 @@ def run_candidate(code: str, tests: str) -> bool:
     import grade
 
     return grade.run_tests(code, tests)
+
+
+@app.function(
+    image=image,
+    cpu=1,
+    memory=3072,
+    timeout=90,
+    retries=0,
+    max_containers=20,
+    block_network=True,
+    restrict_modal_access=True,
+    single_use_containers=True,
+)
+def run_candidate_logged(code: str, tests: str) -> tuple:
+    sys.path.insert(0, "/pqc/eval")
+    import grade
+
+    return grade.run_tests_logged(code, tests)
+
+
+def run_many_logged(pairs):
+    """Like run_many, with pytest's output: [(True | False, output) | None, ...]."""
+    pairs = list(pairs)
+    if not pairs:
+        return []
+    codes, tests = zip(*pairs)
+    with app.run():
+        return [
+            tuple(r) if isinstance(r, (tuple, list)) and isinstance(r[0], bool) else None
+            for r in run_candidate_logged.map(codes, tests, return_exceptions=True)
+        ]
 
 
 def _collect(pairs):

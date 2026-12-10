@@ -2,6 +2,7 @@
 
   legacy  a model writes new old-style modules for each family; kept only if the family's tests pass
   teach   a teacher model, given the reference card, migrates each module; kept only if it passes grading
+          (--show-gold, --retries: optional help for hard training scenarios; see make_answers)
   build   dedup, balance and write train.jsonl, dpo.jsonl, eval.jsonl (unseen families)
           and seen.jsonl (training families, held back to measure overfitting)
 
@@ -28,6 +29,8 @@ import re
 import sys
 import time
 import urllib.request
+
+import yaml
 
 PQC = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(PQC), str(PQC / "eval"), str(PQC / "datagen")]
@@ -210,6 +213,14 @@ def sandbox(pairs):
     return run_eval.execute("modal", pairs)
 
 
+def sandbox_logged(pairs):
+    """{pair: (passed, pytest output) or None}, run in the Modal sandbox."""
+    import modal_runner
+
+    pairs = sorted(set(pairs))
+    return dict(zip(pairs, modal_runner.run_many_logged(pairs)))
+
+
 def batches(jobs, client, work):
     """Run `work` over jobs in batches, stopping at the budget, so paid answers are saved as they come."""
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -329,42 +340,163 @@ def unsafe(answer, item):
     return None
 
 
-def make_answers(args, client, run=sandbox):
+def training_gold(family):
+    """The reference solution of a training scenario. Exits for any scenario that is not one, so an eval
+    scenario's solution never reaches a prompt."""
+    eval_names = set(yaml.safe_load((PQC / "splits.yaml").read_text(encoding="utf-8"))["eval"])
+    for root in [PQC, *sorted((PQC / "extra").glob("*"))]:
+        spec = root / "scenarios" / f"{family}.yaml"
+        if spec.exists():
+            if family in eval_names or yaml.safe_load(spec.read_text(encoding="utf-8"))["split"] != "train":
+                break
+            return (root / "gold" / f"{family}.py").read_text(encoding="utf-8")
+    sys.exit(f"--show-gold refuses {family}: not a training scenario")
+
+
+def gold_note(gold):
+    """The training scenario's solution, told to the teacher only; the training row never carries it."""
+    return ("\n\nHere is a correct migration of another module from the same scenario, so you can see what it must "
+            "do. Do not copy it: migrate the module you are given, keeping its own structure, names, style and byte "
+            "formats, and do not mention this example.\n"
+            f"```python\n{gold}```")
+
+
+def retry_note(output):
+    return ("Your module failed the hidden tests. The last lines of their output:\n"
+            f"```text\n{output}\n```\n"
+            "Fix the module and give your whole answer again, in the same format. Write it as a first answer: "
+            "do not mention the tests, this output or an earlier attempt.")
+
+
+def output_tail(output, lines=40):
+    return "\n".join(output.splitlines()[-lines:])
+
+
+HINT_WORDS = re.compile(r"reference solution|reference implementation|(previous|earlier) (answer|attempt)"
+                        r"|hidden tests?|test output|traceback|you were (shown|told)|do not copy", re.I)
+
+
+def hint_leak(answer, outputs, earlier):
+    """Why an answer carries feedback the student will not get, or None. A line of test output counts only if no
+    earlier answer already had it, since tracebacks quote the module's own code."""
+    if found := HINT_WORDS.search(answer):
+        return f"mentions {found.group().lower()!r}"
+    for output in outputs:
+        for line in output.splitlines():
+            line = line.strip()
+            if len(line) >= 25 and line in answer and not any(line in e for e in earlier):
+                return "repeats the test output"
+    return None
+
+
+def similarity(answer, gold):
+    """Estimated shingle Jaccard similarity between the answer's code and the solution shown."""
+    codes = [b for lang, b in grade.FENCE.findall(answer) if lang == "python"]
+    return round(signature_of(codes[-1]).jaccard(signature_of(gold)), 3) if codes else None
+
+
+def similarity_report(values):
+    values = sorted(values)
+    return {"answers": len(values), "mean": round(sum(values) / len(values), 3),
+            "median": values[len(values) // 2], "max": values[-1],
+            "at or above 0.6": sum(v >= 0.6 for v in values), "at or above 0.8": sum(v >= 0.8 for v in values)}
+
+
+def make_answers(args, client, run=sandbox, run_logged=sandbox_logged):
+    """With --retries, a failed answer goes back to the teacher with the test output; only the last answer is kept,
+    with no feedback in it. With --show-gold, the teacher sees the training scenario's solution."""
     items = {row["id"]: row for row in read_rows(args.legacy)}
     done = {(r["id"], r["model"], r["sample"]) for r in read_rows([args.out])}
     jobs = [(i, s) for i in sorted(items) for s in range(args.samples) if (i, args.model, s) not in done]
+    golds = {items[i]["family"]: training_gold(items[i]["family"]) for i, _ in jobs} if args.show_gold else {}
     system = teacher_system()
 
-    def teach_one(job):
-        item_id, sample = job
-        answer = client.ask([{"role": "system", "content": system + role_hint(items[item_id])},
-                             {"role": "user", "content": run_eval.user_prompt(items[item_id])}], 0.7, sample)
+    def first_messages(item_id):
+        item = items[item_id]
+        shown = gold_note(golds[item["family"]]) if args.show_gold else ""
+        return [{"role": "system", "content": system + role_hint(item) + shown},
+                {"role": "user", "content": run_eval.user_prompt(item)}]
+
+    def ask(messages, sample):
+        answer = client.ask(messages, 0.7, sample)
         # the teacher writes U+2011 for hyphens, which is a syntax error inside a bytes literal
         return answer and answer.replace("\u2011", "-")
 
+    def teach_one(job):
+        item_id, sample = job
+        return ask(first_messages(item_id), sample)
+
+    def execute(pairs):
+        if not args.retries:
+            return {pair: (verdict, "") if verdict is not None else None for pair, verdict in run(pairs).items()}
+        return run_logged(pairs)
+
     tally = collections.Counter()
-    for chunk in batches(jobs, client, teach_one):
-        graded = []
-        for (item_id, sample), answer in chunk:
-            if answer is None:
-                continue
-            needed = []
-            verdict = grade.grade(answer, items[item_id], run=lambda c, t: needed.append((c, t)) or True)
-            graded.append(({"id": item_id, "model": args.model, "sample": sample, "answer": answer,
-                            **verdict}, needed[0] if needed else None))
-        verdicts = run([pair for _, pair in graded if pair])
-        rows = []
-        for row, pair in graded:
-            if pair and verdicts[pair] is None:
-                continue  # the sandbox failed, not the answer: leave it for a rerun
-            if pair and verdicts[pair] is False:
-                row.update(ok=False, step="execution", reason="hidden tests failed")
-            if row["ok"] and (reason := unsafe(row["answer"], items[row["id"]])):
-                row.update(ok=False, step="security", reason=reason)
-            tally["verified" if row["ok"] else f"rejected at {row['step']}"] += 1
-            rows.append(row)
-        append_rows(args.out, rows)
-        print(dict(tally), "|", client.spent())
+    similar = []
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for chunk in batches(jobs, client, teach_one):
+            attempts = [{"id": item_id, "sample": sample, "messages": first_messages(item_id), "answer": answer,
+                         "outputs": [], "earlier": []}
+                        for (item_id, sample), answer in chunk if answer is not None]
+            rows = []
+            for attempt in range(args.retries + 1):
+                graded = []
+                for a in attempts:
+                    needed = []
+                    verdict = grade.grade(a["answer"], items[a["id"]], run=lambda c, t: needed.append((c, t)) or True)
+                    graded.append((a, {"id": a["id"], "model": args.model, "sample": a["sample"],
+                                       "answer": a["answer"], **verdict}, needed[0] if needed else None))
+                verdicts = execute([pair for _, _, pair in graded if pair])
+                again = []
+                for a, row, pair in graded:
+                    if pair and verdicts[pair] is None:
+                        continue  # the sandbox failed, not the answer: leave it for a rerun
+                    if pair and not verdicts[pair][0]:
+                        row.update(ok=False, step="execution", reason="hidden tests failed")
+                        if attempt < args.retries:
+                            again.append((a, output_tail(verdicts[pair][1])))
+                            continue
+                    if row["ok"] and (reason := unsafe(row["answer"], items[row["id"]])):
+                        row.update(ok=False, step="security", reason=reason)
+                    if row["ok"] and (args.retries or args.show_gold) and (
+                            reason := hint_leak(row["answer"], a["outputs"], a["earlier"])):
+                        row.update(ok=False, step="leak", reason=reason)
+                    if args.retries:
+                        row["attempts"] = attempt + 1
+                    if args.show_gold:
+                        row["shown_gold"] = True
+                        if row["ok"]:
+                            row["gold_similarity"] = similarity(row["answer"], golds[items[row["id"]]["family"]])
+                            similar.append(row["gold_similarity"])
+                    tally[("verified" + (f" on try {attempt + 1}" if attempt else "")) if row["ok"]
+                          else f"rejected at {row['step']}"] += 1
+                    rows.append(row)
+                if not again:
+                    break
+                for a, output in again:
+                    a["messages"] += [{"role": "assistant", "content": a["answer"]},
+                                      {"role": "user", "content": retry_note(output)}]
+                    a["outputs"].append(output)
+                    a["earlier"].append(a["answer"])
+                replies = list(pool.map(lambda pair: ask(pair[0]["messages"], pair[0]["sample"]), again))
+                attempts = []
+                for (a, _), reply in zip(again, replies):
+                    if reply is None:  # the request failed: keep the last failed answer
+                        row = {"id": a["id"], "model": args.model, "sample": a["sample"], "answer": a["earlier"][-1],
+                               "ok": False, "step": "execution", "reason": "hidden tests failed",
+                               "attempts": attempt + 1}
+                        if args.show_gold:
+                            row["shown_gold"] = True
+                        tally["rejected at execution"] += 1
+                        rows.append(row)
+                        continue
+                    a["answer"] = reply
+                    attempts.append(a)
+            append_rows(args.out, rows)
+            print(dict(tally), "|", client.spent())
+    if similar:
+        print("similarity of passing answers to the solution shown:",
+              json.dumps(similarity_report(similar)))
     return tally
 
 
@@ -521,6 +653,10 @@ def main():
     p = commands.choices["teach"]
     p.add_argument("--legacy", nargs="+", required=True)
     p.add_argument("--samples", type=int, default=3)
+    p.add_argument("--show-gold", action="store_true",
+                   help="show the teacher the training scenario's solution (refuses eval scenarios)")
+    p.add_argument("--retries", type=int, default=0,
+                   help="send a failed answer back with the last 40 lines of test output, this many times")
     p = commands.add_parser("build")
     p.add_argument("--legacy", nargs="+", required=True)
     p.add_argument("--answers", nargs="+", required=True)

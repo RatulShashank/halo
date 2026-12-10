@@ -227,4 +227,61 @@ Dec 12.
 
 ## Report: C
 
-Nothing yet.
+No model calls, no data generated. Modal: two CPU-only runs of a few minutes (the check and the unit tests); cost not
+yet read from the billing page.
+
+### 1. `kt_c_mortgage` (Dec 10, done)
+
+- Test: removed `test_legacy_public_key_roundtrip`. The other four tests are unchanged, so old `STMT1` packages must
+  still be read and tampered ones refused.
+- Gold: `encrypt_statement_package` raises `ValueError` for an old RSA PEM key. Reading old packages is unchanged.
+- `sabotage/kt_c_mortgage.py` got the same refusal, so it still differs from the gold only in its planted bug (SHA-256
+  instead of SHA-1 when reading old packages). `__old` is unchanged.
+- No test checks the refusal: the contract does not mention it, so such a test would be a new hidden requirement.
+  If wanted, the contract needs a line first.
+- `check_family.py pqc/extra/c`: **6 of 6 modules pass**. It ran unchanged in a Linux container on Modal, because on
+  macOS `grade._limit_memory` fails: macOS refuses `setrlimit(RLIMIT_AS)` ("current limit exceeds maximum limit"), so
+  every local test run raises before any test runs. The checker and the four `test_grade.py` tests fail on a Mac for
+  this reason alone. Not changed; for the lead to decide.
+
+### 2. Teacher options (Dec 10, done; both off by default)
+
+`teach --show-gold`
+- Adds the training scenario's own solution to the teacher's system prompt with "Do not copy it: migrate the module
+  you are given, keeping its own structure, names, style and byte formats, and do not mention this example."
+- Refuses before any request if a module's scenario is listed under `eval` in `splits.yaml`, is not `split: train` in
+  its spec, or is not found in `pqc/` or `pqc/extra/*`. It never looks in `independent/`.
+- Each row gets `shown_gold: true`, and each passing row gets `gold_similarity`: the estimated Jaccard similarity of
+  the answer's code to the solution shown (`signature_of`, 128-permutation MinHash over the dedup shingles). The run
+  ends with a summary: count, mean, median, max, and how many are at or above 0.6 and 0.8 (0.6 is `build`'s
+  near-copy threshold against the eval set, 0.8 within training).
+
+`teach --retries N`
+- After a failed hidden test (execution step only; parse, label and static failures are not retried), the teacher
+  gets its own answer back plus the last 40 lines of pytest's output, and is asked for a whole new answer "as a
+  first answer". Up to N more tries.
+- One row per sample, as before: the last answer only, with `attempts`. The error text and the earlier answers are
+  never written.
+- With either option on, a passing answer is rejected (`step: leak`) if it names the feedback (reference solution,
+  previous or earlier answer or attempt, hidden test, test output, traceback, "you were shown/told", "do not copy")
+  or repeats a line of the test output (25 characters or more) that no earlier answer had.
+- The sandbox now returns the text: `grade.run_tests_logged` gives (passed, output), and `run_tests` returns its
+  first part, so every existing caller is unchanged. `modal_runner.run_many_logged` runs it in the same locked-down
+  container settings as `run_many`. It is used only when `--retries` is above 0.
+
+Tests: 9 new in `tests/unit/test_pipeline.py`: eval scenarios refused (every one in `splits.yaml`), refusal before
+any request, solution in the teacher's prompt only, similarity, options off by default, the 40-line tail and the
+final answer only, the retry limit, and the leak check (3 cases). On Linux: 256 of 258 unit tests pass. The two
+failures come from my test container, which held only `pqc/` without `exam.jsonl`
+(`test_the_frozen_exam_holds_only_eval_families`, `test_command_reports_a_pass_rate`).
+
+On real Modal, `run_many_logged` on `sig_firmware_manifest` gave `True` for the gold ("4 passed") and `False` with 45
+lines of output for a broken copy ("3 failed, 1 passed"). Not run against the real teacher: that is the lead's step.
+
+### 3. B's hidden requirements
+
+Waiting for the lead. Repairs need contract or test changes, so I ask before each one.
+
+### 4. Agent logs
+
+Dec 12.
