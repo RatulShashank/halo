@@ -136,7 +136,9 @@ with this config, and whether either model's scoring path runs. The trial below 
 
 ### A: train and score both models (own Modal; the lead says yes before each GPU step)
 
-Run the commands; do not open `pqc/exam.jsonl`, `scenarios/` or `extra/`. `MSYS_NO_PATHCONV=1` and
+Before step 1, your user sets up the three credential places in [AGENTS.md](../AGENTS.md), "Accounts, tokens and secrets:
+what is what", and the lead has invited your Hugging Face account to `pqc-migration-model`. Run the commands; do not open
+`pqc/exam.jsonl`, `scenarios/` or `extra/`. `MSYS_NO_PATHCONV=1` and
 `PYTHONIOENCODING=utf-8` in Git Bash.
 
 | Step | Command (use `--family ministral3` first, then `gemma4`) | Cost, estimated |
