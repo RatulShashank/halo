@@ -13,6 +13,7 @@ Roles are letters (A, B, C, lead); never write people's names.
 | A DPO config targeted attention only, but the merge-on-save option needs expert targets too; it failed at start | about $1 | Copy the targets from the config of the run you continue from. Run a 3-step trial (`--max-steps 3`) before any full run |
 | Out of memory on the longest modules at batch 32, twice | a restart each time | Batch size comes from the family's profile (`pqc/eval/profiles.py`). `generate.py` halves the batch and carries on; do not remove that |
 | A token cap was enforced in dollars, but Nebius reports no dollars, so the cap never stopped anything | an unbounded job | Cap Nebius jobs in tokens (`--max-mtokens`), never in dollars |
+| A scoring job was handed to a teammate whose Modal workspace had free credit but no payment method; Modal refused H100 functions before anything ran | nothing spent, the job had to move | Before giving someone a GPU job, check their workspace has a payment method on file |
 
 ## Scores and claims
 
@@ -22,6 +23,7 @@ Roles are letters (A, B, C, lead); never write people's names.
 | More key-transport examples were added to fix the weakest area, and the score fell | More data in one area does not fix it. Change one thing at a time, and test it on practice questions first |
 | Run 3's average was published as 70.3%: it averaged rounded numbers | Average the pass counts (453 of 645 = 70.2%), not rounded percentages |
 | "All unit tests pass" was said while one failed | Say how many ran and how many passed, from the actual output |
+| Two families were reported missing from B's data shard, but shards are split alphabetically across all training families, not by role | Read how the shard is split before calling anything missing; count rows per family id in the output |
 | The exam changed size (222 to 215) and old numbers stayed in documents and on the Hugging Face dataset | After any change to the exam or the data, grep every document, the manifest and the Space for the old figures, and re-upload the dataset |
 | An untrained model was compared in a different mode than ours | The "before" score must come from the command the judges run (low effort, no help). Show the untrained model given the API guide as a second, harder comparison |
 
@@ -33,6 +35,10 @@ Roles are letters (A, B, C, lead); never write people's names.
 | Three scenarios taught "old data must stay readable", but the teacher almost never solved them, so only 5% of rows teach it | Check what share of rows teach a skill before expecting the model to learn it. A hint in the teacher's prompt raised its solve rate from 11 to 20 of 20 modules |
 | A fixture file for old data was missing in a teammate's scenario, so the old and gold solutions both failed | A scenario that sets `legacy_data: true` needs its fixture and an `__old.py` sabotage file. `check_family.py` must print `ok` for every module |
 | Tests passed when run side by side but failed together: pytest read a shared temp folder | Each grading run uses its own temp folder |
+| A family whose contract is a class produced 0 training rows: the pipeline's name check saw only functions, not classes | After every run, count rows per family. A family with 0 rows is a bug to report, not bad luck |
+| A test's "bad key" was a truncated PEM that still loaded, so the test failed on the old module | Check that every bad input in a test really is invalid, and that the test fails on the old module for the reason you meant |
+| Tests checked things the contract never said: a fixed byte layout of the new format, a field kept as plain text, a minimum size that rules out ML-DSA-44 (found by reading six training scenarios) | Every test must follow from the contract and the old code. Damage data by flipping a byte, not by parsing or text-replacing the new format |
+| Those test problems were reported on Dec 10, not fixed, and were about to feed a new training run on Dec 12 | A test problem found in a review is fixed, or its scenario is left out, before any data is generated from it. A plan names the scenarios it uses and the date their tests were last checked |
 | The seed dataset made Windows Defender flag thousands of files on the laptop | No third-party data or model-written code on a personal machine. Use the Modal sandbox |
 
 ## Models and formats
@@ -50,8 +56,11 @@ Roles are letters (A, B, C, lead); never write people's names.
 | Mistake | Rule |
 |---|---|
 | Git Bash rewrote a path starting with `/` | In Git Bash set `MSYS_NO_PATHCONV=1` before Modal commands with volume paths. On Windows set `PYTHONIOENCODING=utf-8` |
+| On Windows, `check_family.py`'s `-c nul` made pytest scan the drive root, and every module failed on an unrelated folder | Report a checker problem to the lead; work around it outside the repo, never by editing the checker |
+| A Hugging Face token was pasted into an agent chat and had to be revoked | The user types tokens only at the `hf auth login` or `modal secret create` prompt, never into a chat |
 | The shell clock printed UTC for IST | Do not trust `date` in Git Bash for IST; the cutoff is Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT) |
 | A run was started on the wrong Modal app, and a stray app kept running | `modal app list` before and after every job; stop strays by hand |
+| Low laptop memory killed the shell that launched a Modal job, twice; the GPU job's result could only reach that shell and was lost | Launch with `modal run --detach`, and have the job save its result on the volume. Close heavy programs before a long job |
 
 ## Standing rules (from the lead; they hold even when a tool suggests otherwise)
 

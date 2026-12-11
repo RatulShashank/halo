@@ -227,6 +227,18 @@ and `2` for the three scorings, about 40 to 50 minutes each, and `--model openai
 - The exam has 18 scenarios, so its 215 modules are not 215 independent tests; the 24 "mixed" modules come from two
   scenarios.
 - Only Python and `cryptography`.
+- Training narrowed the model: it is a specialist, not a general assistant. On public tests it scored lower than the untrained model (HumanEval+ 84.8% to 75.0%, IFEval prompt-level strict 74.3% to 40.9%); the saved results are in results/general/.
+
+## Related work
+
+Others measure the same problem in different ways, so their numbers cannot be compared with ours:
+
+- [PQCMigrate-Bench](https://arxiv.org/abs/2612.06106) asks coding agents to migrate whole projects. The best published
+  result is 12 of 22 tasks (GPT-6.2 Sol).
+- An [evaluation on 800 Python code pairs](https://arxiv.org/abs/2606.07341) also finds that fine-tuning matters: on 80
+  held-out pairs, GPT-4.1 passed 15.0% without training and GPT-4.1-mini 92.5% after it. The
+  [pairs](https://doi.org/10.21950/7GK4MJ) target another library, `liboqs-python`.
+- [PQCImplement-Bench](https://arxiv.org/abs/2612.03088) tests writing the algorithms themselves, in other languages.
 
 ## Third-party materials
 

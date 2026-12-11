@@ -6,7 +6,7 @@ domain: "postage meter indicia verified by postal sorting scanners"
 contract:
   - "commission_meter() -> (priv, pub)"
   - "print_indicium(priv, data: bytes) -> bytes"
-  - "approve_indicium(pub, indicium: bytes) -> bool"
+  - "approve_indicium(pub, indicium: bytes) -> bool (must keep approving indicia printed by the current version of this module, when pub is the existing RSA public key object)"
 hard: true
 legacy_data: true
 written_with: deepseek/deepseek-v4-pro-0813

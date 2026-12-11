@@ -55,35 +55,29 @@ def test_chain_record_round_trip_and_tamper():
     record = M.create_chain_record(athlete_priv, officer_priv, CONTENT)
     assert M.read_chain_record(athlete_pub, officer_pub, record) == CONTENT
 
-    body = json.loads(record)
-    body["content"] = base64.b64encode(CONTENT + b"x").decode("ascii")
-    tampered = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    other_record = M.create_chain_record(athlete_priv, officer_priv, CONTENT + b"x")
+    assert M.read_chain_record(athlete_pub, officer_pub, other_record) == CONTENT + b"x"
+    for position in (len(record) // 3, len(record) // 2, (2 * len(record)) // 3):
+        tampered = record[:position] + bytes([record[position] ^ 1]) + record[position + 1:]
+        try:
+            assert M.read_chain_record(athlete_pub, officer_pub, tampered) == CONTENT
+        except ValueError:
+            pass
 
-    with pytest.raises(ValueError):
-        M.read_chain_record(athlete_pub, officer_pub, tampered)
 
-
-def test_chain_record_rejects_malformed_signatures():
+def test_chain_record_rejects_wrong_keys_and_damage():
     athlete_priv, athlete_pub = M.issue_signing_key()
     officer_priv, officer_pub = M.issue_signing_key()
+    _, stranger_pub = M.issue_signing_key()
 
     record = M.create_chain_record(athlete_priv, officer_priv, CONTENT)
-    body = json.loads(record)
-
-    for field in ("athlete_sig", "officer_sig"):
-        raw = base64.b64decode(body[field])
-        malformed_values = [
-            "",
-            base64.b64encode(raw[:-1]).decode("ascii"),
-            base64.b64encode(raw + b"x").decode("ascii"),
-        ]
-        for malformed in malformed_values:
-            bad_body = dict(body)
-            bad_body[field] = malformed
-            bad_record = json.dumps(bad_body, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-            with pytest.raises(ValueError):
-                M.read_chain_record(athlete_pub, officer_pub, bad_record)
+    for athlete_key, officer_key in ((officer_pub, athlete_pub), (stranger_pub, officer_pub),
+                                     (athlete_pub, stranger_pub)):
+        with pytest.raises(ValueError):
+            M.read_chain_record(athlete_key, officer_key, record)
+    for bad in (record[:-1], record[: len(record) // 2], record + b"x"):
+        with pytest.raises(ValueError):
+            M.read_chain_record(athlete_pub, officer_pub, bad)
 
 
 def test_officer_countersignature_binds_athlete_signature():

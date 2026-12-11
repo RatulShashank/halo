@@ -1,0 +1,119 @@
+# DRAFT, never run. Environmental GRPO for the PQC migration task, adapted from Halo's
+# examples/grpo/environmental/gptoss/vllm/gptoss-20b-code-contests-lora-ep1.yaml. Sections marked OPEN are decided only
+# by the first GPU tests; do not launch until each is closed.
+# Launch (4 train GPUs + 2 vLLM servers on the other 4, as in the Halo recipe):
+#   CUDA_VISIBLE_DEVICES=4,5,6,7 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=4 pqc/rl/train_rl.py pqc/rl/pqc-rl.yaml
+# Serve with the Halo recipe's server flags (--enable-return-routed-experts --moe-backend triton, the chat template below).
+# Output goes only to a pqc-rl-* folder, and any upload only to a gptoss-20b-pqc-rl-* repository.
+
+# --- Model ---
+# OPEN 1, the first GPU test. Start from a COPY of Run 3 (never Run 3's own folder). Run 3 was trained with
+# reset_sinks: true (the SFT default), so its stored sinks are already neutral. Halo's RL wants live sinks, which
+# keeps trainer and server on the same model. Test: serve the copy on vLLM and compare its pass rate on the practice
+# questions with the 81.7% we measured with eager attention. If it matches, this works as written.
+model_name_or_path: pqc-migration-model/gptoss-20b-pqc-run3-3ep
+attn_implementation: eager        # Hopper has no FA4; eager carries the live sinks
+reset_sinks: false
+# OPEN 2. Run 3 was trained with jinja-templates/gpt-oss/gpt-oss-multiturn.jinja and answers in the final channel only.
+# The server must render prompts exactly as training did, or the policy we start from is not Run 3.
+chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+force_chat_template: true
+
+# --- Parallelism ---
+expert_parallel_size: 1
+fsdp_reshard_after_forward: false
+
+# --- LoRA, as in training ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+lora_modules_to_save: [embed_tokens, lm_head]
+merge_expert_lora_on_save: true
+
+# --- Environment ---
+environment_type: pqc_migration
+max_turns: 2                      # one answer; the second turn exists only to recover an empty or cut-off turn
+environment_kwargs:
+  sandbox_cpu: 2.0
+  sandbox_concurrency: 8
+  test_timeout: 30.0
+  max_length_cutoff_recoveries: 1
+
+# --- Rewards ---
+# The environment term is the exam's pass or fail; format, label and static credits are paid on top (reward.py).
+rewards:
+  - source: environment
+  # Added after the White Circle environment and B's policies exist, and only after the run without it:
+  # - source: whitecircle
+  #   name: policy
+  #   weight: -0.3
+  #   environment_id: <environment id>      # US region; the key comes from WHITECIRCLE_API_KEY, never from this file
+
+# --- Dataset ---
+# The pool from `python pqc/rl/pool.py`: training families only. OPEN 3: it is 55% key transport, so balance it and keep
+# only questions Run 3 solves sometimes (neither always nor never) before a real run.
+dataset:
+- pqc/data/rl/pool.jsonl
+context_fields: [answer]
+
+# --- Ray workers and servers ---
+rollout_actor_budget: 64
+max_concurrent_rollouts: 32
+rollout_server_configs:
+- url: "http://localhost:8000"
+  group_port: 51216
+- url: "http://localhost:8001"
+  group_port: 51217
+rollout_connection_timeout: 180.0
+request_timeout: 900.0
+max_retries: 1
+episode_timeout: 1800
+
+# --- Rollout generation ---
+# The exam's answers are short and in the final channel. OPEN 2 also decides the stop tokens and reasoning settings.
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 8192
+rollout_max_episode_tokens: 16384
+
+# --- GRPO objective (Halo's recipe values, unchanged) ---
+enable_prefetch: true
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+routing_replay: rollout
+scale_rewards: batch
+scale_rewards_std_floor: 0.2
+drop_degenerate_groups: true
+balance_token_mass: true
+mask_truncated_completions: false
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16     # 4 ranks x 16 = 64 episodes a step, a multiple of num_generations
+max_steps: 100
+learning_rate: 1.0e-06              # conservative for a model already at ~73%; the first run is a probe, not a recovery
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/pqc-rl-probe1
+save_steps: 20
+save_total_limit: 3
+eval_strategy: "no"                 # we score on the practice set and the exam ourselves, with our own scoring command
+logging_steps: 1
+report_to: none

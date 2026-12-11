@@ -6,7 +6,7 @@ domain: "mobile driver's license wallet credential presentations"
 contract:
   - "generate_license_keypair() -> (priv, pub)"
   - "issue_presentation(priv, attributes: dict) -> bytes"
-  - "check_presentation(pub, presentation: bytes) -> dict (raises ValueError if not authentic)"
+  - "check_presentation(pub, presentation: bytes) -> dict (raises ValueError if not authentic; must keep accepting presentations issued by the current version of this module, when pub is the existing Ed448 public key object)"
 hard: true
 legacy_data: true
 async: false

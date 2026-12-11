@@ -3,8 +3,8 @@
 usage: python pqc/retry_slips.py --results results/regraded/full3_exam222.json --checkpoint <HF repo> --out results/X.json
        python pqc/retry_slips.py --results results/regraded/base222_plain.json --out results/Y.json
 
-With --checkpoint the trained model answers on one Modal H100, as in score_modal.py; without it the untrained model
-answers through OpenRouter, as in eval/run_eval.py. Only answers with a slip are asked again and only answers that
+With --checkpoint the trained model answers on one Modal H100, as in score_modal.py; without it the model named in the
+report answers through OpenRouter, as in eval/run_eval.py. Only answers with a slip are asked again and only answers that
 were replaced are graded; every other row keeps the verdict it has.
 """
 
@@ -32,8 +32,8 @@ def merge(rows, replies):
     return merged, [row for row in merged if "tries" in row]
 
 
-def ask_openrouter(rows, items, context, tries):
-    args = types.SimpleNamespace(model=generate.BASE, context=context, max_tokens=8192)
+def ask_openrouter(rows, items, context, tries, model=generate.BASE, max_tokens=8192):
+    args = types.SimpleNamespace(model=model, context=context, max_tokens=max_tokens)
     key = check_access.load_env()["OPENROUTER_API_KEY"]
     spent = []
 
@@ -72,7 +72,7 @@ def ask_modal(rows, items, checkpoint, tries, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", nargs="+", required=True, help="scored reports of one model")
-    parser.add_argument("--checkpoint", help="the trained model; omit for the untrained one")
+    parser.add_argument("--checkpoint", help="the trained model; omit for an OpenRouter model")
     parser.add_argument("--tries", type=int, default=2)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -81,15 +81,17 @@ def main():
     contexts = {tuple(r.get("context", [])) for r in reports}
     if len(contexts) != 1:
         raise SystemExit("the reports used different prompts")
+    if len({(r["model"], r.get("max_tokens")) for r in reports}) != 1:
+        raise SystemExit("the reports come from different models or token limits")
     rows, items = [row for r in reports for row in r["rows"]], score.load_items()
     print(f"{len(rows)} answers, {sum(bool(lint.slip(r['answer'])) for r in rows)} with a slip")
     if args.checkpoint:
         model, server = args.checkpoint, "transformers eager, Halo 1.3.0 image, 1x H100"
         replies = ask_modal(rows, items, args.checkpoint, args.tries, pathlib.Path(args.out).stem)
     else:
-        model, server = generate.BASE, "OpenRouter"
+        model, server = reports[0]["model"], "OpenRouter"
         context = [PQC / "datagen" / "prompts" / name for name in contexts.pop()]
-        replies = ask_openrouter(rows, items, context, args.tries)
+        replies = ask_openrouter(rows, items, context, args.tries, model, reports[0].get("max_tokens") or 8192)
 
     before = run_eval.summarise(rows)
     rows, changed = merge(rows, replies)

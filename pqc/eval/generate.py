@@ -93,13 +93,14 @@ def load(model_path, trained, profile=profiles.GPTOSS):
 
 
 def generate(model_path, requests, template=None, batch_size=32, temperature=TEMPERATURE, tries=0, first=None,
-             profile=profiles.GPTOSS):
+             profile=profiles.GPTOSS, max_new_tokens=MAX_NEW_TOKENS):
     """requests: [{messages, seed, effort}]. template: the training chat template, None for the released model.
 
     Returns one {answer, finish} each, in order. Rows are batched by length so little of a batch is padding.
     tries: how often an answer with a slip is asked again (lint.py).
     first: saved replies to these requests; only the new tries are then generated.
     profile: the model family (profiles.py). A native profile has no `template`: the release's own is used.
+    temperature: 0 decodes greedily. max_new_tokens: the longest reply.
     """
     import torch
 
@@ -123,8 +124,9 @@ def generate(model_path, requests, template=None, batch_size=32, temperature=TEM
             inputs = tokenizer([prompts[i] for i in batch], return_tensors="pt", padding=True,
                                add_special_tokens=False).to("cuda")
             with torch.inference_mode():
-                output = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=True,
-                                        temperature=temperature, top_p=0.95, pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
+                drawn = {"do_sample": True, "temperature": temperature, "top_p": 0.95} if temperature > 0 else {"do_sample": False}
+                output = model.generate(**inputs, max_new_tokens=max_new_tokens, **drawn,
+                                        pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
             for i, row in zip(batch, output[:, inputs["input_ids"].shape[1]:]):
                 if profile.native:
                     answer, finish = parse_native(
