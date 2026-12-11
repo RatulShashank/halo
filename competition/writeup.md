@@ -227,7 +227,7 @@ and `2` for the three scorings, about 40 to 50 minutes each, and `--model openai
 - The exam has 18 scenarios, so its 215 modules are not 215 independent tests; the 24 "mixed" modules come from two
   scenarios.
 - Only Python and `cryptography`.
-- We have not run a public benchmark yet, and have not measured whether training changed the model's general ability.
+- Training narrowed the model: it is a specialist, not a general assistant. On public tests it scored lower than the untrained model (HumanEval+ 84.8% to 75.0%, IFEval prompt-level strict 74.3% to 40.9%); the saved results are in results/general/.
 
 ## Related work
 

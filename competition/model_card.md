@@ -26,3 +26,5 @@ weakest kind (39% to 43%); modules that need no change pass 100%. Details and li
 
 A suggestion to be reviewed, not a security guarantee: passing tests does not show interoperability, and no
 cryptography expert has reviewed the reference solutions. Python and `cryptography` only.
+
+Training narrowed the model: it is a specialist, not a general assistant. On public tests it scored lower than the untrained model (HumanEval+ 84.8% to 75.0%, IFEval prompt-level strict 74.3% to 40.9%); the saved results are in results/general/.
