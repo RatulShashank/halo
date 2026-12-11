@@ -251,6 +251,39 @@ answers, legacy code and reference solutions from two training families, and exi
 workers started without the coordinator's history.
 The disclosure should account for the coordinator's exposure and distinguish the initial drafts from the later fixes.
 
+### Ministral 3 CPU check on Dec 11
+
+A downloaded only `built2/train_v2.jsonl` and ran:
+
+```bash
+modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family ministral3
+```
+
+The check parsed 2,201 rows and counted 5,207,875 tokens. Median length was 2,221 tokens and the longest
+row was 6,258. One row exceeded the 6,144-token limit. The output showed
+`prompt_differs_from_training_row: 0` and `without_answer_marker: 0`.
+
+Transformers warned about the Ministral tokenizer's regex. The shell reported exit status 1 after 421 seconds,
+including the image build. Modal printed `App completed`, and the app list showed it stopped with 0 tasks.
+The plan estimated cents for the CPU check. The command printed no billed cost. Training and scoring
+are pending the lead's approval, so there are no pass rates yet.
+
+### Ministral 3 GPU trial on Dec 11
+
+A ran the approved three-step trial on eight H100s:
+
+```bash
+modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3 --run-name pqc-ministral3-trial --max-steps 3
+```
+
+Training finished all three steps and the Modal command returned 0. On `halo-runs`, A verified the
+nonempty `adapter_model.safetensors` in `checkpoints/pqc-ministral3-trial/checkpoint-3` and all six
+nonempty weight shards plus the shard index in `checkpoints/pqc-ministral3-trial/merged`.
+
+The command took 637 seconds. The GPU-only estimate is $5.91 at Modal's $4.29 per H100-hour rate
+for the 620 seconds from container start to app stop. The app stopped with zero active containers.
+The full run is waiting for the lead's approval.
+
 ## Report: B
 
 Read only: nothing run, no model calls, cost $0. For the six scenarios I opened only the spec, old code, fixtures,
