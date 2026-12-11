@@ -38,6 +38,7 @@ Roles are letters (A, B, C, lead); never write people's names.
 | A family whose contract is a class produced 0 training rows: the pipeline's name check saw only functions, not classes | After every run, count rows per family. A family with 0 rows is a bug to report, not bad luck |
 | A test's "bad key" was a truncated PEM that still loaded, so the test failed on the old module | Check that every bad input in a test really is invalid, and that the test fails on the old module for the reason you meant |
 | Tests checked things the contract never said: a fixed byte layout of the new format, a field kept as plain text, a minimum size that rules out ML-DSA-44 (found by reading six training scenarios) | Every test must follow from the contract and the old code. Damage data by flipping a byte, not by parsing or text-replacing the new format |
+| Those test problems were reported on Dec 10, not fixed, and were about to feed a new training run on Dec 12 | A test problem found in a review is fixed, or its scenario is left out, before any data is generated from it. A plan names the scenarios it uses and the date their tests were last checked |
 | The seed dataset made Windows Defender flag thousands of files on the laptop | No third-party data or model-written code on a personal machine. Use the Modal sandbox |
 
 ## Models and formats
@@ -59,6 +60,7 @@ Roles are letters (A, B, C, lead); never write people's names.
 | A Hugging Face token was pasted into an agent chat and had to be revoked | The user types tokens only at the `hf auth login` or `modal secret create` prompt, never into a chat |
 | The shell clock printed UTC for IST | Do not trust `date` in Git Bash for IST; the cutoff is Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT) |
 | A run was started on the wrong Modal app, and a stray app kept running | `modal app list` before and after every job; stop strays by hand |
+| Low laptop memory killed the shell that launched a Modal job, twice; the GPU job's result could only reach that shell and was lost | Launch with `modal run --detach`, and have the job save its result on the volume. Close heavy programs before a long job |
 
 ## Standing rules (from the lead; they hold even when a tool suggests otherwise)
 

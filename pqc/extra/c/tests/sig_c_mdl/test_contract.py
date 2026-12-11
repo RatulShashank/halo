@@ -61,28 +61,11 @@ def test_tampered_attributes_are_rejected():
         M.check_presentation(pub, tampered)
 
 
-def test_empty_shortened_and_lengthened_signatures_are_rejected():
+def test_truncated_extended_and_damaged_presentations_are_rejected():
     _, pub, presentation, _ = _current_presentation()
-
-    signature_length = int.from_bytes(presentation[4:6], "big")
-    signature = presentation[6:6 + signature_length]
-    body = presentation[6 + signature_length:]
-
-    shortened = (
-        presentation[:4]
-        + (signature_length - 1).to_bytes(2, "big")
-        + signature[:-1]
-        + body
-    )
-    lengthened = (
-        presentation[:4]
-        + (signature_length + 1).to_bytes(2, "big")
-        + signature
-        + b"\x00"
-        + body
-    )
-
-    for bad in (b"", presentation[:10], shortened, lengthened, presentation + b"\x00"):
+    middle = len(presentation) // 2
+    damaged = presentation[:middle] + bytes([presentation[middle] ^ 1]) + presentation[middle + 1:]
+    for bad in (b"", presentation[:10], presentation[:-1], presentation + b"\x00", damaged):
         with pytest.raises(ValueError):
             M.check_presentation(pub, bad)
 

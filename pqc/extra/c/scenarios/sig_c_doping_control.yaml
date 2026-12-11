@@ -10,7 +10,7 @@ contract:
   - "endorsement_is_valid(public_key, content: bytes, sig: bytes) -> bool"
   - "chain_is_valid(athlete_pub, officer_pub, content: bytes, athlete_sig: bytes, officer_sig: bytes) -> bool"
   - "create_chain_record(athlete_priv, officer_priv, content: bytes) -> bytes"
-  - "read_chain_record(athlete_pub, officer_pub, record: bytes) -> bytes (raises ValueError if not authentic)"
+  - "read_chain_record(athlete_pub, officer_pub, record: bytes) -> bytes (raises ValueError if not authentic; must keep reading records created by the current version of this module, when the keys are the existing RSA public key objects)"
 hard: true
 legacy_data: true
 written_with: deepseek/deepseek-v4-pro-0813
