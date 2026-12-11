@@ -282,8 +282,35 @@ for 1,794 seconds. With approval, A stopped the original base scorer at 480 of 6
 before grading. Its GPU allocation estimate is $3.81 for 3,201 seconds.
 
 Both replacement runs use `--guard-hopper-cudnn` to apply Halo's existing guard before scoring on H100.
-This disables the cuDNN SDPA backend and can change generated answers. A kept the same weights, exam,
-seeds, slip retries and batch settings for each arm. The guarded scores are pending.
+This disables the cuDNN SDPA backend and can change generated answers. A kept each arm's weights
+unchanged from its original scoring attempt, and held the exam, seeds, slip retries and batch settings
+fixed. Both first passes finished all 645 answers, and both
+final reports scored all 645 with no unscored rows.
+
+The trained Ministral checkpoint passed 167/215, 170/215 and 170/215 for seeds 0, 1 and 2: a three-seed
+mean of 78.6047% (507/645). The untrained Ministral base passed 7/215 on each seed: a mean of 3.2558%
+(21/645). The base's code-only rate was 12.2%; the trained model's was 78.6%. The trained result is
+5.6047 points above the submitted model's 73.0% and clears the plan's five-point comparison rule by
+0.6047 points. It only narrowly clears that threshold. The separate Dec 11 hard-40 and `seen.jsonl`
+stop-point results are not recorded here, so this result does not show that gate was passed.
+
+The scorer reports the trained checkpoint as `trained format` and the untrained base as `low`. Its code
+uses the training chat template for the checkpoint, and the base model's native template with low
+reasoning effort for the untrained model. The data, seeds, retries, H100 guard and batch profile match;
+prompt rendering is model-specific rather than token-identical.
+
+Modal's billing report charged $4.2750 to the trained scoring app ($4.2185 for its H100) and $5.7660 to
+the base scoring app ($5.6885 for its H100), plus $0.0032 for the two sandbox apps: $10.0442 total.
+The trained app ran about 59 minutes and the base app about 80 minutes. Both guarded runs completed
+without an error. The earlier unguarded trained failure and stopped base run are described above.
+
+### Gemma 4 CPU check on Dec 12
+
+A ran `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family gemma4`.
+It parsed 2,201 rows and 5,399,625 tokens; the median was 2,312 tokens, the longest row was 6,851,
+and 9 rows exceeded the 6,144-token limit. The required checks passed:
+`prompt_differs_from_training_row: 0` and `without_answer_marker: 0`. The check app stopped with no
+live containers and cost $0.0013. No Gemma GPU trial has run; it still needs the lead's approval.
 
 ## Report: B
 
