@@ -36,10 +36,20 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 @app.function(image=image, gpu="H100", timeout=3 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
-def generate_remote(model_path, template, requests, batch_size, name, temperature, tries, first=None, family="gptoss"):
+def generate_remote(model_path, template, requests, batch_size, name, temperature, tries, first=None,
+                    family="gptoss", guard_hopper_cudnn=False):
     sys.path.insert(0, "/root")
     import generate
     import profiles
+
+    if guard_hopper_cudnn:
+        import torch  # noqa: PLC0415 - only available in the GPU image
+        from halo.models.attention.backend_setup import ensure_cudnn_sdpa_off_on_affected_hopper  # noqa: PLC0415
+
+        ensure_cudnn_sdpa_off_on_affected_hopper()
+        if torch.backends.cuda.cudnn_sdp_enabled():
+            raise RuntimeError("The requested Hopper guard did not disable cuDNN SDPA")
+        print("Verified Hopper guard: cuDNN SDPA is disabled", flush=True)
 
     volume.reload()
     replies = generate.generate(model_path, requests, template, batch_size, temperature, tries, first,
@@ -77,6 +87,8 @@ def main():
     parser.add_argument("--context", nargs="*", default=[], help="files appended to the system prompt")
     parser.add_argument("--temperature", type=float, default=generate.TEMPERATURE)
     parser.add_argument("--tries", type=int, default=0, help="new tries for an answer with a slip (lint.py)")
+    parser.add_argument("--guard-hopper-cudnn", action="store_true",
+                        help="apply the Halo Hopper guard before generating answers")
     parser.add_argument("--collect", action="store_true", help="grade the replies a detached job saved on the volume")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -93,11 +105,13 @@ def main():
         with modal.enable_output(), app.run(detach=True):
             batch_size = args.batch_size or profile.batch_size
             call = generate_remote.spawn(model, template, requests, batch_size, name, args.temperature, args.tries,
-                                         None, args.family)
+                                         None, args.family, guard_hopper_cudnn=args.guard_hopper_cudnn)
             replies = wait_for(call)
 
     rows = score.build_rows(jobs, replies, "trained format" if args.checkpoint else args.effort)
     server = "transformers eager, Halo 1.3.0 image, 1x H100"
+    if args.guard_hopper_cudnn:
+        server = f"transformers {profile.attention}, Hopper cuDNN guard, Halo 1.3.0 image, 1x H100"
     score.write_report(args.out, model, server, rows, None)  # keep the answers even if execution fails
     run_eval.score(rows, items, "modal")
     summary = run_eval.summarise(rows)

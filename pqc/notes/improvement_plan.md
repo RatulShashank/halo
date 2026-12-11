@@ -278,7 +278,12 @@ A started both Ministral exam scoring runs from Modal with seeds 0, 1 and 2 and 
 The trained scorer stopped after generating 208 of 645 answers. PyTorch reported that the cuDNN
 attention graph failed inside scaled dot-product attention. The CLI exited 1 and produced no
 score file. The app stopped with no active containers. The GPU allocation estimate is $2.14
-for 1,794 seconds. The base scoring run is still in progress.
+for 1,794 seconds. With approval, A stopped the original base scorer at 480 of 645 answers
+before grading. Its GPU allocation estimate is $3.81 for 3,201 seconds.
+
+Both replacement runs use `--guard-hopper-cudnn` to apply Halo's existing guard before scoring on H100.
+This disables the cuDNN SDPA backend and can change generated answers. A kept the same weights, exam,
+seeds, slip retries and batch settings for each arm. The guarded scores are pending.
 
 ## Report: B
 
