@@ -182,6 +182,30 @@ stop points below.
 **Decision rule for the other models.** A model counts as better only if its three-seed mean on the exam, with the
 slip check, is at least 5 points above Run 3's 73.0% on the same command. Anything less is reported as a tie.
 
+## Run 5: one targeted retrain (Dec 11 to 13)
+
+The full plan, gates and costs are in [retrain_plan.md](retrain_plan.md). Read its sections 3, 4 and 7 first. Run 3
+stays the submission unless every gate there passes. Nothing is generated or trained until the lead says start.
+
+### B: read the new rows (free, no Modal, no model calls)
+
+When the lead says the new rows exist, read 15 of them. For each: is it a near-copy of the solution the teacher was shown,
+and does it do anything unsafe (a key or seed in a log, a reused nonce, a security check done with `assert`)? Report in
+"Report: B". Do not use the exam, and do not open anything under `pqc/frontier/` or `results/frontier/`: those files hold
+exam modules.
+
+### C: the three contract lines (free)
+
+This one blocks the data. `sig_c_mdl`, `sig_c_postage_indicia` and `sig_c_federation` do not say in their contract that old
+data must stay readable, so the training prompt never states the rule the answer follows. First `git switch families/c`
+and `git merge origin/work` (your branch is about 13 commits behind). Add the contract line to each, run
+`check_family.py` on them (every module prints `ok`), push `families/c`, and tell the lead. Do not open anything under
+`pqc/frontier/` or `results/frontier/`.
+
+### A
+
+Not involved. Keep working on the other-model experiment, which uses `built2/train_v2.jsonl` unchanged.
+
 ## Stop points (fixed before any result)
 
 | When | Continue only if | Otherwise |
