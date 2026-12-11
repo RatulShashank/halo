@@ -346,6 +346,10 @@ caching a public key derived once from its private key.
 - "Tasks" says B cannot use Modal. Data generation ran on B's Modal (CPU sandboxes); only H100 functions fail, because
   the workspace has no payment method.
 
+## Report: C
+
+(This heading was lost in a merge on Dec 11; restored. Sections 1 to 4 are from Dec 10, section 5 from Dec 11.)
+
 No model calls, no data generated. Modal: two CPU-only runs of a few minutes (the check and the unit tests); cost not
 yet read from the billing page.
 
@@ -404,3 +408,42 @@ Waiting for the lead. Repairs need contract or test changes, so I ask before eac
 ### 4. Agent logs
 
 Dec 12.
+
+### 5. Dec 11: check, scenarios for the RL environment, teacher with the old-data hint
+
+No model calls, no data generated, no training. Modal: one CPU-only check run of a few minutes.
+
+**Check.** `check_family.py pqc/extra/c` after merging `work`: **6 of 6 modules pass**. Neither the C scenarios nor the
+checker changed since Dec 10. It ran unchanged in a Linux container on Modal; on macOS it still stops at
+`setrlimit(RLIMIT_AS)` (section 1).
+
+**C's training scenarios.** All six are `split: train`; none is an exam scenario. "Runs on its own": the test file
+needs only the candidate module (as `MOD`), `pytest` and `cryptography`. No C scenario has a `.fixture` file; each
+test that needs old data builds it inside the test file (old logic copied in, or fixed key bytes).
+
+| Scenario | Role | Legacy variants | `legacy_data` | Old-data fixture file | Tests run on their own |
+|---|---|---|---|---|---|
+| `kt_c_mortgage` | key_transport | 1 | true | no: old `STMT1` packages are made inside the test (RSA-OAEP, SHA-1) | yes |
+| `nc_c_canary_tokens` | no_change | 1 | false | no: not needed | yes |
+| `sig_c_doping_control` | signature | 1 | true | no: the old RSA record is made inside the test | yes |
+| `sig_c_federation` | signature | 1 | true | no, and no test reads old data at all (B's report) | yes |
+| `sig_c_mdl` | signature | 1 | true | no: the old Ed448 presentation is made inside the test from fixed key bytes | yes |
+| `sig_c_postage_indicia` | signature | 1 | true | no: the old RSA indicium is made inside the test | yes |
+
+For the RL environment, what B found still holds and matters more there, since a reward would follow these tests:
+`sig_c_doping_control` (record layout), `sig_c_mdl` (length parsing), `sig_c_federation` (new classical keys
+required) have tests that a correct migration can fail. `kt_c_mortgage` is repaired (section 1). The three
+"old data must stay readable" contract lines (task C.1 in "Side experiment") are **not** added yet: my user's
+instructions for today did not include them.
+
+**Teacher with the old-data hint** (`lead/tt_gptoss120b_hint.jsonl`, `gpt-oss-120b`, 4 modules x 2 answers per
+scenario). The file holds three C scenarios:
+
+| Scenario | Modules solved | Answers passing | Failures |
+|---|---|---|---|
+| `sig_c_federation` | 4 of 4 | 6 of 8 | 2 at parse (no or malformed JSON block) |
+| `sig_c_mdl` | 4 of 4 | 7 of 8 | 1 at parse (no JSON block) |
+| `sig_c_postage_indicia` | 4 of 4 | 8 of 8 | none |
+
+Not in the file, so not measured: `kt_c_mortgage` and `sig_c_doping_control` (the plan says they are never trained
+on) and `nc_c_canary_tokens`. No answer failed the tests: every failure was the answer format.
