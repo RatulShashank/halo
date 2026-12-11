@@ -275,7 +275,10 @@ storage limit. The new repo is private and contains zero committed weight shards
 attempt has no confirmed charge. The complete checkpoint remains on Modal.
 
 A started both Ministral exam scoring runs from Modal with seeds 0, 1 and 2 and two slip retries.
-Pass rates and scoring costs are pending.
+The trained scorer stopped after generating 208 of 645 answers. PyTorch reported that the cuDNN
+attention graph failed inside scaled dot-product attention. The CLI exited 1 and produced no
+score file. The app stopped with no active containers. The GPU allocation estimate is $2.14
+for 1,794 seconds. The base scoring run is still in progress.
 
 ## Report: B
 
