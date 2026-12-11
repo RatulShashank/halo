@@ -260,6 +260,23 @@ The command took 637 seconds. The GPU-only estimate is $5.91 at Modal's $4.29 pe
 for the 620 seconds from container start to app stop. The app stopped with zero active containers.
 The full run is waiting for the lead's approval.
 
+### Ministral 3 full training on Dec 12
+
+A ran `modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3
+--run-name pqc-ministral3-1` on eight H100s. The checkpoint's trainer state recorded 3.0 epochs and 135
+of 135 steps. Training loss was 0.2142. Validation loss was 0.1783 at step 50 and 0.1714 at step 100.
+A verified the adapter checkpoint and all six merged weight shards on `halo-runs`.
+
+The command took 1,686 seconds including the GPU queue. The 1,171-second GPU allocation cost an
+estimated $11.16 at the listed H100 rate. The training app stopped.
+
+The upload to `pqc-migration-model/ministral3-pqc-1` failed because the organisation reached its private
+storage limit. The new repo is private and contains zero committed weight shards. The 78-second upload
+attempt has no confirmed charge. The complete checkpoint remains on Modal.
+
+A started both Ministral exam scoring runs from Modal with seeds 0, 1 and 2 and two slip retries.
+Pass rates and scoring costs are pending.
+
 ## Report: B
 
 Read only: nothing run, no model calls, cost $0. For the six scenarios I opened only the spec, old code, fixtures,
