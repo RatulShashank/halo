@@ -17,6 +17,7 @@ import tempfile
 
 EVAL = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(EVAL)]
+sys.path.append(str(EVAL.parent.parent))  # the checkout's halo, where the image has none installed
 import generate  # noqa: E402
 import profiles  # noqa: E402
 import run_eval  # noqa: E402

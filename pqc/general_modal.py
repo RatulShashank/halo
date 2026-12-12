@@ -112,11 +112,6 @@ def generate_remote(model_path, template, requests, name, batch_size=BATCH, fami
     import profiles
 
     profile = profiles.get(family)
-    if profile.native:  # these run on SDPA, whose cuDNN backend faults on Hopper; the exam was scored this way
-        from halo.models.attention.backend_setup import ensure_cudnn_sdpa_off_on_affected_hopper  # noqa: PLC0415
-
-        ensure_cudnn_sdpa_off_on_affected_hopper()
-
     volume.reload()
     replies = generate.generate(model_path, requests, template, batch_size, 0.0, 0, None, profile,
                                 max_new_tokens=MAX_NEW)

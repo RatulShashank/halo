@@ -79,7 +79,10 @@ def load(model_path, trained, profile=profiles.GPTOSS):
     from transformers import AutoModelForCausalLM, AutoTokenizer, Mxfp4Config
 
     tokenizer = AutoTokenizer.from_pretrained(model_path, padding_side="left")
-    if profile.native:
+    if profile.native:  # these run on SDPA, whose cuDNN backend faults on some Hopper cards
+        from halo.models.attention.backend_setup import ensure_cudnn_sdpa_off_on_affected_hopper  # noqa: PLC0415
+
+        ensure_cudnn_sdpa_off_on_affected_hopper()
         model = getattr(transformers, profile.loader).from_pretrained(
             model_path, dtype=torch.bfloat16, device_map="cuda", attn_implementation=profile.attention).eval()
         return tokenizer, model
