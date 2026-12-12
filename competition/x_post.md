@@ -5,18 +5,18 @@ only after the Space and the Hugging Face repos are public.
 
 ## Main post
 
-We post-trained gpt-oss-20b with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
+We post-trained Ministral 3 14B with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
-On 215 unseen modules: 12.7% passed before training, 73.0% after. Writeup, model, data: <WRITEUP LINK>
+On 215 unseen modules: 3.3% passed before training, 78.6% after. Writeup, model, data: <WRITEUP LINK>
 
 ## Reply 1
 
-How it works: scenarios with hidden behaviour tests, data written by gpt-oss-120b and kept only when the migrated code passes those tests in a sandbox, then LoRA SFT with Halo on 8 H100s. Answers that log private keys or use a fixed nonce are dropped even when the tests pass.
+How it works: scenarios with hidden behaviour tests, data written by gpt-oss-120b and kept only when the migrated code passes those tests in a sandbox, then LoRA SFT with Halo on 8 H100s.
 
 ## Reply 2
 
-Still weak: hybrid HPKE key transport, where the key must stay a pair. 39% at best. The untrained model with the API docs in its prompt reaches 55%. The exam has 18 scenarios, not 215 independent tests, and a rerun moves the score by about 3 points.
+Still weak: key transport (59%) and keeping old data readable (46 of 96). Coding on HumanEval+ fell from 84.8 to 76.2. It suggests a migration; a person still has to review it.
 
 ## Reply 3
 
-Built for the White Circle Halo Competition (track ft-gpt-oss). Trained with Halo on Modal, data from Nebius Token Factory, baselines on OpenRouter, everything hosted on Hugging Face.
+Built for the White Circle Halo Competition (track ft-mistral). Trained with Halo on Modal, data from Nebius Token Factory, hosted on Hugging Face.

@@ -5,82 +5,57 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: ft-gpt-oss
-- Model: openai/gpt-oss-20b
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: modal, nebius, openrouter
+- Track: ft-mistral
+- Model: mistralai/Ministral-3-14B-Instruct-2512-BF16
+- Best-use tracks: modal, nebius
 - Team lead: @RatulShashank
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: mistral
 
 ## What changed and why
 
-We post-train gpt-oss-20b with Halo's SFT (LoRA on attention and on the experts, 8-way expert parallelism) to move
-Python code that uses `cryptography` from quantum-vulnerable public-key algorithms to ML-KEM, ML-DSA or hybrid HPKE,
-and to leave safe code unchanged. Training data is generated per scenario by an open-weights model and kept only when
-the migrated module passes that scenario's behaviour tests in a sandbox. Halo's own code is not modified; the project
-is in `pqc/` and the training config is `competition/pqc-sft.yaml`.
+We post-train Ministral 3 14B with Halo's SFT (LoRA on the language model, merged) so that it moves Python code that
+uses `cryptography` from quantum-vulnerable public-key algorithms to ML-KEM, ML-DSA or hybrid HPKE, and leaves safe
+code unchanged. Training data is written per scenario by an open-weights model and kept only when the migrated module
+passes that scenario's behaviour tests in a sandbox. Halo's training code is unchanged; the project is in `pqc/` and
+the config is `competition/pqc-sft-ministral3-14b.yaml`.
 
 ## Result
 
-Pass rate on the exam: 215 modules from 18 scenarios. A migrated module passes only if it passes its hidden behaviour
-tests in a sandbox.
+Pass rate on the exam, 215 modules from 18 scenarios never trained on, three scorings a side: **3.3% untrained, 78.6%
+trained** (77.7, 79.1 and 79.1). A module passes only if its hidden behaviour tests pass. Judged on code alone,
+ignoring the answer format, the untrained model reaches 12.2%. Conditions are in `submission.yaml`.
 
-Same 215 modules, same hidden tests, three answers per module on each side:
-
-| Pass rate | Before training | After training | Change |
-|---|---|---|---|
-| **Whole exam** | 12.7% (82 of 645) | **73.0% (471 of 645)** | **+60.3 points, 5.7 times as many passes** |
-| Modules that need migrating | 0% (0 of 501) | 65.3% (327 of 501) | +65.3 points |
-| Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
-
-The 3-epoch model scored 74.4%, 71.6% and 73.0% with sampling seeds 0, 1 and 2. The slip check is part of the system, not of the model: when an answer uses a name nothing defines or does not parse, the model is asked again, up to twice. Without it the same answers score 70.2% (453 of 645). The untrained model got the same retries, and its no-help score did not change.
-
-"Before" is the untrained model at low reasoning effort (10.1% at medium). With the API reference and rules in its
-prompt it reaches 39.4% to 56.3%, depending on effort (with the same retries). Without them it rewrites code that needed no change
-43% to 55% of the time; ours never did, 48 of 48.
-
-We scored on one H100 with `transformers` at temperature 0.7, and trained on 8x H100 with expert parallelism, 2,201
-examples and 3 epochs. By kind (seeds 0 / 1 / 2): key transport 43% / 41% / 39%, key agreement 89% / 77% / 77%, mixed
-79% / 67% / 79%, signature 79% / 80% / 82%, no change 100% each. Before the slip check, our 10 scenarios scored
-72.3% / 71.5% / 75.4% and the 8 written by a teammate 69.4% / 63.5% / 64.7%.
-
-The exam first had 222 modules from 19 scenarios. One teammate scenario (7 modules) could not be passed, because its
-test needs a dictionary key name that the contract never gives. We dropped it after seeing results and regraded all
-saved results without rerunning any model (`pqc/regrade.py`); no ranking changed. A DPO stage on top of the 3-epoch
-model scored 72.1% once, a tie within the noise, and is not part of the submission.
+On public general tests, instruction following holds (IFEval prompt-level strict 66.2 to 66.9) and coding falls
+(HumanEval+ 84.8 to 76.2).
 
 ## How to reproduce
 
 ```bash
 # quick check: 24 fixed exam modules, one in every nine
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --tries 2 --disposable-container
+python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container
 
 # the reported result: all 215 modules, with --seed 0, 1 and 2
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --tries 2 --disposable-container
+python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
 ```
 
-Both run in the public Halo image `hopper-1.3.0` on one H100, from this branch. For the untrained model, use
-`--model openai/gpt-oss-20b`. They run code the model wrote, so use a container you can throw away.
-
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H100 in the public Halo image `hopper-1.3.0`, from this branch. For the untrained model use
+`--model mistralai/Ministral-3-14B-Instruct-2512-BF16`. Both run code the model wrote, so use a container you can
+throw away.
 
 ## What it builds on
 
-- [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b), the base model.
+- [mistralai/Ministral-3-14B-Instruct-2512-BF16](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-BF16), the base model (Apache-2.0).
 - [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b), which wrote training modules and answers.
 - [pyca/cryptography](https://cryptography.io) 50.0.1.
 - Not the first fine-tune for this task: see arXiv 2606.07341. We use none of its data or method.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
-
-- Passing our tests does not show that the output works with other systems or implementations.
-- The reference solutions have not been reviewed by a cryptography expert.
-- The exam covers 18 scenarios; most of its modules were generated by the same model that wrote training modules.
-- Eight of those scenarios were written by a teammate whose agent could see part of our training pipeline.
-- Two scorings of the same model differ by about 3 points overall: small differences between our runs mean nothing.
+- General knowledge, math and tool use were not measured.
+- 11 of the 215 exam modules check an older data format instead of the module's current one, and some training rows
+  teach the same mistake.
+- Passing our tests does not show that the output works with other implementations, and no cryptography expert has
+  reviewed the reference solutions.
 - Python and the `cryptography` package only.
 
 ## Acknowledgment

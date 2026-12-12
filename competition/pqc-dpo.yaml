@@ -1,0 +1,42 @@
+# LoRA DPO (attention and experts, as in the SFT run) of the submitted 3-epoch model on one 8x H100 node. Launched by pqc/dpo_modal.py, which sets
+# model_name_or_path, dataset and output_dir. The LoRA adapters are the policy; with them off the model is the reference.
+model_name_or_path: pqc-migration-model/gptoss-20b-pqc-run3-3ep
+model_init_kwargs:
+  router_aux_loss_coef: 0.001
+dataset: /mnt/halo/data/dpo.jsonl
+test_size: 0.05
+chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+force_chat_template: true
+expert_parallel_size: 8
+ep_scope: node
+use_grouped_gemm: true
+beta: 0.1
+loss_type: sigmoid
+max_length: 6144
+generate_eval_examples: false
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2
+num_train_epochs: 2.0
+learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 4
+seed: 42
+output_dir: /mnt/halo/checkpoints/pqc-gptoss-20b-dpo
+eval_strategy: steps
+eval_steps: 20
+save_only_model: true
+logging_steps: 2
+report_to: none
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_up_proj
+- down_proj
+merge_expert_lora_on_save: true
