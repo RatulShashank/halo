@@ -227,6 +227,10 @@ and `2` for the three scorings, about 40 to 50 minutes each, and `--model openai
 - The exam has 18 scenarios, so its 215 modules are not 215 independent tests; the 24 "mixed" modules come from two
   scenarios.
 - Only Python and `cryptography`.
+- A fault in our tests, found on Dec 12. Some generated "old" modules write one format but also read an older one, and
+  their test checks only the older one. 11 of the 215 exam modules are affected; without them the score is 73.2%.
+  Some training rows of the same kind teach the model to drop reading of current data and still pass. Check this on any
+  module that must keep reading stored data.
 - Training narrowed the model: it is a specialist, not a general assistant. On public tests it scored lower than the untrained model (HumanEval+ 84.8% to 75.0%, IFEval prompt-level strict 74.3% to 40.9%); the saved results are in results/general/.
 
 ## Related work
