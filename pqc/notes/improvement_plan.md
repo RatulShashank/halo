@@ -354,7 +354,45 @@ The logs warned that 108 of 223 LoRA target matches were excluded because their 
 known masked-query-gradient NaN. No out-of-memory failure occurred.
 
 The plan estimated about $6 for the trial. The command did not print a billed amount, so the exact charge is
-unverified. No full Gemma training, upload or scoring has run; those steps still need the lead's approval.
+unverified. No full Gemma training or scoring has run. The lead has approved full training; it follows after the
+Ministral upload and result push. Gemma will stay on Modal and will not be uploaded to Hugging Face.
+
+### Ministral backup upload and reproduction details on Dec 12
+
+The training input for both families is `pqc/data/built2/train_v2.jsonl`: 2,201 rows, SHA-256
+`9c642fb5d259ec2977e5a2f89114fbe44e6b58c71ac6337d2c14a04e55901f7e`.
+
+The Ministral profile selected `competition/pqc-sft-ministral3-14b.yaml` and added
+`--attn_implementation=flash_attention_3` on eight H100s. Its full-training command was:
+
+```bash
+modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3 --run-name pqc-ministral3-1
+```
+
+The saved score files are `results/ministral3_1_guarded.json` and
+`results/ministral3_base_guarded.json`. Equivalent replay commands, spelling out the default exam input and
+Ministral batch size, are:
+
+```bash
+python pqc/score_modal.py --family ministral3 --data pqc/exam.jsonl --checkpoint /mnt/halo/checkpoints/pqc-ministral3-1/merged --seeds 0 1 2 --batch-size 16 --tries 2 --guard-hopper-cudnn --out results/ministral3_1_guarded.json
+python pqc/score_modal.py --family ministral3 --data pqc/exam.jsonl --effort low --seeds 0 1 2 --batch-size 16 --tries 2 --guard-hopper-cudnn --out results/ministral3_base_guarded.json
+```
+
+The original full-training and scoring launch commits were not recorded. Commit
+`0195a9c200f49f8dc78cf405ad98bdd5f2208dd8` added the scoring guard, but it is not proof of the checkout
+used to launch either scoring job. The result-recording commit is not the run commit.
+
+A uploaded the Ministral model from `halo-runs/checkpoints/pqc-ministral3-1/merged` with:
+
+```bash
+modal run --detach pqc/upload_modal.py --checkpoint pqc-ministral3-1/merged --repo Halo-Hackathon-Bak/ministral3-pqc-1
+```
+
+The upload ran from commit `378fe604fd2147f41188510fdab09bfde6f9ae98`. The upload function created the repo with
+`private=True` and returned six `model-*.safetensors` shards, `model.safetensors.index.json`, and the tokenizer
+and model config files. The unauthenticated Hub API returned HTTP 401 after upload, and the Modal app stopped
+with zero tasks. The model remains on the Modal volume as well. The upload command printed no billed amount; the
+plan estimates cents of CPU time.
 
 ## Report: B
 
