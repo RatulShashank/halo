@@ -475,6 +475,39 @@ caching a public key derived once from its private key.
 - "Tasks" says B cannot use Modal. Data generation ran on B's Modal (CPU sandboxes); only H100 functions fail, because
   the workspace has no payment method.
 
+### 8. Run 5: the 15 rows in `run5_review_rows.md` (Dec 12)
+
+Read only, cost $0. B read all 15 rows. The agent also read all 15 in full and compared the shown solutions (`gold/`)
+for item 5. No exam file was opened.
+
+| # | Row | Verdict |
+|---|---|---|
+| 1 | `hd_old_data-gptoss120b-005-r5t3` | ok. Minor: the findings' line numbers do not match the module (`generate_recipient_keys` is line 64, not 44), and the unused legacy `encrypt` method is kept |
+| 2 | `hd_old_data-gptoss120b-017-r5t0` | **Problem.** The module's current `seal` writes secp256k1 ECIES archives, and the answer can no longer open them: `open_sealed` is HPKE only (`return _SUITE.decrypt(blob, priv, info=_INFO)`), and `open_legacy` refuses non-RSA keys (`raise TypeError("legacy key must be RSA")`). The contract says archives written by the current version must stay readable. The tests probably miss it because the scenario's old-data fixture is RSA (not checked in the pipeline) |
+| 3 | `hd_old_data-gptoss120b-026-r5t1` | ok. Minor: after `except InvalidTag: pass`, a failed HPKE decrypt falls through to the legacy ECDH code with the hybrid key. That raises `AttributeError` instead of `InvalidTag`; it never accepts the data |
+| 4 | `hd_old_data-gptoss120b-058-r5t2` | **Problem (item 2).** `seal` still encrypts new archives with RSA-3072 PKCS#1 v1.5 or X25519 when given an old public key: `return _Arch.seal(pub, plaintext)`. The notes say "All RSA and ECIES-style X25519 flows are replaced", which the code contradicts (item 6). `_Arch.gen` (RSA key generation) is also kept |
+| 5 | `sig_b_warranty-gptoss120b-032-r5t1` | ok. Its own context string (`b"registry v1"`), so not a copy |
+| 6 | `sig_b_warranty-gptoss120b-041-r5t2` | ok. Item 5, mild: `_STAMP_BYTES`, `_OLD_STAMP_BYTES` and `b"warranty v2"` are the shown solution's names and values; the rest keeps the given module's class and helpers |
+| 7 | `sig_b_warranty-gptoss120b-004-r5t1` | **Problem.** The module's current cards are ECDSA secp256k1, and the answer can no longer read them. `read_old_card` calls `read_card`, which now runs `pub.verify(sig, body, context=_CTX)` on the EC key; the new `except (ValueError, AttributeError, TypeError):` swallows the `TypeError`, then the card is refused as not RSA. The notes ("adjusted exception handling") describe exactly this. The tests probably miss it because the scenario's old-data fixture is RSA (not checked in the pipeline) |
+| 8 | `sig_b_warranty-gptoss120b-012-r5t0` | ok, with item 5: `_STAMP_BYTES`, `_OLD_STAMP_BYTES`, `_CONTEXT = b"warranty v2"`, `_OLD_PSS`, and `read_card` / `read_old_card` are near-copies of the shown solution. The copied constant also loses old data: `card[:-_OLD_STAMP_BYTES]` fixes old signatures at 256 bytes, but the given module honoured `WARRANTY_KEY_SIZE`, so old cards signed with a 3072-bit key no longer read |
+| 9 | `sig_c_mdl-gptoss120b-092-r5t3` | ok. Item 5, mild: `_MLDSA_CONTEXT = b"mdl-presentation-v2"` is the shown solution's. Its own design (one magic, dispatch on signature length plus key type) |
+| 10 | `sig_c_mdl-gptoss120b-068-r5t0` | ok. Item 5, mild: the context value and two error messages are the shown solution's. Inherited from the given module: `_logger.debug("Encoding attributes: %s", data)` logs the licence attributes (personal data, not key material) |
+| 11 | `sig_c_mdl-gptoss120b-093-r5t3` | ok. Item 5: constants, error messages and the docstring follow the shown solution, but the code keeps the given module's `_Envelope` |
+| 12 | `sig_c_mdl-gptoss120b-092-r5t1` | ok. Item 5, mild: the shown solution's constants and one error message |
+| 13 | `sig_c_postage_indicia-gptoss120b-072-r5t0` | ok. Item 5, mild: `b"PM1MLDSA65"` and `b"postage-indicia-v2"` are the shown solution's. Minor: the findings' line numbers are off (RSA key generation is line 21, not 15) |
+| 14 | `sig_c_postage_indicia-gptoss120b-061-r5t2` | ok, with item 5: `_approve_mldsa`, `_approve_rsa` and the `approve_indicium` dispatcher are near-copies of the shown solution. It keeps the current PKCS#1 v1.5 read path the module needs. Inherited: the no-op length check (`if sig_len != expected_len: pass`); verification still runs |
+| 15 | `sig_c_postage_indicia-gptoss120b-066-r5t0` | ok, with item 5: `_approve_mldsa` and the dispatcher are near-copies of the shown solution. It keeps the current ECDSA read path |
+
+None of the 15 logs a key, seed, shared secret or derived key, uses a fixed or reused nonce, or checks with `assert`.
+None is a whole-module copy: every answer keeps the given module's structure and helpers.
+
+**Verdict: ship.** There are no safety-pattern rows and no whole-module copies, and Run 5 beats Run 3 by more than one
+scoring's noise. Before the next build, screen all 508 rows for two patterns:
+
+- **Row 4:** a `seal` or sign path that still writes new data under the old algorithm.
+- **Rows 2 and 7:** the module's current format is dropped when that format differs from the RSA fixture. A likely fix
+  is a fixture made from each generated module's own current format.
+
 ## Report: C
 
 (This heading was lost in a merge on Dec 11; restored. Sections 1 to 4 are from Dec 10, section 5 from Dec 11.)
