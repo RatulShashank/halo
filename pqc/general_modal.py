@@ -3,6 +3,7 @@
 usage: python pqc/general_modal.py --selftest                       the graders on known answers, CPU only, cents
        python pqc/general_modal.py --out results/general/base.json                      the untrained model
        python pqc/general_modal.py --checkpoint <HF repo> --out results/general/run3.json   a trained one
+       python pqc/general_modal.py --family ministral3 ...            the same for another family (profiles.py)
 
 Both models get the same plain user message and decode greedily, up to 3,072 new tokens; the untrained one at low
 reasoning, as in the exam. The datasets are fetched and graded inside Modal, never on this machine. HumanEval+ code runs
@@ -103,14 +104,22 @@ def grade(answers):
 
 @app.function(image=gpu_image, gpu="H100", timeout=5 * 60 * 60, retries=0, volumes={VOLUME: volume},
               secrets=[modal.Secret.from_name("huggingface-secret")])
-def generate_remote(model_path, template, requests, name, batch_size=BATCH):
+def generate_remote(model_path, template, requests, name, batch_size=BATCH, family="gptoss"):
     import sys as _sys
 
     _sys.path.insert(0, "/root")
     import generate
+    import profiles
+
+    profile = profiles.get(family)
+    if profile.native:  # these run on SDPA, whose cuDNN backend faults on Hopper; the exam was scored this way
+        from halo.models.attention.backend_setup import ensure_cudnn_sdpa_off_on_affected_hopper  # noqa: PLC0415
+
+        ensure_cudnn_sdpa_off_on_affected_hopper()
 
     volume.reload()
-    replies = generate.generate(model_path, requests, template, batch_size, 0.0, 0, None, max_new_tokens=MAX_NEW)
+    replies = generate.generate(model_path, requests, template, batch_size, 0.0, 0, None, profile,
+                                max_new_tokens=MAX_NEW)
     saved = pathlib.Path(VOLUME) / "scores" / f"{name}.json"
     saved.parent.mkdir(exist_ok=True)
     saved.write_text(json.dumps(replies), encoding="utf-8")
@@ -141,7 +150,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--checkpoint", help="the trained model (HF repo); omit for the untrained one")
-    parser.add_argument("--effort", default="low", help="untrained model only")
+    parser.add_argument("--effort", default="low", help="untrained gpt-oss only")
+    parser.add_argument("--family", default="gptoss", help="model family (profiles.py)")
+    parser.add_argument("--collect", action="store_true", help="grade the replies a detached job saved on the volume")
     parser.add_argument("--limit", type=int, default=0, help="only this many prompts of each test (a trial)")
     parser.add_argument("--out")
     args = parser.parse_args()
@@ -156,6 +167,7 @@ def main():
             print("empty answers", json.dumps(out["scores"]))
             return
         import generate
+        import profiles
         import score_modal
 
         tests = prepare.remote()
@@ -163,10 +175,15 @@ def main():
             tests = {k: v[: args.limit] for k, v in tests.items()}
         order = [(k, r) for k, rows in tests.items() for r in rows]
         requests = [{"messages": [{"role": "user", "content": r["prompt"]}], "seed": 0, "effort": args.effort} for _, r in order]
-        template = generate.TEMPLATE.read_text(encoding="utf-8") if args.checkpoint else None
-        model = args.checkpoint or generate.BASE
+        profile = profiles.get(args.family)
+        trained_format = args.checkpoint and not profile.native
+        template = generate.TEMPLATE.read_text(encoding="utf-8") if trained_format else None
+        model = args.checkpoint or profile.base
         name = pathlib.Path(args.out).stem
-        replies = score_modal.wait_for(generate_remote.spawn(model, template, requests, name))
+        if args.collect:
+            replies = json.loads(b"".join(volume.read_file(f"scores/{name}.json")))
+        else:
+            replies = score_modal.wait_for(generate_remote.spawn(model, template, requests, name, BATCH, args.family))
         answers = {k: {} for k in tests}
         for (k, r), reply in zip(order, replies):
             answers[k][r["id"]] = reply["answer"]
@@ -174,7 +191,7 @@ def main():
         out = pathlib.Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         cut = {k: sum(rep["finish"] == "length" for (kk, _), rep in zip(order, replies) if kk == k) for k in tests}
-        out.write_text(json.dumps({"model": model, "effort": None if args.checkpoint else args.effort, "max_new_tokens": MAX_NEW,
+        out.write_text(json.dumps({"model": model, "effort": None if args.checkpoint or profile.native else args.effort, "max_new_tokens": MAX_NEW,
                                    "decoding": "greedy", "prompts": {k: len(v) for k, v in tests.items()}, "ran_out_of_tokens": cut,
                                    **graded, "answers": answers}, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({"model": model, "ran_out_of_tokens": cut, **graded["scores"]}, indent=1))
