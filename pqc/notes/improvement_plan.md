@@ -334,7 +334,27 @@ A ran `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl
 It parsed 2,201 rows and 5,399,625 tokens; the median was 2,312 tokens, the longest row was 6,851,
 and 9 rows exceeded the 6,144-token limit. The required checks passed:
 `prompt_differs_from_training_row: 0` and `without_answer_marker: 0`. The check app stopped with no
-live containers and cost $0.0013. No Gemma GPU trial has run; it still needs the lead's approval.
+live containers and cost $0.0013.
+
+### Gemma 4 GPU trial on Dec 12
+
+A ran the approved three-step trial on eight H100s:
+
+```bash
+modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family gemma4 --run-name pqc-gemma4-trial --max-steps 3
+```
+
+All three steps completed. Training reported a loss of 3.234 and runtime of 18.79 seconds. The app completed with
+exit status 0, though the Modal client timed out while waiting for final app logs. The app list afterward showed
+the app stopped with zero tasks. On `halo-runs`, A verified `checkpoint-3/adapter_model.safetensors` and all
+eleven merged weight shards plus the shard index.
+
+The logs warned that 108 of 223 LoRA target matches were excluded because their weights live in child modules;
+115 modules were adapted. They also warned that cuDNN SDPA was disabled on H100 with cuDNN 9.19.0 because of a
+known masked-query-gradient NaN. No out-of-memory failure occurred.
+
+The plan estimated about $6 for the trial. The command did not print a billed amount, so the exact charge is
+unverified. No full Gemma training, upload or scoring has run; those steps still need the lead's approval.
 
 ## Report: B
 
