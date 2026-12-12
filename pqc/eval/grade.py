@@ -82,6 +82,8 @@ def run_tests_logged(code, tests, timeout=30, trusted=False):
                 cmd = ["unshare", "-rn", *cmd]
         env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
         env["MOD"] = "candidate"
+        # an image's own pytest plugins can need a network the tests do not get (rerunfailures binds a port)
+        env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
         try:
             done = subprocess.run(
                 cmd, cwd=tmp, env=env, capture_output=True, timeout=timeout,
