@@ -320,7 +320,10 @@ def role_hint(item):
     if item.get("legacy_data"):
         hint += (" Data and keys written by the old code already exist and must stay readable: keep a read path for "
                  "them in the same functions, accepting the old key objects and old formats, while everything new uses "
-                 "the new algorithms. Do not mention that you were told.")
+                 "the new algorithms. Old keys and old formats are only for reading and verifying: never sign, "
+                 "encrypt or otherwise create new data with an old key or an old algorithm, and refuse an old private "
+                 "key handed to a function that creates new data. Never log or print a key, seed, shared secret or "
+                 "derived key. Do not mention that you were told.")
     return hint
 
 

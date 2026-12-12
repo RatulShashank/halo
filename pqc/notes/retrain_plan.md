@@ -236,3 +236,13 @@ Not changed and worth knowing: Run 3's file keeps its rows from these scenarios,
 49, `sig_b_warranty` 26, `sig_c_federation` 15, `sig_c_mdl` 2, `sig_c_postage_indicia` 2). The base file stays
 identical to Run 3's so the comparison holds. A passing reference solution shows the repaired tests are consistent,
 not that they accept every correct design.
+
+## 12. Dec 12: what happened
+
+- **B's read moved** from before training to before any decision to replace Run 3 (lead's decision). The 15 rows are in
+  `run5_review_rows.md`.
+- **Data:** 508 new rows (2,709 in all). The first answers were redone for `sig_c_mdl` and `sig_c_postage_indicia`: they
+  wrote new data with old keys. `retrain/screen.py` now drops that, logged secrets and echoed instructions.
+- **Practice gate:** passed. New modules 12.9% to 31.2%, familiar modules 76.7% to 80.0% (`results/run5/`).
+- **Exam gate:** passed. 78.6% against 73.0%, by 0.6 points over the bar of 78.0%; worst scenario -10.3.
+- **Known weakness:** `kt_c_mortgage` passes 1 of 141 for Run 3 and Run 5 alike.

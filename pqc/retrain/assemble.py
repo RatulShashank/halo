@@ -17,8 +17,9 @@ import random
 import sys
 
 PQC = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(PQC / "datagen")]
+sys.path[:0] = [str(PQC / "datagen"), str(pathlib.Path(__file__).parent)]
 import pipeline  # noqa: E402
+import screen  # noqa: E402
 
 HELD_OUT_FAMILIES = {"kt_c_mortgage", "sig_c_doping_control"}  # the practice set's "hard 40"
 MAX_ANSWERS_PER_MODULE = 4
@@ -49,6 +50,17 @@ def select(base_rows, items, answers, families, exam_codes, practice_codes, rng)
             continue
         if pipeline.unsafe(answer["answer"], item):
             report["dropped: unsafe"] += 1
+            continue
+        code = pipeline.grade.FENCE.findall(answer["answer"])
+        code = [body for lang, body in code if lang == "python"]
+        if code and screen.logs_secret(code[-1]):
+            report["dropped: logs a secret-looking value"] += 1
+            continue
+        if code and screen.writes_with_old_algorithm(code[-1]):
+            report["dropped: creates new data with an old algorithm"] += 1
+            continue
+        if screen.echoes_hint(answer["answer"]):
+            report["dropped: repeats the teacher's instruction"] += 1
             continue
         similarity = gold_similarity(answer, item)
         if similarity is not None and similarity >= MAX_GOLD_SIMILARITY:

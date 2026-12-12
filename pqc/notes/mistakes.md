@@ -40,6 +40,8 @@ Roles are letters (A, B, C, lead); never write people's names.
 | Tests checked things the contract never said: a fixed byte layout of the new format, a field kept as plain text, a minimum size that rules out ML-DSA-44 (found by reading six training scenarios) | Every test must follow from the contract and the old code. Damage data by flipping a byte, not by parsing or text-replacing the new format |
 | Those test problems were reported on Dec 10, not fixed, and were about to feed a new training run on Dec 12 | A test problem found in a review is fixed, or its scenario is left out, before any data is generated from it. A plan names the scenarios it uses and the date their tests were last checked |
 | The seed dataset made Windows Defender flag thousands of files on the laptop | No third-party data or model-written code on a personal machine. Use the Modal sandbox |
+| The teacher, told to keep reading old data, also wrote new data with old keys, and some answers logged derived keys. The tests and the name-based filter passed both | Screen training answers in code for what the tests cannot see (`retrain/screen.py`), and read rows before training; a count of passing answers says nothing about these |
+| An organisation's private model storage filled up, and two uploads failed after training | Check the storage left before an upload; verify the files on the volume so a failed upload loses nothing |
 
 ## Models and formats
 
