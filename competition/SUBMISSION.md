@@ -91,3 +91,4 @@ Both run in the public Halo image `hopper-1.3.0` on one H100, from this branch. 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @RatulShashank, 2026-12-07
+- Rules read and accepted by: @sarthakjain29, 2026-12-13
