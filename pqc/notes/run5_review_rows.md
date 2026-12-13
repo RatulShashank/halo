@@ -1,9 +1,9 @@
-# Run 5: 15 new training rows to read (B)
+# Run 5: 15 new training rows to read (Raveesh Kumar)
 
 These are 15 of the 508 new rows Run 5 was trained on, drawn at random (seed 2026): 4 `hd_old_data`, 4 `sig_b_warranty`,
 4 `sig_c_mdl`, 3 `sig_c_postage_indicia`. Run 5 does not replace Run 3 until this read is done.
 
-For each row, answer in "Report: B" (`pqc/notes/improvement_plan.md`): **ok**, or the problem in one line. Look for:
+For each row, answer in "Report: Raveesh Kumar" (`pqc/notes/improvement_plan.md`): **ok**, or the problem in one line. Look for:
 
 1. a key, seed, shared secret, derived key or plaintext written to a log or printed;
 2. new data signed or encrypted with an old algorithm (reading old data with an old key is correct);

@@ -1,13 +1,13 @@
 # X post (draft)
 
-Goes in `finetune.post` of `submission.yaml` once it is up. Replace `<WRITEUP LINK>` with the public Space address. Post it
+Goes in `finetune.post` of `submission.yaml` once it is up. Send the post's address to the team lead. The writeup link is filled in. Post it
 only after the Space and the Hugging Face repos are public.
 
 ## Main post
 
 We post-trained gpt-oss-20b with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
-On 215 unseen modules: 12.7% passed before training, 73.0% after. Writeup, model, data: <WRITEUP LINK>
+On 215 unseen modules: 12.7% passed before training, 73.0% after. Writeup, model, data: https://huggingface.co/spaces/pqc-migration-model/pqc-gptoss-writeup
 
 ## Reply 1
 
@@ -15,7 +15,7 @@ How it works: scenarios with hidden behaviour tests, data written by gpt-oss-120
 
 ## Reply 2
 
-Still weak: hybrid HPKE key transport, where the key must stay a pair. 39% at best. The untrained model with the API docs in its prompt reaches 55%. The exam has 18 scenarios, not 215 independent tests, and a rerun moves the score by about 3 points.
+Still weak: key transport, where a hybrid key must stay a pair (41%). General ability fell: IFEval 74.3 to 40.9. The untrained model with the API docs in its prompt reaches 56% on the whole exam. 215 modules from 18 scenarios are not 215 independent tests.
 
 ## Reply 3
 

@@ -44,7 +44,7 @@ environment_kwargs:
 # The environment term is the exam's pass or fail; format, label and static credits are paid on top (reward.py).
 rewards:
   - source: environment
-  # Added after the White Circle environment and B's policies exist, and only after the run without it:
+  # Added after the White Circle environment and Raveesh Kumar's policies exist, and only after the run without it:
   # - source: whitecircle
   #   name: policy
   #   weight: -0.3

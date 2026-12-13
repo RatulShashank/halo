@@ -24,7 +24,7 @@ the same data: it scores higher on the exam and keeps its instruction following,
 | | |
 |---|---|
 | Writeup | [pqc-gptoss-writeup](https://huggingface.co/spaces/pqc-migration-model/pqc-gptoss-writeup) |
-| Code | [RatulShashank/halo, branch `work`](https://github.com/RatulShashank/halo/tree/work), folder `pqc/` |
+| Code | [RatulShashank/halo, branch `gpt-oss`](https://github.com/RatulShashank/halo/tree/gpt-oss), folder `pqc/` |
 | Training data | [pqc-migration-model/pqc-migration-data](https://huggingface.co/datasets/pqc-migration-model/pqc-migration-data), `built2/train_v2.jsonl` |
 | Base model | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) |
 | Team lead | @RatulShashank |

@@ -1,4 +1,4 @@
-# Sources: teammate C
+# Sources: Sarthak Jain
 
 ## Cards
 Received: 28 (share 2/3). Used: 5. Skipped: 23, mostly because 11 build or sign certificates (`CertificateBuilder`,
@@ -41,7 +41,7 @@ Skipped:
   cannot do, and one family's tests passed its `__old` sabotage. The model rewrote them from the checker's output.
 - Model calls cost $1.48 on OpenRouter.
 
-## Reference check (B and C)
+## Reference check (Raveesh Kumar and Sarthak Jain)
 Compared `datagen/prompts/rules.txt`, and the sizes on `datagen/prompts/reference_card.txt`, against FIPS 203 and
 FIPS 204 (final, August 2024, downloaded from nvlpubs.nist.gov on 2026-12-08). Mismatches: none found.
 
@@ -145,10 +145,10 @@ Rejections:
   in `kt_b_handover`: a key_agreement finding (5), a made-up module `cryptography.hazmat.primitives.hpke.serialization`
   (3).
 
-Tokens, as printed: `legacy` 328,249, `teach` 664,450, 992,699 together; 12,859,134 for all C runs.
+Tokens, as printed: `legacy` 328,249, `teach` 664,450, 992,699 together; 12,859,134 for all Sarthak Jain runs.
 
 Totals after the gap-fill: `legacy.jsonl` 724 modules, `answers.jsonl` 2,172 answers, 1,722 verified, 667 modules
 with a verified answer. Both files are uploaded to `pqc-migration-model/pqc-migration-data` under `c/`.
 
-For the lead: the teach yield here (18%) is under the guide's 3 in 10. `sig_c_doping_control` still has no verified
+For Ratul Shashank: the teach yield here (18%) is under the guide's 3 in 10. `sig_c_doping_control` still has no verified
 answer and `sig_c_mdl` has one module; most failures are hidden tests.
