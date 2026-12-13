@@ -1,6 +1,6 @@
-# LoRA SFT of Ministral 3 14B on one 8x H100 node, for the side experiment "does another model do better?".
-# Launched by pqc/train_modal.py --family ministral3, which sets dataset and output_dir. Settings follow Run 3's
-# (rows per step, 3 epochs, lr, LoRA rank), on the model's own chat template. Not the submitted model.
+# LoRA SFT of Ministral 3 14B on one 8x H100 node: the submitted ft-mistral model, pqc-migration-model/ministral3-pqc-1.
+# Launched by pqc/train_modal.py --family ministral3, which sets dataset and output_dir. Settings follow the gpt-oss
+# run's (rows per step, 3 epochs, lr, LoRA rank), on the model's own chat template.
 model_name_or_path: mistralai/Ministral-3-14B-Instruct-2512-BF16
 use_liger_kernel: false
 
