@@ -1,8 +1,9 @@
-# X post (draft): both entries, Ministral first
+# X post: both entries, Ministral first
 
-One thread. After posting, send the team lead two addresses: the **main post** (for the Ministral entry) and
-**Reply 3** (for the gpt-oss entry, since it links the gpt-oss writeup). The writeups, models and data are public.
-Post before Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT).
+Posted on Dec 13 as one post that links both writeups:
+https://x.com/0xRaveesh/status/2132177638404108633
+That address is `finetune.post` in `submission.yaml`. Below are the drafts and the background it was
+written from.
 
 ## Main post (Ministral)
 
