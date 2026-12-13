@@ -1,7 +1,5 @@
 # Migrating Python code to post-quantum cryptography with gpt-oss-20b
 
-Draft. Text in [brackets] waits for a real run.
-
 ## What and why
 
 Large quantum computers would break RSA, elliptic-curve signatures and key exchange. NIST has published replacements
@@ -50,7 +48,7 @@ Same 215 modules, same hidden tests, three answers per module on each side:
 | Modules that need migrating | 0% (0 of 501) | 65.3% (327 of 501) | +65.3 points |
 | Safe modules, correctly left alone | 56.9% (82 of 144) | 100% (144 of 144) | +43.1 points |
 
-[[BEFORE_AFTER]]
+<!-- BEFORE_AFTER -->
 
 "Before" is `openai/gpt-oss-20b` with the same task prompt and low reasoning effort, its better setting without help (at
 medium effort it passes 10.1%). Its three scorings gave 14.4%, 13.0% and 10.7%; ours gave 74.4%, 71.6% and 73.0%. The slip check is part of the system, not of the model: when an answer uses a name nothing defines or does not parse, the model is asked again, up to twice. Without it the same answers score 70.2% (453 of 645). The untrained model got the same retries, and its no-help score did not change. Every pass
@@ -127,7 +125,7 @@ new code**. Precision, recall and F1 only describe the decision. Calling "needs 
 
 The right answer for the decision is a label written with each scenario. For the code it is the hidden tests.
 
-[[MATRICES]]
+<!-- MATRICES -->
 
 | Model, three scorings (645 answers) | Precision | Recall | F1 | New code works (of modules that need migrating) |
 |---|---|---|---|---|
