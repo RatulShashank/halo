@@ -54,7 +54,7 @@ base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container"       # ONE command that reproduces your result
+  command: "python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -102,14 +102,14 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "Halo-Hackathon-Bak/ministral3-pqc-1"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "pqc-migration-model/ministral3-pqc-1"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/pqc-sft-ministral3-14b.yaml"            # path of the Halo config you trained with
   command: "modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3 --run-name pqc-ministral3-1"           # the training command you ran. Its seed goes in result.seed.
   dataset: "pqc-migration-model/pqc-migration-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "pqc/datagen/pipeline.py"      # path of the code that generated it
   generated_with: ["Nebius Token Factory: openai/gpt-oss-120b"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "pqc/exam.jsonl"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup

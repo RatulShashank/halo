@@ -67,7 +67,7 @@ the model was chosen after looking at exam results.
 ## Reproduce
 
 ```bash
-python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
+python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
 ```
 
 Run it with `--seed 0`, `1` and `2`, and with `--model mistralai/Ministral-3-14B-Instruct-2512-BF16` for the untrained

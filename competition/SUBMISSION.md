@@ -32,10 +32,10 @@ On public general tests, instruction following holds (IFEval prompt-level strict
 
 ```bash
 # quick check: 24 fixed exam modules, one in every nine
-python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container
+python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container
 
 # the reported result: all 215 modules, with --seed 0, 1 and 2
-python pqc/eval/score.py --family ministral3 --model Halo-Hackathon-Bak/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
+python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
 ```
 
 One H100 in the public Halo image `hopper-1.3.0`, from this branch. For the untrained model use
