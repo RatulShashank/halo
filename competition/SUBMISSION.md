@@ -53,8 +53,8 @@ model scored 72.1% once, a tie within the noise, and is not part of the submissi
 ## How to reproduce
 
 ```bash
-# quick check: 24 fixed exam modules, one in every nine
-python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 24 --tries 2 --disposable-container
+# quick check: 12 fixed exam modules, one in every eighteen
+python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --sample 12 --tries 2 --disposable-container
 
 # the reported result: all 215 modules, with --seed 0, 1 and 2
 python pqc/eval/score.py --model pqc-migration-model/gptoss-20b-pqc-run3-3ep --seed 0 --tries 2 --disposable-container

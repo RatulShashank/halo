@@ -209,7 +209,7 @@ Scored on one H100 with `transformers`, temperature 0.7, top-p 0.95, up to 6,144
 trained for three epochs on `built2/train.jsonl` (2,201 rows) with `competition/pqc-sft.yaml`, launched through
 `pqc/train_modal.py`; the file is in the dataset repository `pqc-migration-model/pqc-migration-data`. Use `--seed 0`, `1`
 and `2` for the three scorings, about 40 to 50 minutes each, and `--model openai/gpt-oss-20b` for the untrained model. Adding
-`--sample 24` scores a fixed 24 modules as a quick check.
+`--sample 12` scores a fixed 12 modules as a quick check.
 
 ## Limits
 
