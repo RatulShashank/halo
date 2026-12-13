@@ -583,7 +583,7 @@ Not started.
 The test of `sig_a_chart_archive` (7 items) passes the new public key under the dictionary name `mldsa65-v2`, which the
 contract and the old code never mention. Our models passed 0 of 28 attempts and the untrained model with the reference
 0 of 21. We dropped the scenario and regraded every saved result from its stored verdicts, with no model run
-(`pqc/regrade.py`; copies in `results/regraded/`, originals untouched). `pqc/exam.jsonl` is now 215 items over 18
+(`pqc/regrade.py`; originals untouched; the regraded copies are left out of the published repository for size, and `pqc/regrade.py` rebuilds them). `pqc/exam.jsonl` is now 215 items over 18
 scenarios (our 10: 130 items; Sachin Pandey's 8: 85), sha256 `b6a00a09652aec9c...`. This was decided after seeing results. No model
 passed those items, so removing them raises the higher scores more: our lead grows by about half a point.
 
