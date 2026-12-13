@@ -66,8 +66,16 @@ the model was chosen after looking at exam results.
 
 ## Reproduce
 
+The reported result, all 215 modules, about 20 minutes (`eval_command`):
+
 ```bash
 python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --tries 2 --disposable-container
+```
+
+The quick check, 24 fixed modules, about 3.5 minutes (`run.command`):
+
+```bash
+python pqc/eval/score.py --family ministral3 --model pqc-migration-model/ministral3-pqc-1 --seed 0 --sample 24 --tries 2 --disposable-container
 ```
 
 Run it with `--seed 0`, `1` and `2`, and with `--model mistralai/Ministral-3-14B-Instruct-2512-BF16` for the untrained
@@ -106,8 +114,8 @@ Team lead: @RatulShashank (Ratul Shashank)
 
 | Platform | What we used it for |
 |---|---|
-| Modal | All GPU work: training on 8x H100, exam scoring and general tests on 1x H100. Every model-written module, answer and test ran in Modal CPU sandboxes. The two exam scorings were billed $10.04. |
-| Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`. |
-| OpenRouter | An early comparison of untrained models, before training, on a smaller version of the exam. |
+| Modal | All GPU work: training on 8x H100, exam scoring and general tests on 1x H100. Every model-written module, answer and test ran in Modal CPU sandboxes. Training cost an estimated $11.16 (1,171 seconds on 8x H100 at the listed rate); the two exam scorings were billed $10.04. Modal billed $147 for the whole project, both entries and every experiment, from Dec 6 to 13. |
+| Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`: about 15 million tokens in Ratul Shashank's runs plus Raveesh Kumar's and Sarthak Jain's shares, about $13 in all (our estimate from token counts). The same data trains the gpt-oss entry. |
+| OpenRouter | An early comparison of untrained models, before training, on a smaller version of the exam, about $1.80 for all the models. |
 | Hugging Face | Hosts the model, the data and this page. |
 | Halo | The training: `scripts/training/sft.py` with `competition/pqc-sft-ministral3-14b.yaml`. |
