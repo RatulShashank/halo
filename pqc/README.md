@@ -25,8 +25,6 @@ only inside a disposable container.
 | Path | Holds |
 |---|---|
 | `reference/` | Runnable API card; the name list the static checker reads |
-| `guide.html` | Visual explanation of the method and where we are |
-| `TEAM_TASKS.md`, `SEEDS.md` | Who does what; which sources each teammate reads |
 | `check_family.py` | Checks a teammate's families |
 | `train_modal.py` | Checks and runs training on Modal |
 | `coverage.csv` | What each of the first 40 families covers |
@@ -39,7 +37,7 @@ only inside a disposable container.
 | `eval/` | Grading shared by data verification and the eval |
 | `notes/runlog.md` | Every job: cost, result, decision |
 
-The training config is `competition/pqc-sft.yaml`. Results so far: [RESULTS.md](RESULTS.md). Contributor guide: [AGENTS.md](AGENTS.md).
+The training configs are `competition/pqc-sft-ministral3-14b.yaml` (Ministral 3 14B) and `competition/pqc-sft.yaml` (gpt-oss-20b). Results: [RESULTS.md](RESULTS.md).
 
 ## Eval (v0)
 
