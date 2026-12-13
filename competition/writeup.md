@@ -100,7 +100,7 @@ The data file is in `pqc-migration-model/pqc-migration-data` (SHA-256
 (Apache-2.0, the comparison above); pyca/cryptography 50.0.1; Halo 1.3.0; general chat rows from
 `HuggingFaceH4/ultrachat_200k` (MIT); IFEval and HumanEval+ for the general tests.
 
-Team lead: @RatulShashank
+Team lead: @RatulShashank (Ratul Shashank)
 
 ## Platforms used
 

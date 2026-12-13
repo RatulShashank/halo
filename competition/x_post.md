@@ -1,13 +1,13 @@
 # X post (draft)
 
-Goes in `finetune.post` of `submission.yaml` once it is up. Replace `<WRITEUP LINK>` with the public Space address. Post it
+Goes in `finetune.post` of `submission.yaml` once it is up. Send the post's address to the team lead. The writeup link is filled in. Post it
 only after the Space and the Hugging Face repos are public.
 
 ## Main post
 
 We post-trained Ministral 3 14B with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
-On 215 unseen modules: 3.3% passed before training, 78.6% after. Writeup, model, data: <WRITEUP LINK>
+On 215 unseen modules: 3.3% passed before training, 78.6% after. Writeup, model, data: https://huggingface.co/spaces/pqc-migration-model/pqc-migration-writeup
 
 ## Reply 1
 

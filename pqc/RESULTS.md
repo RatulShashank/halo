@@ -263,20 +263,20 @@ unchanged. The 20-step trial model was trained on pilot rows that included such 
 
 | | Modules kept | Answers verified | Cost |
 |---|---|---|---|
-| B, small run (shard 1/2, 105 asked) | 74 (70%) | 160 of 222 (72%) | tokens only: 1.35M |
-| C, small run (shard 2/2, 100 asked) | 56 (56%) | 138 of 168 (82%) | |
-| C, full run (`--modules 1500`) | 685 in all | 1,701 of 2,055 (83%); 651 modules solved | $5.09 with VAT, 11.9M tokens |
+| Raveesh Kumar, small run (shard 1/2, 105 asked) | 74 (70%) | 160 of 222 (72%) | tokens only: 1.35M |
+| Sarthak Jain, small run (shard 2/2, 100 asked) | 56 (56%) | 138 of 168 (82%) | |
+| Sarthak Jain, full run (`--modules 1500`) | 685 in all | 1,701 of 2,055 (83%); 651 modules solved | $5.09 with VAT, 11.9M tokens |
 
 `kt_b_handover` kept nothing: the pipeline accepted only top-level functions, so a contract naming a class was always
 rejected. Fixed afterwards; the scenario needs a rerun.
 
-B's reference check: the card says decapsulate never raises, but it raises ValueError on a wrong-length ciphertext; the
-card omits the 255-byte limit on an ML-DSA context. C's rules check against FIPS 203 and 204: no mismatch.
+Raveesh Kumar's reference check: the card says decapsulate never raises, but it raises ValueError on a wrong-length ciphertext; the
+card omits the 255-byte limit on an ML-DSA context. Sarthak Jain's rules check against FIPS 203 and 204: no mismatch.
 
 ## Training run 1 (2026-12-09)
 
 Halo 1.3.0, LoRA on attention and experts (r=64), 8x H100, expert parallelism 8. Data: `pqc/data/built/train.jsonl`,
-built from B's and C's verified answers (1,357 modules, 1,185 after near-copy removal, 795 after balancing): 1,759 rows,
+built from Raveesh Kumar's and Sarthak Jain's verified answers (1,357 modules, 1,185 after near-copy removal, 795 after balancing): 1,759 rows,
 of which 264 are everyday chat (15%), 3.56M tokens. 2 epochs, 72 steps, learning rate 1e-4, packing on.
 
 | | |
@@ -381,7 +381,7 @@ On the 33 hard items the untrained model with documentation gained 1 answer (7 w
 
 ## Run 2 on the 222-item exam (2026-12-09)
 
-`exam.jsonl` is now 222 items over 19 families: our 10 (130 items) and A's 9 (92 items), 39 hand-written and at most
+`exam.jsonl` is now 222 items over 19 families: our 10 (130 items) and Sachin Pandey's 9 (92 items), 39 hand-written and at most
 10 generated per family; sha256 23f17199...f9f7. Run 2 (`checkpoint-92`) scored once, 3-times length limit, 20 minutes of
 generation plus grading, about $3 (`results/full2_exam222.json`).
 
@@ -389,17 +389,17 @@ generation plus grading, about $3 (`results/full2_exam222.json`).
 |---|---|
 | All 222 | **67.1%** (149) |
 | Our 10 families | 70.8% (92 of 130) |
-| A's 9 families | 62.0% (57 of 92) |
+| Sachin Pandey's 9 families | 62.0% (57 of 92) |
 | No change | 100% (48 of 48) |
 | Mixed | 87.5% (21 of 24) |
 | Key agreement | 73.1% (19 of 26) |
-| Signature | 71.4% (45 of 63): ours 26 of 26, A's 19 of 37 |
-| Key transport | **26.2%** (16 of 61): ours 9 of 39, A's 7 of 22 |
+| Signature | 71.4% (45 of 63): ours 26 of 26, Sachin Pandey's 19 of 37 |
+| Key transport | **26.2%** (16 of 61): ours 9 of 39, Sachin Pandey's 7 of 22 |
 
 Failures: 65 at the hidden tests, 7 at the static check, 1 label. Key transport is the weak kind on both sets of
 families. `kt_escrow_service` 0 of 13, `kt_a_dispatch_round` 1 of 11, `kt_legal_hold` 2 of 13, `sig_a_chart_archive` 0 of 7.
-A's signature families are well below ours (`sig_a_banking_ledger` 4 of 11, `sig_a_voice_preset_rollout_a` 4 of 8),
-which is the independent check working. A's side saw our training data when writing; see the disclosure item.
+Sachin Pandey's signature families are well below ours (`sig_a_banking_ledger` 4 of 11, `sig_a_voice_preset_rollout_a` 4 of 8),
+which is the independent check working. Sachin Pandey's side saw our training data when writing; see the disclosure item.
 
 ## Training run 3: three epochs (2026-12-09)
 
@@ -411,7 +411,7 @@ Checkpoint `pqc-gptoss-20b-full3-3ep/checkpoint-138`. Scored once on the 222-ite
 |---|---|---|
 | All 222 | 67.1% (149) | **68.9%** (153) |
 | Our 10 families | 70.8% | 72.3% |
-| A's 9 families | 62.0% | 64.1% |
+| Sachin Pandey's 9 families | 62.0% | 64.1% |
 | Key transport | 26.2% (16 of 61) | **39.3%** (24 of 61) |
 | Key agreement | 73.1% | **88.5%** (23 of 26) |
 | Mixed | 87.5% (21 of 24) | **62.5%** (15 of 24) |
@@ -436,14 +436,14 @@ written; about $4 lost); the retry saved normally (108 steps, 298 s, held-out lo
 | | Run 2 (2 ep) | Run 3 (3 ep) | **Run 4 (more kt data, 2 ep)** |
 |---|---|---|---|
 | All 222 | 67.1% | **68.9%** | 64.4% (143) |
-| Our 10 / A's 9 | 70.8% / 62.0% | 72.3% / 64.1% | 68.5% / 58.7% |
+| Our 10 / Sachin Pandey's 9 | 70.8% / 62.0% | 72.3% / 64.1% | 68.5% / 58.7% |
 | Key transport | 26.2% | **39.3%** | 32.8% (20 of 61) |
 | Key agreement | 73.1% | **88.5%** | 65.4% (17 of 26) |
 | Mixed | **87.5%** | 62.5% | 66.7% (16 of 24) |
 | Signature | **71.4%** | 68.3% | 66.7% (42 of 63) |
 | No change | 100% | 100% | 100% |
 
-Against run 2, 16 items improved and 22 got worse. Key transport rose on our families (9 to 13 of 39) and not on A's
+Against run 2, 16 items improved and 22 got worse. Key transport rose on our families (9 to 13 of 39) and not on Sachin Pandey's
 (7 of 22, as run 2); `kt_escrow_service` is still 0 of 13. Reading: 214 more key-transport rows did not move the
 exam beyond what one-attempt noise allows (runs differ by 2 to 6 points with no change in the method), and the changed
 mix cost key agreement and signature. Run 3 remains the best score so far.
@@ -456,7 +456,7 @@ The same checkpoint (run 3, 3 epochs), the same 222 items, sampling seed 0 then 
 | | Seed 0 | Seed 1 |
 |---|---|---|
 | All 222 | 68.9% (153) | 66.2% (147) |
-| Our 10 / A's 9 | 72.3% / 64.1% | 71.5% / 58.7% |
+| Our 10 / Sachin Pandey's 9 | 72.3% / 64.1% | 71.5% / 58.7% |
 | Key transport | 39.3% (24 of 61) | 32.8% (20) |
 | Key agreement | 88.5% (23 of 26) | 73.1% (19) |
 | Mixed | 62.5% (15 of 24) | 62.5% (15) |
@@ -490,14 +490,14 @@ the 3-times length limit, unchanged by it); trained numbers are the same items f
 Trained models are above the best untrained setting by 13 to 23 points. The same 2-epoch model scored 60% (after the
 length re-grade) on these 30 in the earlier 54-item scoring and 80% here, so one scoring on 30 items spreads about 10
 points; the comparison is clear in direction and rough in size. The untrained model on the full 222 items is handed to
-the team (plain: A; with reference: C).
+the team (plain: Sachin Pandey; with reference: Sarthak Jain).
 
 ## Untrained baselines on the 222-item exam (2026-12-10)
 
 `openai/gpt-oss-20b` on OpenRouter, native template, 222 items, three seeds, reasoning low and medium (1,332 answers per
 row), graded with the 3-times length limit. Files: `results/base222_{plain,docs}.json`. Cost $0.46 and $0.52.
 
-| | All | Our 10 | A's 9 | Key transport | Key agreement | Mixed | Signature | No change |
+| | All | Our 10 | Sachin Pandey's 9 | Key transport | Key agreement | Mixed | Signature | No change |
 |---|---|---|---|---|---|---|---|---|
 | No help, low | 12.3% | 10.8% | 14.5% | 0% | 0% | 0% | 0% | 56.9% |
 | No help, medium | 9.8% | 8.2% | 12.0% | 0% | 0% | 0% | 0% | 45.1% |
@@ -531,14 +531,14 @@ Pass rate in percent.
 - **Nemotron's 0% is not a measure of the model.** All 30 easy answers were empty and 19 hit the 8,192-token limit, so it
   appears to spend its whole allowance thinking. Not rerun with a larger limit.
 - **Inkling-2-Mini is probably undersold:** 24 of 30 easy answers did not parse as our JSON format. Not investigated.
-- Gemma 4 26B-A4B was stopped after its two no-documentation runs (about 25 minutes were left): the lead stopped it to
+- Gemma 4 26B-A4B was stopped after its two no-documentation runs (about 25 minutes were left): Ratul Shashank stopped it to
   save time. Without documentation it has the best easy score here, but 37 of 99 hard answers hit the token limit.
 - The earlier gpt-oss-20b numbers were not rerun in the same session, and a few items is noise. Total spend on these runs
   about $1.80, under the $3 limit. No model other than gpt-oss-20b is trained: that would change the track.
 
 ## The easy 30 and the unseen hard 9 on the 222-item exam (2026-12-10)
 
-Computed from the saved scoring files, no new run. The easy 30 are the 30 hand-written modules of the ten lead
+Computed from the saved scoring files, no new run. The easy 30 are the 30 hand-written modules of the ten of Ratul Shashank's
 scenarios (`family_items(split="eval")`). The hard items are those of the families marked `hard` in their scenario
 file: 33 items, of which 24 belong to scenarios we trained on. The unseen hard 9 are the items of the three hard
 scenarios in the eval split: `kt_escrow_service`, `kt_legal_hold` and `sig_badge_access`. Pass rates, one seed per
@@ -584,17 +584,17 @@ The test of `sig_a_chart_archive` (7 items) passes the new public key under the 
 contract and the old code never mention. Our models passed 0 of 28 attempts and the untrained model with the reference
 0 of 21. We dropped the scenario and regraded every saved result from its stored verdicts, with no model run
 (`pqc/regrade.py`; copies in `results/regraded/`, originals untouched). `pqc/exam.jsonl` is now 215 items over 18
-scenarios (our 10: 130 items; A's 8: 85), sha256 `b6a00a09652aec9c...`. This was decided after seeing results. No model
+scenarios (our 10: 130 items; Sachin Pandey's 8: 85), sha256 `b6a00a09652aec9c...`. This was decided after seeing results. No model
 passed those items, so removing them raises the higher scores more: our lead grows by about half a point.
 
-| Model | All 215 | Our 10 | A's 8 | Key transport | Key agreement | Mixed | Signature | No change |
+| Model | All 215 | Our 10 | Sachin Pandey's 8 | Key transport | Key agreement | Mixed | Signature | No change |
 |---|---|---|---|---|---|---|---|---|
 | Untrained, no help, low / medium | 12.7 / 10.1 | 10.8 / 8.2 | 15.7 / 12.9 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 57 / 45 |
 | Untrained, reference and rules, low / medium | 37.8 / 54.9 | 36.4 / 55.9 | 40.0 / 53.3 | 3.3 / 29.0 | 3.8 / 34.6 | 6.9 / 30.6 | 63.1 / 66.1 | 86 / 98 |
 | Run 2 (2 epochs) | 69.3 | 70.8 | 67.1 | 26.2 | 73.1 | 87.5 | 80.4 | 100 |
 | **Run 3, seed 0** | 71.2 | 72.3 | 69.4 | 39.3 | 88.5 | 62.5 | 76.8 | 100 |
 | **Run 3, seed 1** | 68.4 | 71.5 | 63.5 | 32.8 | 73.1 | 62.5 | 80.4 | 100 |
-| **Run 3, seed 2** (third scoring, lead's Modal) | 71.2 | 75.4 | 64.7 | 36.1 | 76.9 | 70.8 | 82.1 | 100 |
+| **Run 3, seed 2** (third scoring, Ratul Shashank's Modal) | 71.2 | 75.4 | 64.7 | 36.1 | 76.9 | 70.8 | 82.1 | 100 |
 | Run 4 (more key-transport data) | 66.5 | 68.5 | 63.5 | 32.8 | 65.4 | 66.7 | 75.0 | 100 |
 | DPO on run 3 (371 teacher pairs) | 72.1 | 73.1 | 70.6 | 36.1 | 88.5 | 70.8 | 80.4 | 100 |
 

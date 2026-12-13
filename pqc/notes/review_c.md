@@ -1,6 +1,6 @@
-# Review by teammate C (2026-12-10)
+# Review by Sarthak Jain (2026-12-10)
 
-Report for the lead. No file other than this one was changed, and no model-written code was run.
+Report for Ratul Shashank. No file other than this one was changed, and no model-written code was run.
 
 ## Job 1: security review of 60 passing answers
 
@@ -32,7 +32,7 @@ and derive the key with HKDF. The HKDF `salt` is `None` and its `info` is a fixe
 
 - Risk: low to medium. The key still depends on both secrets, so it stays safe if one of the two algorithms
   is broken. But the answers break the project's own rule, and the tests do not catch this.
-- To check (lead): does the gold for these scenarios bind the transcript? I did not open the eval folders. If the gold
+- To check (Ratul Shashank): does the gold for these scenarios bind the transcript? I did not open the eval folders. If the gold
   does bind it, a test that checks it is missing. If it does not, the gold and the rules disagree.
 
 ### B. Ledger: new and old signatures share one label (4 of 4)
@@ -97,7 +97,7 @@ not a model problem.
 
 - SUBMISSION, "temperature 0.7" for the trained scoring. RESULTS.md gives 0.7 only for the OpenRouter probe, and gives
   no sampling settings for `score_modal.py`.
-- Platforms row: Modal "about $40 in total", Nebius "about 15 million tokens in the lead's runs" and "about $13 in
+- Platforms row: Modal "about $40 in total", Nebius "about 15 million tokens in Ratul Shashank's runs" and "about $13 in
   total, estimated". None of these is in RESULTS.md. Also, Nebius dollars do not have to be estimated: the billing page
   shows them. For C, it shows $5.09 with VAT ($4.31 before VAT) for 11.9M tokens (`sources_c.md`). The gap-fill
   (+0.99M tokens) was not yet on the page when last checked.
@@ -119,5 +119,5 @@ not a model problem.
 - "Safety filters" says answers that log keys, use fixed nonces or use `assert` are dropped. That matches Job 1: none
   of the 60 has these problems. But the filters do not catch A (no transcript in the KDF) or B (an old signature that
   cannot be retired). A short line in "Limits" would be honest.
-- Limits says "No cryptography expert has reviewed the reference solutions". This review (Job 1) is by a teammate, not
+- Limits says "No cryptography expert has reviewed the reference solutions". This review (Job 1) is by Sarthak Jain, not
   an expert, so the statement is still true.

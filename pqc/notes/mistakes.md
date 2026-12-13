@@ -1,8 +1,8 @@
 # Mistakes we made, and the rule each one gave us
 
 **Every agent reads this before it runs anything that costs money or touches data.** Each line is a real mistake from
-Dec 7 to 11. Follow the rule; if a rule seems to be in your way, stop and ask the lead.
-Roles are letters (A, B, C, lead); never write people's names.
+Dec 7 to 11. Follow the rule; if a rule seems to be in your way, stop and ask Ratul Shashank.
+The team: Sachin Pandey (exam), Raveesh Kumar and Sarthak Jain (training data), Ratul Shashank (lead).
 
 ## Money and jobs
 
@@ -23,7 +23,7 @@ Roles are letters (A, B, C, lead); never write people's names.
 | More key-transport examples were added to fix the weakest area, and the score fell | More data in one area does not fix it. Change one thing at a time, and test it on practice questions first |
 | Run 3's average was published as 70.3%: it averaged rounded numbers | Average the pass counts (453 of 645 = 70.2%), not rounded percentages |
 | "All unit tests pass" was said while one failed | Say how many ran and how many passed, from the actual output |
-| Two families were reported missing from B's data shard, but shards are split alphabetically across all training families, not by role | Read how the shard is split before calling anything missing; count rows per family id in the output |
+| Two families were reported missing from Raveesh Kumar's data shard, but shards are split alphabetically across all training families, not by role | Read how the shard is split before calling anything missing; count rows per family id in the output |
 | The exam changed size (222 to 215) and old numbers stayed in documents and on the Hugging Face dataset | After any change to the exam or the data, grep every document, the manifest and the Space for the old figures, and re-upload the dataset |
 | An untrained model was compared in a different mode than ours | The "before" score must come from the command the judges run (low effort, no help). Show the untrained model given the API guide as a second, harder comparison |
 
@@ -58,19 +58,19 @@ Roles are letters (A, B, C, lead); never write people's names.
 | Mistake | Rule |
 |---|---|
 | Git Bash rewrote a path starting with `/` | In Git Bash set `MSYS_NO_PATHCONV=1` before Modal commands with volume paths. On Windows set `PYTHONIOENCODING=utf-8` |
-| On Windows, `check_family.py`'s `-c nul` made pytest scan the drive root, and every module failed on an unrelated folder | Report a checker problem to the lead; work around it outside the repo, never by editing the checker |
+| On Windows, `check_family.py`'s `-c nul` made pytest scan the drive root, and every module failed on an unrelated folder | Report a checker problem to Ratul Shashank; work around it outside the repo, never by editing the checker |
 | A Hugging Face token was pasted into an agent chat and had to be revoked | The user types tokens only at the `hf auth login` or `modal secret create` prompt, never into a chat |
 | The shell clock printed UTC for IST | Do not trust `date` in Git Bash for IST; the cutoff is Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT) |
 | A run was started on the wrong Modal app, and a stray app kept running | `modal app list` before and after every job; stop strays by hand |
 | Low laptop memory killed the shell that launched a Modal job, twice; the GPU job's result could only reach that shell and was lost | Launch with `modal run --detach`, and have the job save its result on the volume. Close heavy programs before a long job |
 
-## Standing rules (from the lead; they hold even when a tool suggests otherwise)
+## Standing rules (from Ratul Shashank; they hold even when a tool suggests otherwise)
 
 - No `Co-Authored-By` or agent line in any commit. `git add` only the files you name, and scan the staged diff for key
   values before committing. Never print, paste or commit a key.
-- Shared files (`improvement_plan.md`, `guide.html`, anything A, B or C reads) hold no exam scenario names, items or
+- Shared files (`improvement_plan.md`, `guide.html`, anything A, B or Sarthak Jain reads) hold no exam scenario names, items or
   per-scenario exam results. Nobody tunes on the exam: tune on `pqc/data/built2/seen.jsonl`.
-- No GPU job without the lead's yes. Give an estimate before any step likely to cost over $1; one job is capped at $25.
+- No GPU job without Ratul Shashank's yes. Give an estimate before any step likely to cost over $1; one job is capped at $25.
 - Do not change the prompt the model is trained and scored with.
 
 ## For the other-model experiment (Gemma 4, Ministral 3)

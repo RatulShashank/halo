@@ -1,4 +1,4 @@
-# Sources: teammate A
+# Sources: Sachin Pandey
 
 ## Cards
 
@@ -10,7 +10,7 @@ Modal returned 28 cards from share 3/3. Three supplied naming and structure idea
 | `159b407b81` | Keep the key inside the object that uses it | `kt_a_flood_locker` | Class that holds keys |
 | `523596cf67` | Use RSA to encrypt messages for a specific recipient | `kt_a_dispatch_round` | Several recipients |
 
-The remaining six families use original scenario ideas. Three fresh Luna sessions drafted the nine families using Role A's instructions. The files are marked `split: eval`.
+The remaining six families use original scenario ideas. Three fresh Luna sessions drafted the nine families using Sachin Pandey's instructions. The files are marked `split: eval`.
 
 ## Real-world patterns these families cover
 

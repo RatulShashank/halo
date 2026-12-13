@@ -86,11 +86,11 @@ model's score, and our saved scores on the same 24 questions:
 
 ## 5. Report it
 
-Copy this table into your message to the lead, one row per model, and attach `answers.md` and the `.json` report.
+Copy this table into your message to Ratul Shashank, one row per model, and attach `answers.md` and the `.json` report.
 
 | Model (exact name) | Reasoning setting | Way (A, B) | Date | Questions answered | Passed | Pass rate | Run by | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Claude Sonnet 5.5 | default (as the chat reported it) | A | 2026-12-11 | 24/24 | 20/24 | 83.3% | lead | Four misses: Q06, Q11, Q22 wrong role label (`key_agreement`); Q18 said migrate, expected no_change. Report: `results/frontier/sonnet-5-5-default_quick.json` |
+| Claude Sonnet 5.5 | default (as the chat reported it) | A | 2026-12-11 | 24/24 | 20/24 | 83.3% | Ratul Shashank | Four misses: Q06, Q11, Q22 wrong role label (`key_agreement`); Q18 said migrate, expected no_change. Report: `results/frontier/sonnet-5-5-default_quick.json` |
 
 Models the team may run (add your own):
 

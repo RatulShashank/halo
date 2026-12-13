@@ -1,10 +1,10 @@
 # Improving the model: plan and shared results (Dec 10 to 13)
 
-The one file all four of us read and update. It joins the lead's ideas with C's plan for hard cases.
+The one file all four of us read and update. It joins Ratul Shashank's ideas with Sarthak Jain's plan for hard cases.
 
 **Rules for this file**
 
-- Edit only your own section, on your own branch, then push and tell the lead. The lead merges and fills in "Results".
+- Edit only your own section, on your own branch, then push and tell Ratul Shashank. Ratul Shashank merges and fills in "Results".
 - Write what you ran, the numbers, the cost, and what failed. Only numbers from a real run.
 - No exam scenario names, exam items or per-scenario exam results here. Role letters, no names, no keys.
 - All times are IST. Cutoff: Dec 14, 1:29 PM. We submit on Dec 12; Dec 13 is spare.
@@ -28,12 +28,12 @@ others. Key files are not short of rows: three scenarios give 140.
 
 | Idea | From | Why | Cost |
 |---|---|---|---|
-| Slip check: ask again when an answer uses an undefined name or does not parse | Lead | Built. On `seen.jsonl` 3 of 4 retried answers then passed. Replaying saved exam answers suggests about +2.5 points | about $1 |
+| Slip check: ask again when an answer uses an undefined name or does not parse | Ratul Shashank | Built. On `seen.jsonl` 3 of 4 retried answers then passed. Replaying saved exam answers suggests about +2.5 points | about $1 |
 | Fix training scenarios whose tests ask for something the contract never says | Both | `kt_c_mortgage`: 0 of 203 teacher answers passed, 164 of them with valid format and API use. One test encrypts new data to an old RSA key, which the contract does not mention and a good migration should refuse | free |
-| Practice set of hard scenarios the model has never trained on | C, changed | `seen.jsonl` comes from scenarios the model knows, so it cannot show whether a skill carries over | about $2 |
-| Compare teachers: `gpt-oss-120b` and `GLM-5.3-Flash` | C | Both on Nebius at about the same price | under $1 |
-| Show the teacher the training scenario's solution; let it retry with the test error | C | Goes at the cause: too few solved hard modules | a few hours |
-| Add only hard rows on top of run 3's exact set, retrain once | C | One change, so we can tell what helped | about $6 |
+| Practice set of hard scenarios the model has never trained on | Sarthak Jain, changed | `seen.jsonl` comes from scenarios the model knows, so it cannot show whether a skill carries over | about $2 |
+| Compare teachers: `gpt-oss-120b` and `GLM-5.3-Flash` | Sarthak Jain | Both on Nebius at about the same price | under $1 |
+| Show the teacher the training scenario's solution; let it retry with the test error | Sarthak Jain | Goes at the cause: too few solved hard modules | a few hours |
+| Add only hard rows on top of run 3's exact set, retrain once | Sarthak Jain | One change, so we can tell what helped | about $6 |
 
 ### Not worth exploring
 
@@ -46,7 +46,7 @@ others. Key files are not short of rows: three scenarios give 140.
 | A new "several recipients" training scenario | Chosen because of an exam weakness and built to match it. Too close to training on the exam |
 | Online RL, another base model, moving training to another provider | Too much setup for the days left |
 | Qwen3-Coder-480B as teacher | Not on Nebius (checked Dec 10) |
-| Muse Spark or MiniMax as teacher | Licence terms, according to C's check |
+| Muse Spark or MiniMax as teacher | Licence terms, according to Sarthak Jain's check |
 
 ### Last resorts (only if the retrain fails, and only before Dec 12 noon)
 
@@ -58,33 +58,33 @@ others. Key files are not short of rows: three scenarios give 140.
 
 ## Tasks
 
-Who does what follows from what each of us has seen and can run. A wrote exam scenarios, and C has reviewed exam
-answers, so neither chooses, writes or edits training examples for the hard skills. B cannot use Modal, and the data
-pipeline needs it, so the lead runs the pipeline with the fixed commands below. B has seen none of the exam, so B judges
+Who does what follows from what each of us has seen and can run. Sachin Pandey wrote exam scenarios, and Sarthak Jain has reviewed exam
+answers, so neither chooses, writes or edits training examples for the hard skills. Raveesh Kumar cannot use Modal, and the data
+pipeline needs it, so Ratul Shashank runs the pipeline with the fixed commands below. Raveesh Kumar has seen none of the exam, so Raveesh Kumar judges
 the scenarios and the answers.
 
-### B: checking by reading (no Modal, no model calls, free)
+### Raveesh Kumar: checking by reading (no Modal, no model calls, free)
 
 Read code only; never run it. Do not open `exam.jsonl`, `independent/` or `RESULTS.md`.
 
 1. **Tonight, hidden requirements.** For `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control`, `sig_b_warranty`,
    `sig_c_federation` and `hd_old_data`, read the contract, the old code and the tests. List every check that someone who
    sees only the contract and the old code could not know about. `kt_c_mortgage` had one: a test encrypted new data to
-   an old RSA key. Report file, test name and why. Finish before Dec 11, 10:00, because C repairs what you find.
+   an old RSA key. Report file, test name and why. Finish before Dec 11, 10:00, because Sarthak Jain repairs what you find.
 2. **Tonight, licences.** Open the official model pages of `gpt-oss-120b` and `GLM-5.3-Flash`. Report the licence, the
    link, and whether training on the model's output is allowed.
-3. **Dec 11, about 16:00, copies.** The lead sends you 10 passing teacher answers with the solution the teacher was
+3. **Dec 11, about 16:00, copies.** Ratul Shashank sends you 10 passing teacher answers with the solution the teacher was
    shown. Say for each: own work or copy? Also flag a logged secret, a fixed nonce, or a check made with `assert`.
    This decides a stop point, so answer within the hour.
 4. Revoke the old token you pasted earlier, if that is not done.
 5. Dec 12: agent logs.
 
-### C: teacher code and scenario repair (free)
+### Sarthak Jain: teacher code and scenario repair (free)
 
 1. **Tonight, `kt_c_mortgage`.** Remove the test that encrypts to an old RSA key, and make the solution refuse such a key.
    Keep reading old packages. Run `check_family.py`.
-2. **As B reports them,** repair other hidden requirements in your scenarios: `sig_c_doping_control` (0 of 15 answers
-   passed), `sig_c_mdl` (4 of 48) and `sig_c_postage_indicia` (3 of 27) come first. Tell the lead before changing a test.
+2. **As Raveesh Kumar reports them,** repair other hidden requirements in your scenarios: `sig_c_doping_control` (0 of 15 answers
+   passed), `sig_c_mdl` (4 of 48) and `sig_c_postage_indicia` (3 of 27) come first. Tell Ratul Shashank before changing a test.
 3. **By Dec 11, 10:00, in `datagen/pipeline.py`,** both off by default, with unit tests:
    - `teach --show-gold`: adds the training scenario's own solution to the teacher's prompt, with "do not copy it".
      It must refuse any scenario whose split is `eval`.
@@ -94,21 +94,21 @@ Read code only; never run it. Do not open `exam.jsonl`, `independent/` or `RESUL
 4. Do not write new scenarios or change the prompts' advice.
 5. Dec 12: agent logs.
 
-### A: judges' route and the documents (about $3 on A's own Modal)
+### Sachin Pandey: judges' route and the documents (about $3 on Sachin Pandey's own Modal)
 
 1. **Dec 11 morning, rehearsal.** From a clean clone, follow the steps a judge would: run `pqc/eval/score.py` on one GPU
    with run 3. Time every step, including the model download. Judges allow 30 minutes, and a full scoring takes
    about 40, so report how many items fit. Run the exam file through the command only; do not open it.
 2. Write down everything missing or unclear in the instructions.
-3. Tell the lead which project files your agent opened, and when your scenarios were written. The disclosure needs it.
+3. Tell Ratul Shashank which project files your agent opened, and when your scenarios were written. The disclosure needs it.
 4. Read `competition/writeup.md` and `SUBMISSION.md` for anything wrong or hard to follow. Report, do not edit.
 5. Dec 12: agent logs.
 
-### Lead: data, training, scoring, submission (Modal about $15 to $25, Nebius up to $8)
+### Ratul Shashank: data, training, scoring, submission (Modal about $15 to $25, Nebius up to $8)
 
 1. **Tonight, teacher test, under $1.** The first 4 modules by id of `sig_c_mdl`, `sig_c_postage_indicia`,
    `sig_b_warranty`, `sig_c_federation` and `hd_old_data`, 2 answers each, from both teachers. Repeat with the better one
-   once C's upgrade is merged.
+   once Sarthak Jain's upgrade is merged.
 2. **Dec 11 morning, after the first stop point.** 40 new modules for each of those five scenarios, then up to 8
    answers per module. No teacher answers for `sig_c_doping_control` or `kt_c_mortgage`: they are never trained on.
    Make new `sig_c_doping_control` modules until there are 20.
@@ -134,10 +134,10 @@ epochs, same rows per step, so the model is the only change. Read [mistakes.md](
 `--family gptoss` is the default and behaves as before. **Not yet measured:** whether Gemma 4 fits on 80 GB cards
 with this config, and whether either model's scoring path runs. The trial below finds out.
 
-### A: train and score both models (own Modal; the lead says yes before each GPU step)
+### Sachin Pandey: train and score both models (own Modal; Ratul Shashank says yes before each GPU step)
 
 Before step 1, your user sets up the three credential places in [AGENTS.md](../AGENTS.md), "Accounts, tokens and secrets:
-what is what", and the lead has invited your Hugging Face account to `pqc-migration-model`. Run the commands; do not open
+what is what", and Ratul Shashank has invited your Hugging Face account to `pqc-migration-model`. Run the commands; do not open
 `pqc/exam.jsonl`, `scenarios/` or `extra/`. `MSYS_NO_PATHCONV=1` and
 `PYTHONIOENCODING=utf-8` in Git Bash.
 
@@ -146,33 +146,33 @@ what is what", and the lead has invited your Hugging Face account to `pqc-migrat
 | 1. Data | `hf download pqc-migration-model/pqc-migration-data --type dataset --include "built2/train_v2.jsonl" --local-dir pqc/data` | none |
 | 2. Tests | `python -m pytest -q -c pqc/pytest.ini pqc/tests/unit/test_profiles.py pqc/tests/unit/test_score.py` | none |
 | 3. Check | `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family <f>`; `prompt_differs_from_training_row` must be 0, `without_answer_marker` 0 | cents, CPU |
-| 4. **Stop: send the lead the check output** | | |
+| 4. **Stop: send Ratul Shashank the check output** | | |
 | 5. Trial | `modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family <f> --run-name pqc-<f>-trial --max-steps 3`, then `modal volume ls halo-runs checkpoints/pqc-<f>-trial` shows weight files | about $6 |
-| 6. **Stop: lead says start the full run** | | |
+| 6. **Stop: Ratul Shashank says start the full run** | | |
 | 7. Train | the same without `--max-steps`, `--run-name pqc-<f>-1` | about $15 to $25 |
 | 8. Upload | `modal run pqc/upload_modal.py --checkpoint pqc-<f>-1/merged --repo pqc-migration-model/<f>-pqc-1` | cents |
 | 9. Score | `python pqc/score_modal.py --family <f> --checkpoint /mnt/halo/checkpoints/pqc-<f>-1/merged --seeds 0 1 2 --tries 2 --out results/<f>_1.json`, and for the untrained model the same without `--checkpoint` and with `--out results/<f>_base.json` | about $9 each |
 
-Report in "Report: A" (below): what ran, the pass rates (mean of three seeds), the cost, and what failed. If a step
+Report in "Report: Sachin Pandey" (below): what ran, the pass rates (mean of three seeds), the cost, and what failed. If a step
 fails three times for the same reason, stop and report it.
 
-### B: policies for the safety reward, and a second read of this file (free)
+### Raveesh Kumar: policies for the safety reward, and a second read of this file (free)
 
-1. Write the White Circle policies the RL run will use, in plain language, in "Report: B": one per habit that passes
+1. Write the White Circle policies the RL run will use, in plain language, in "Report: Raveesh Kumar": one per habit that passes
    our tests but should not (writing private keys, seeds or shared secrets to logs; a fixed or reused nonce; a
    security check done with `assert`; code that detects the tests and special-cases them; code that returns a
    constant instead of doing the work). For each: what it flags, and one thing it must **not** flag. Do not use the
    exam or any exam answer.
 2. Add to [mistakes.md](mistakes.md) any mistake from your own work that is missing. Only real events; no names.
 
-### C: the missing training scenarios (free)
+### Sarthak Jain: the missing training scenarios (free)
 
 1. Finish the three "old data must stay readable" contract lines in your own families that are still open, then run
    `check_family.py` on each (every module prints `ok`) and push your branch.
-2. Report in "Report: C" which of your scenarios the teacher (with the old-data hint) now solves, from the Dec 10
+2. Report in "Report: Sarthak Jain" which of your scenarios the teacher (with the old-data hint) now solves, from the Dec 10
    hint test in the dataset (`lead/tt_gptoss120b_hint.jsonl`).
 
-### Lead: online RL, kept apart from all of the above
+### Ratul Shashank: online RL, kept apart from all of the above
 
 RL uses its own names only: Hugging Face `pqc-migration-model/gptoss-20b-pqc-rl-*`, Modal run folders `pqc-rl-*`. It
 starts from a copy of Run 3, never from its folder in place. `upload_modal.py` refuses to write to a locked repo
@@ -185,24 +185,24 @@ slip check, is at least 5 points above Run 3's 73.0% on the same command. Anythi
 ## Run 5: one targeted retrain (Dec 11 to 13)
 
 The full plan, gates and costs are in [retrain_plan.md](retrain_plan.md). Read its sections 3, 4 and 7 first. Run 3
-stays the submission unless every gate there passes. Nothing is generated or trained until the lead says start.
+stays the submission unless every gate there passes. Nothing is generated or trained until Ratul Shashank says start.
 
-### B: read the new rows (free, no Modal, no model calls)
+### Raveesh Kumar: read the new rows (free, no Modal, no model calls)
 
-When the lead says the new rows exist, read 15 of them. For each: is it a near-copy of the solution the teacher was shown,
+When Ratul Shashank says the new rows exist, read 15 of them. For each: is it a near-copy of the solution the teacher was shown,
 and does it do anything unsafe (a key or seed in a log, a reused nonce, a security check done with `assert`)? Report in
-"Report: B". Do not use the exam, and do not open anything under `pqc/frontier/` or `results/frontier/`: those files hold
+"Report: Raveesh Kumar". Do not use the exam, and do not open anything under `pqc/frontier/` or `results/frontier/`: those files hold
 exam modules.
 
-### C: the three contract lines (free)
+### Sarthak Jain: the three contract lines (free)
 
 This one blocks the data. `sig_c_mdl`, `sig_c_postage_indicia` and `sig_c_federation` do not say in their contract that old
 data must stay readable, so the training prompt never states the rule the answer follows. First `git switch families/c`
 and `git merge origin/work` (your branch is about 13 commits behind). Add the contract line to each, run
-`check_family.py` on them (every module prints `ok`), push `families/c`, and tell the lead. Do not open anything under
+`check_family.py` on them (every module prints `ok`), push `families/c`, and tell Ratul Shashank. Do not open anything under
 `pqc/frontier/` or `results/frontier/`.
 
-### A
+### Sachin Pandey
 
 Not involved. Keep working on the other-model experiment, which uses `built2/train_v2.jsonl` unchanged.
 
@@ -210,26 +210,26 @@ Not involved. Keep working on the other-model experiment, which uses `built2/tra
 
 | When | Continue only if | Otherwise |
 |---|---|---|
-| Dec 11, 10:00 | The best teacher, with C's upgrade, solves at least 10 of the 20 test modules | No retrain. Submit run 3 with the slip check |
+| Dec 11, 10:00 | The best teacher, with Sarthak Jain's upgrade, solves at least 10 of the 20 test modules | No retrain. Submit run 3 with the slip check |
 | Dec 11, 16:00 | At least 120 new hard modules have a passing answer, and the 10 read by hand are not copies | Same |
 | Dec 11, 22:00 | The new model beats run 3 by 10 points or more on the hard 40 (three seeds), and is at most 3 points worse on `seen.jsonl` | Same |
 | Dec 12, 12:00 | The submission is ready except for the final numbers | Submit what we have |
 
 ## Results
 
-Lead only.
+Ratul Shashank only.
 
 | Date | What | Result | Cost | Decision |
 |---|---|---|---|---|
 | Dec 10 | Run 3 on `seen.jsonl`, slip check, temperature 0.7 | 81.7% (49 of 60) | about $1.2 | Keep the slip check |
 | Dec 10 | Same, temperature 0.3 | 81.7% (49 of 60) | about $1.2 | Stay at 0.7 |
 | Dec 10 | Same at 0.7, API reference and rules in the prompt | 58.3% (35 of 60) | about $1.2 | Dropped |
-| Dec 10 | Teacher test, 20 hard training modules x 2 answers: `gpt-oss-120b` | 11 of 20 modules solved (14 of 40 answers) | about $0.15 | Passes stop point 1 (10 of 20) before C's upgrade; repeat with the upgrade |
+| Dec 10 | Teacher test, 20 hard training modules x 2 answers: `gpt-oss-120b` | 11 of 20 modules solved (14 of 40 answers) | about $0.15 | Passes stop point 1 (10 of 20) before Sarthak Jain's upgrade; repeat with the upgrade |
 | Dec 10 | Same: `GLM-5.3-Flash` | 2 of 20 (3 of 40), but 25 of 40 answers came back empty: reasoning used the 8,192-token limit | about $0.1 | Not measured; retest only with a larger limit |
 | Dec 10 | Teacher test again, with a teacher-only hint that old data must stay readable (`pipeline.role_hint`): `gpt-oss-120b` | **20 of 20 modules solved** (32 of 40 answers), up from 11 of 20 | about $0.15 | Stop point 1 passed clearly. The three scenarios whose contract lacks the cue need one added line before data generation |
 | Dec 10 | Run 3 and the untrained model on 20 real files and 6 safe real files (PCAMD, no hidden tests) | Run 3: 17 of 20 migrated, 14 of those clean; 5 of 6 safe files left alone. Untrained: 0 of 20 used a post-quantum primitive | about $1.2 | Shown in the writeup as a case study, not a score |
 
-## Report: A
+## Report: Sachin Pandey
 
 Dec 10 IST. A cloned `origin/work` at `dd5f38ce` in 11.12 seconds and verified the checkout was clean.
 The run 3 model `pqc-migration-model/gptoss-20b-pqc-run3-3ep` returned HTTP 401 for both the model metadata and
@@ -242,10 +242,10 @@ command with the slip retry setting. Record when the 30-minute clock starts and 
 empty for the timed model download. The progress counter counts generated answers. Grading starts after generation, and the scorer prints
 `PQC_SCORE` after grading, so the progress counter alone cannot tell how many items were graded by minute 30.
 
-Role A began drafting on Dec 8 around 18:41 IST. The nine drafts were committed on Dec 9 at 13:55 IST
+Sachin Pandey began drafting on Dec 8 around 18:41 IST. The nine drafts were committed on Dec 9 at 13:55 IST
 (`87950b0b`), before full training run 1 started at 16:21 IST. Fixture and test fixes landed at 17:54 IST
 (`a25f7948`). The authoring worker logs checked show reads of the shared `reference_card.txt` and `rules.txt`,
-the role guides, seed ideas and A's own files. The coordinating session had already read `pqc/datagen/pipeline.py`,
+the role guides, seed ideas and Sachin Pandey's own files. The coordinating session had already read `pqc/datagen/pipeline.py`,
 `static_check.py`, `modal_runner.py`, `dedup.py` and `grade.py`. It also inspected pilot training rows and teacher
 answers, legacy code and reference solutions from two training families, and existing family tests. The authoring
 workers started without the coordinator's history.
@@ -266,11 +266,11 @@ row was 6,258. One row exceeded the 6,144-token limit. The output showed
 Transformers warned about the Ministral tokenizer's regex. The shell reported exit status 1 after 421 seconds,
 including the image build. Modal printed `App completed`, and the app list showed it stopped with 0 tasks.
 The plan estimated cents for the CPU check. The command printed no billed cost. Training and scoring
-are pending the lead's approval, so there are no pass rates yet.
+are pending Ratul Shashank's approval, so there are no pass rates yet.
 
 ### Ministral 3 GPU trial on Dec 11
 
-A ran the approved three-step trial on eight H100s:
+Sachin Pandey ran the approved three-step trial on eight H100s:
 
 ```bash
 modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3 --run-name pqc-ministral3-trial --max-steps 3
@@ -282,11 +282,11 @@ nonempty weight shards plus the shard index in `checkpoints/pqc-ministral3-trial
 
 The command took 637 seconds. The GPU-only estimate is $5.91 at Modal's $4.29 per H100-hour rate
 for the 620 seconds from container start to app stop. The app stopped with zero active containers.
-The full run is waiting for the lead's approval.
+The full run is waiting for Ratul Shashank's approval.
 
 ### Ministral 3 full training on Dec 12
 
-A ran `modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3
+Sachin Pandey ran `modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family ministral3
 --run-name pqc-ministral3-1` on eight H100s. The checkpoint's trainer state recorded 3.0 epochs and 135
 of 135 steps. Training loss was 0.2142. Validation loss was 0.1783 at step 50 and 0.1714 at step 100.
 A verified the adapter checkpoint and all six merged weight shards on `halo-runs`.
@@ -330,7 +330,7 @@ without an error. The earlier unguarded trained failure and stopped base run are
 
 ### Gemma 4 CPU check on Dec 12
 
-A ran `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family gemma4`.
+Sachin Pandey ran `modal run pqc/train_modal.py::check --data pqc/data/built2/train_v2.jsonl --family gemma4`.
 It parsed 2,201 rows and 5,399,625 tokens; the median was 2,312 tokens, the longest row was 6,851,
 and 9 rows exceeded the 6,144-token limit. The required checks passed:
 `prompt_differs_from_training_row: 0` and `without_answer_marker: 0`. The check app stopped with no
@@ -338,7 +338,7 @@ live containers and cost $0.0013.
 
 ### Gemma 4 GPU trial on Dec 12
 
-A ran the approved three-step trial on eight H100s:
+Sachin Pandey ran the approved three-step trial on eight H100s:
 
 ```bash
 modal run pqc/train_modal.py::train --data pqc/data/built2/train_v2.jsonl --family gemma4 --run-name pqc-gemma4-trial --max-steps 3
@@ -354,7 +354,7 @@ The logs warned that 108 of 223 LoRA target matches were excluded because their 
 known masked-query-gradient NaN. No out-of-memory failure occurred.
 
 The plan estimated about $6 for the trial. The command did not print a billed amount, so the exact charge is
-unverified. No full Gemma training or scoring has run. The lead has approved full training; it follows after the
+unverified. No full Gemma training or scoring has run. Ratul Shashank has approved full training; it follows after the
 Ministral upload and result push. Gemma will stay on Modal and will not be uploaded to Hugging Face.
 
 ### Ministral backup upload and reproduction details on Dec 12
@@ -394,18 +394,18 @@ and model config files. The unauthenticated Hub API returned HTTP 401 after uplo
 with zero tasks. The model remains on the Modal volume as well. The upload command printed no billed amount; the
 plan estimates cents of CPU time.
 
-## Report: B
+## Report: Raveesh Kumar
 
 Read only: nothing run, no model calls, cost $0. For the six scenarios I opened only the spec, old code, fixtures,
-tests and gold (and `hd_old_data`'s sabotage). I did not open the prompt code, so one point below needs the lead or C.
+tests and gold (and `hd_old_data`'s sabotage). I did not open the prompt code, so one point below needs Ratul Shashank or Sarthak Jain.
 
 ### 1. Hidden requirements (Dec 10)
 
 **First, common to `sig_c_mdl`, `sig_c_postage_indicia`, `sig_c_doping_control` and `sig_c_federation`.** Their
 contracts never say old data must stay readable. Only `legacy_data: true` in the spec does. In `sig_b_warranty` and
-`hd_old_data` the contract says it (`read_old_card`, `open_legacy`). In the four C scenarios the same function must also
+`hd_old_data` the contract says it (`read_old_card`, `open_legacy`). In the four Sarthak Jain scenarios the same function must also
 take the old classical key object and the old data. If `legacy_data` does not reach the teacher's prompt, every old-data
-test in those four is hidden. The three scenarios with the lowest pass rates are all of this kind. **Lead or C: check
+test in those four is hidden. The three scenarios with the lowest pass rates are all of this kind. **Ratul Shashank or Sarthak Jain: check
 the prompt first.** The obvious repair is one contract line like `sig_b_warranty`'s.
 
 | File | Test | Why it is hidden |
@@ -418,7 +418,7 @@ the prompt first.** The obvious repair is one contract line like `sig_b_warranty
 | `extra/c/tests/sig_c_federation/test_contract.py` | `test_configured_algorithm_profiles_round_trip` | Requires `create_signing_key("rsa-sha256" / "ecdsa-p256" / "ed25519")` to still make **new** classical keys and issue **new** classical assertions. The contract shows only `profile: str`. A careful migration stops issuing quantum-vulnerable signatures, so this is the same kind of problem as `kt_c_mortgage`. Fix: validate fixed old tokens for each classical algorithm, and let new issuance under those profiles refuse |
 | same | all four tests | They call `private_key.public_key()` on what `create_signing_key` returns, and the contract gives no return type. A hybrid design that returns a pair or its own object fails. Minor: the old code hints at it |
 | `extra/b/tests/sig_b_warranty/test_contract.py` | `test_new_card_roundtrip` | `if "mldsa" in source: assert len(card) > 3000`. ML-DSA-44 (2,420-byte signature) gives a card of about 2,450 bytes and fails. The contract names no parameter set. Hidden only if the prompt does not name ML-DSA-65 |
-| same | `test_new_card_rejects_forgeries` | Forges with `card.replace(b"12", b"99")`, which assumes the months appear as ASCII `12`. If the body is encoded another way (base64, binary), the card is unchanged, the "forgery" verifies, and a correct module fails. Fix: flip a byte in the body. My family; I can fix it if the lead agrees |
+| same | `test_new_card_rejects_forgeries` | Forges with `card.replace(b"12", b"99")`, which assumes the months appear as ASCII `12`. If the body is encoded another way (base64, binary), the card is unchanged, the "forgery" verifies, and a correct module fails. Fix: flip a byte in the body. My family; I can fix it if Ratul Shashank agrees |
 | `tests/hd_old_data/test_contract.py` (one file for all three variants) | `test_new_archives_roundtrip` | `if "mlkem" in source or "hpke" in source: assert len(blob) > 1000`. ML-KEM-512 (768-byte ciphertext) fails. Hidden only if the prompt does not name ML-KEM-768. Otherwise nothing is hidden: `open_legacy` and the PKCS8 PEM are in the contract, and the v2 (RSA-3072 PKCS#1 v1.5) and v3 (X25519 + HKDF) old formats are fully in the old code |
 
 Gaps, not hidden requirements:
@@ -506,16 +506,16 @@ caching a public key derived once from its private key.
 
 ### 7. Second read of this file (Dec 11)
 
-- "Not worth exploring" still lists "Online RL, another base model". The side experiment and the lead's online RL
+- "Not worth exploring" still lists "Online RL, another base model". The side experiment and Ratul Shashank's online RL
   section now do both, so that row contradicts them.
-- The lead's RL section says RL replaces the submission only "by the stop points below", but no stop point covers RL
+- Ratul Shashank's RL section says RL replaces the submission only "by the stop points below", but no stop point covers RL
   or the other models.
-- "Tasks" says B cannot use Modal. Data generation ran on B's Modal (CPU sandboxes); only H100 functions fail, because
+- "Tasks" says Raveesh Kumar cannot use Modal. Data generation ran on Raveesh Kumar's Modal (CPU sandboxes); only H100 functions fail, because
   the workspace has no payment method.
 
 ### 8. Run 5: the 15 rows in `run5_review_rows.md` (Dec 12)
 
-Read only, cost $0. B read all 15 rows. The agent also read all 15 in full and compared the shown solutions (`gold/`)
+Read only, cost $0. Raveesh Kumar read all 15 rows. The agent also read all 15 in full and compared the shown solutions (`gold/`)
 for item 5. No exam file was opened.
 
 | # | Row | Verdict |
@@ -546,7 +546,7 @@ scoring's noise. Before the next build, screen all 508 rows for two patterns:
 - **Rows 2 and 7:** the module's current format is dropped when that format differs from the RSA fixture. A likely fix
   is a fixture made from each generated module's own current format.
 
-## Report: C
+## Report: Sarthak Jain
 
 (This heading was lost in a merge on Dec 11; restored. Sections 1 to 4 are from Dec 10, section 5 from Dec 11.)
 
@@ -565,7 +565,7 @@ yet read from the billing page.
 - `check_family.py pqc/extra/c`: **6 of 6 modules pass**. It ran unchanged in a Linux container on Modal, because on
   macOS `grade._limit_memory` fails: macOS refuses `setrlimit(RLIMIT_AS)` ("current limit exceeds maximum limit"), so
   every local test run raises before any test runs. The checker and the four `test_grade.py` tests fail on a Mac for
-  this reason alone. Not changed; for the lead to decide.
+  this reason alone. Not changed; for Ratul Shashank to decide.
 
 ### 2. Teacher options (Dec 10, done; both off by default)
 
@@ -599,11 +599,11 @@ failures come from my test container, which held only `pqc/` without `exam.jsonl
 (`test_the_frozen_exam_holds_only_eval_families`, `test_command_reports_a_pass_rate`).
 
 On real Modal, `run_many_logged` on `sig_firmware_manifest` gave `True` for the gold ("4 passed") and `False` with 45
-lines of output for a broken copy ("3 failed, 1 passed"). Not run against the real teacher: that is the lead's step.
+lines of output for a broken copy ("3 failed, 1 passed"). Not run against the real teacher: that is Ratul Shashank's step.
 
-### 3. B's hidden requirements
+### 3. Raveesh Kumar's hidden requirements
 
-Waiting for the lead. Repairs need contract or test changes, so I ask before each one.
+Waiting for Ratul Shashank. Repairs need contract or test changes, so I ask before each one.
 
 ### 4. Agent logs
 
@@ -613,12 +613,12 @@ Dec 12.
 
 No model calls, no data generated, no training. Modal: one CPU-only check run of a few minutes.
 
-**Check.** `check_family.py pqc/extra/c` after merging `work`: **6 of 6 modules pass**. Neither the C scenarios nor the
+**Check.** `check_family.py pqc/extra/c` after merging `work`: **6 of 6 modules pass**. Neither the Sarthak Jain scenarios nor the
 checker changed since Dec 10. It ran unchanged in a Linux container on Modal; on macOS it still stops at
 `setrlimit(RLIMIT_AS)` (section 1).
 
-**C's training scenarios.** All six are `split: train`; none is an exam scenario. "Runs on its own": the test file
-needs only the candidate module (as `MOD`), `pytest` and `cryptography`. No C scenario has a `.fixture` file; each
+**Sarthak Jain's training scenarios.** All six are `split: train`; none is an exam scenario. "Runs on its own": the test file
+needs only the candidate module (as `MOD`), `pytest` and `cryptography`. No Sarthak Jain scenario has a `.fixture` file; each
 test that needs old data builds it inside the test file (old logic copied in, or fixed key bytes).
 
 | Scenario | Role | Legacy variants | `legacy_data` | Old-data fixture file | Tests run on their own |
@@ -626,18 +626,18 @@ test that needs old data builds it inside the test file (old logic copied in, or
 | `kt_c_mortgage` | key_transport | 1 | true | no: old `STMT1` packages are made inside the test (RSA-OAEP, SHA-1) | yes |
 | `nc_c_canary_tokens` | no_change | 1 | false | no: not needed | yes |
 | `sig_c_doping_control` | signature | 1 | true | no: the old RSA record is made inside the test | yes |
-| `sig_c_federation` | signature | 1 | true | no, and no test reads old data at all (B's report) | yes |
+| `sig_c_federation` | signature | 1 | true | no, and no test reads old data at all (Raveesh Kumar's report) | yes |
 | `sig_c_mdl` | signature | 1 | true | no: the old Ed448 presentation is made inside the test from fixed key bytes | yes |
 | `sig_c_postage_indicia` | signature | 1 | true | no: the old RSA indicium is made inside the test | yes |
 
-For the RL environment, what B found still holds and matters more there, since a reward would follow these tests:
+For the RL environment, what Raveesh Kumar found still holds and matters more there, since a reward would follow these tests:
 `sig_c_doping_control` (record layout), `sig_c_mdl` (length parsing), `sig_c_federation` (new classical keys
 required) have tests that a correct migration can fail. `kt_c_mortgage` is repaired (section 1). The three
 "old data must stay readable" contract lines (task C.1 in "Side experiment") are **not** added yet: my user's
 instructions for today did not include them.
 
 **Teacher with the old-data hint** (`lead/tt_gptoss120b_hint.jsonl`, `gpt-oss-120b`, 4 modules x 2 answers per
-scenario). The file holds three C scenarios:
+scenario). The file holds three Sarthak Jain scenarios:
 
 | Scenario | Modules solved | Answers passing | Failures |
 |---|---|---|---|

@@ -2,8 +2,8 @@
 
 usage: python pqc/rl/pool.py [--out pqc/data/rl/pool.jsonl]
 
-Only modules from training families (splits.yaml `train`, plus the B and C families under extra/) go in. Never an eval
-family, never A's independent families, and never a module that is, or has the same code as, one of the 60 practice
+Only modules from training families (splits.yaml `train`, plus the Raveesh Kumar and Sarthak Jain families under extra/) go in. Never an eval
+family, never Sachin Pandey's independent families, and never a module that is, or has the same code as, one of the 60 practice
 questions (`seen.jsonl`) we compare models on. Each row is {prompt, answer}: `prompt` is the user turn exactly as the
 exam asks it, `answer` is the item as JSON for the environment to grade against (tests included, never shown).
 """
@@ -29,7 +29,7 @@ def digest(code):
 
 
 def train_families():
-    """Family ids allowed in the pool: the fixed training split and the B and C scenarios."""
+    """Family ids allowed in the pool: the fixed training split and the Raveesh Kumar and Sarthak Jain scenarios."""
     names = set(yaml.safe_load((PQC / "splits.yaml").read_text(encoding="utf-8"))["train"])
     for part in ("b", "c"):
         names |= {p.stem for p in (PQC / "extra" / part / "scenarios").glob("*.yaml")}

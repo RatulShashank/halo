@@ -8,7 +8,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Track: ft-mistral
 - Model: mistralai/Ministral-3-14B-Instruct-2512-BF16
 - Best-use tracks: modal, nebius
-- Team lead: @RatulShashank
+- Team lead: @RatulShashank (Ratul Shashank)
 - Branch of the public fork that holds the final code: mistral
 
 ## What changed and why
