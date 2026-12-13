@@ -1,9 +1,10 @@
-# X post (draft): Ministral 3 14B, track ft-mistral
+# X post (draft): both entries, Ministral first
 
-Goes in `finetune.post` of `submission.yaml` once it is up, so send the post's address to the team lead. The
-writeup, model and data are public. Post before Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT).
+One thread. After posting, send the team lead two addresses: the **main post** (for the Ministral entry) and
+**Reply 3** (for the gpt-oss entry, since it links the gpt-oss writeup). The writeups, models and data are public.
+Post before Dec 14, 1:29 PM IST (Dec 13, 11:59 PM PT).
 
-## Main post
+## Main post (Ministral)
 
 We post-trained Ministral 3 14B with Halo to move Python crypto code to post-quantum algorithms (ML-KEM, ML-DSA, hybrid HPKE) and leave safe code alone.
 
@@ -15,18 +16,25 @@ How it works: scenarios with hidden behaviour tests, data written by gpt-oss-120
 
 ## Reply 2
 
-Still weak: key transport (59%) and keeping old data readable (46 of 96). Coding on HumanEval+ fell from 84.8 to 76.2. It suggests a migration; a person still has to review it.
+It keeps its instruction following (IFEval 66.2 to 66.9). Still weak: key transport (59%) and keeping old data readable. Coding on HumanEval+ fell from 84.8 to 76.2. A person still has to review each migration.
 
-## Reply 3
+## Reply 3 (gpt-oss)
 
-Built for the White Circle Halo Competition (track ft-mistral). Trained with Halo on Modal, data from Nebius Token Factory, hosted on Hugging Face.
+Second model, same data: gpt-oss-20b went from 12.7% to 73.0% on the same exam, but its IFEval fell from 74.3 to 40.9, so Ministral is our lead. gpt-oss writeup: https://huggingface.co/spaces/pqc-migration-model/pqc-gptoss-writeup
+
+## Reply 4
+
+Built for the White Circle Halo Competition (tracks ft-mistral and ft-gpt-oss). Trained with Halo on Modal, data from Nebius Token Factory, baselines on OpenRouter, hosted on Hugging Face.
 
 ---
 
-## Background for writing the post
+## Background for writing the posts
 
 **In one sentence:** we fine-tuned Ministral 3 14B so that it moves Python cryptography code to post-quantum
-algorithms, and it went from passing 3.3% of our exam to 78.6%.
+algorithms, and it went from passing 3.3% of our exam to 78.6%. A second model, gpt-oss-20b, went from 12.7% to
+73.0% on the same data.
+
+Keep Ministral at the centre; bring up gpt-oss only as the second result.
 
 ### The problem, in plain words
 
@@ -66,7 +74,7 @@ change must be left untouched.
 4. **Exam.** 215 modules from 18 scenarios never used for training, each with hidden tests that run the code. Every
    model answers each module three times.
 
-### Results
+### Ministral results (the headline)
 
 | On the 215-module exam | Untrained | Trained |
 |---|---|---|
@@ -83,7 +91,7 @@ change must be left untouched.
 - Why this is our main entry: the same data on gpt-oss-20b gave 73.0% but lost much of its instruction following
   (IFEval 74.3 to 40.9). We chose Ministral after looking at exam results.
 
-### Where it is weak
+### Where Ministral is weak
 
 - Sending a secret key to someone (key transport): 59.0%.
 - Modules that must keep reading old data pass 46 of 96.
@@ -99,22 +107,47 @@ Training cost about $11 (about 20 minutes on 8x H100, estimated); the two exam s
 data cost about $13 (estimated, Nebius Token Factory). Modal billed $147 for the whole project, both entries and every
 experiment. OpenRouter for early untrained comparisons, Hugging Face for the model, data and writeup.
 
+### Second model: gpt-oss-20b
+
+| On the same 215-module exam | Untrained | Trained |
+|---|---|---|
+| Whole exam | 12.7% | 73.0% |
+| Instruction following (IFEval) | 74.3 | 40.9 |
+| Coding (HumanEval+) | 84.8 | 75.0 |
+
+- Untrained, but given the API reference and our rules in the prompt, it reaches 56.3% at best.
+- 73.0% includes a "slip check" (an answer that does not parse or uses an undefined name is asked again, up to twice);
+  without it the score is 70.2%.
+- Key transport: 41.0%. It is the weaker entry, and it lost much of its general ability, which is why Ministral leads.
+
 ### Team
 
 Ratul Shashank (lead: pipeline, training, scoring), Sachin Pandey (exam scenarios, the Ministral
 training run), Raveesh Kumar and Sarthak Jain (training scenarios and data generation). Built for the White
-Circle Halo Competition. Our second entry trains gpt-oss-20b on the same data (12.7% to 73.0%), with its own post and writeup.
+Circle Halo Competition.
 
 ### Links
 
+**Ministral (main)**
+
 - Writeup: https://huggingface.co/spaces/pqc-migration-model/pqc-migration-writeup
 - Model: https://huggingface.co/pqc-migration-model/ministral3-pqc-1
-- Training and exam data: https://huggingface.co/datasets/pqc-migration-model/pqc-migration-data
 - Code: https://github.com/RatulShashank/halo/tree/mistral
+
+**gpt-oss**
+
+- Writeup: https://huggingface.co/spaces/pqc-migration-model/pqc-gptoss-writeup
+- Model: https://huggingface.co/pqc-migration-model/gptoss-20b-pqc-run3-3ep
+- Code: https://github.com/RatulShashank/halo/tree/gpt-oss
+
+**Shared**
+
+- Training and exam data: https://huggingface.co/datasets/pqc-migration-model/pqc-migration-data
 - Coding-agent logs: https://huggingface.co/datasets/pqc-migration-model/pqc-agent-logs
+- Organisation: https://huggingface.co/pqc-migration-model
 - Halo: https://github.com/whitecircle/halo
 
-### Keep the post accurate
+### Keep the posts accurate
 
 - Say "passes our tests", not "secure" or "production ready". A person still has to review a migration.
 - Do not say first or only: others have fine-tuned models for this, for example arXiv 2606.07341.
