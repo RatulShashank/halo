@@ -114,7 +114,7 @@ Team lead: @RatulShashank (Ratul Shashank)
 
 | Platform | What we used it for |
 |---|---|
-| Modal | All GPU work: training on 8x H100, exam scoring and general tests on 1x H100. Every model-written module, answer and test ran in Modal CPU sandboxes. Training cost an estimated $11.16 (1,171 seconds on 8x H100 at the listed rate); the two exam scorings were billed $10.04. Modal billed $147 for the whole project, both entries and every experiment, from Dec 6 to 13. |
+| Modal | All GPU work: training on 8x H100, exam scoring and general tests on 1x H100. Every model-written module, answer and test ran in Modal CPU sandboxes. Training cost an estimated $11.16 (1,171 seconds on 8x H100 at the listed rate); the two exam scorings were billed $10.04. The general tests (HumanEval+ and IFEval, for both entries and their untrained models, two stopped attempts included) were billed $33. Modal billed $147 for the whole project, both entries and every experiment, from Dec 6 to 13. |
 | Token Factory by Nebius | Generated the training data with `openai/gpt-oss-120b`: about 15 million tokens in Ratul Shashank's runs plus Raveesh Kumar's and Sarthak Jain's shares, about $13 in all (our estimate from token counts). The same data trains the gpt-oss entry. |
 | OpenRouter | An early comparison of untrained models, before training, on a smaller version of the exam, about $1.80 for all the models. |
 | Hugging Face | Hosts the model, the data and this page. |
